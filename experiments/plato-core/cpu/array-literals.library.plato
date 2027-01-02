@@ -73,7 +73,7 @@ library CpuArrayLiterals
         i = 0;
         while (i < source.Count)
         {
-            if (source.At(i) == 34) i = source.ReadSyntaxToken(i).End;
+            if (source.CpuStringStart(i)) i = source.ReadSyntaxToken(i).End;
             else if (source.At(i) != 64) i = i + 1;
             else
             {

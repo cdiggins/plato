@@ -1,0 +1,43 @@
+library CpuMapLoops
+{
+    // A direct return has its own temporary scope. Capture the bound
+    // once, even when a negative count produces an empty array.
+    CpuMapLoop(count: CpuOperand, item: CpuOperand, lambda: Boolean): CpuOperand
+    {
+        var element = item.Kind.CpuScalarType;
+        if (count.Kind != "Integer" || element == "") return CpuLeaf("", "");
+        var nl = CpuBlockNewline();
+        var bind = lambda ? ["        auto _eval0_0 = _i0;", nl].CoreCppJoin : "";
+        var body = [nl, "{", nl, "    auto _s0 = ", count.Text, ";", nl,
+            "    int32_t _n0 = (_s0 > 0 ? _s0 : 0);", nl,
+            "    ", element, "* _a0 = plato::arena_alloc<", element, ">(_n0);", nl,
+            "    for (int32_t _i0 = 0; _i0 < _n0; _i0++)", nl, "    {", nl,
+            bind, "        _a0[_i0] = ", item.Text, ";", nl, "    }", nl,
+            "    auto _lp0 = plato::make_array(_a0, _n0);", nl, "    return _lp0;", nl, "}"].CoreCppJoin;
+        return CpuOperand(item.Kind.CpuArrayType, body, CpuExpensive(), [count, item].CpuExpansions);
+    }
+
+    CpuMapBody(tree: SyntaxTree, call: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var ids = tree.BootChildrenOf(call.Value);
+        var target = NodeIndex(ids.At(0));
+        var member = target.NodeIn(tree).Kind == "Member";
+        if (!member && target.NodeIn(tree).Kind != "Name") return invalid;
+        if (ids.Count != (member ? 2 : 3)) return invalid;
+        if ((member ? tree.CpuLabel(target) : tree.CpuWord(target)) != "MapRange") return invalid;
+        var declared = false;
+        foreach (var host in scope.Methods.Hosts)
+            if (tree.CpuWord(host) == "MapRange") declared = true;
+        if (!declared) return invalid;
+        var count = tree.CpuExpression(NodeIndex(member ? target.Value - 1 : ids.At(1)), scope);
+        var mapper = NodeIndex(ids.At(ids.Count - 1));
+        if (mapper.NodeIn(tree).Kind == "Name")
+            return count.CpuMapLoop(tree.CpuInvoke(tree.CpuWord(mapper), [CpuLeaf("Integer", "_i0")], scope), false);
+        if (mapper.NodeIn(tree).Kind != "Lambda") return invalid;
+        var body = NodeIndex(mapper.Value - 1);
+        if (mapper.NodeIn(tree).First != body.NodeIn(tree).First) return invalid;
+        var frame = scope.CpuBind(new CpuLocal(tree.CpuWord(mapper), "Integer", "_eval0_0"));
+        return count.CpuMapLoop(tree.CpuExpression(body, frame), true);
+    }
+}

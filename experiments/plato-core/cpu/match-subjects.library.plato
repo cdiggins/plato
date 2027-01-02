@@ -114,6 +114,11 @@ library CpuMatchSubjects
 
     CpuExpressionBody(tree: SyntaxTree, body: NodeIndex, scope: CpuScope): CpuOperand
     {
+        if (body.NodeIn(tree).Kind == "Call")
+        {
+            var mapped = tree.CpuMapBody(body, scope);
+            if (mapped.Kind != "") return mapped;
+        }
         var plan = tree.CpuPrepareSubjects(body, scope, "    ");
         if (plan.Prefix == "" && !plan.Lazy) return tree.CpuExpression(body, scope);
         var value = tree.CpuReturnStatement(body, plan.Frame, "    ", plan.Lazy);

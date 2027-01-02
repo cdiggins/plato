@@ -1,0 +1,6 @@
+primitive String {}
+library Quoted
+{
+    Doubled(): String => "a""b";
+    Verbatim(): String => @"abc";
+}

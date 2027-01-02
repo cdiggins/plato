@@ -1,0 +1,15 @@
+library CpuContractApplicationLaws
+{
+    Law_CpuRejectIncompatibleViews(): Boolean
+    {
+        var prefix = "primitive Integer {} primitive Boolean {} interface IView<T> { Item(x: Self): T; } type Box<T> { Value: T; } type Sample implements IView<Box<Integer>> { Item: Box<Integer>; }";
+        var wrong = "library Views { First(x: IView<Box<Integer>>): Box<Boolean> => x.Item; }";
+        var mismatched = "type Bad implements IView<Box<Boolean>> { Item: Box<Integer>; }";
+        // The shipping writer attempts this unrelated specialization and
+        // emits an ill-typed C++ getter call. Decline the whole file set.
+        var collision = "type Mark implements IView<Box<Boolean>> { Item: Box<Boolean>; } library Views { First(x: IView<Box<Integer>>): Box<Integer> => x.Item; }";
+        return [prefix, wrong].CoreCppJoin.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && [prefix, mismatched].CoreCppJoin.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && [prefix, collision].CoreCppJoin.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

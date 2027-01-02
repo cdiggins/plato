@@ -8,18 +8,24 @@ library CpuInterfaces
 {
     // The receiver fixes each interface variable before specialization.
     // Unlike a generic function, the emitted overload has no C++ template.
+    CpuContractBindings(tree: SyntaxTree, reference: NodeIndex, item: CpuImplementation, receivers: CpuReceivers): CpuBindings
+    {
+        var args = tree.BootChildrenOf(reference.Value);
+        var bindings = CpuInitialBindings();
+        if (args.Count != item.Arguments.Count) return bindings.CpuFailedBinding;
+        foreach (var i in args.Count.Range)
+        {
+            var formal = tree.CpuFormalKind(NodeIndex(args.At(i)), receivers);
+            bindings = receivers.CpuBindPattern(formal, item.Arguments.At(i), bindings);
+            if (!bindings.Valid) return bindings;
+        }
+        return bindings;
+    }
+
     CpuContractResult(tree: SyntaxTree, ids: Array<Integer>, item: CpuImplementation, receivers: CpuReceivers): String
     {
-        var variables = tree.BootChildrenOf(ids.At(0) - 1);
-        if (variables.Count != item.Arguments.Count) return "";
-        var bindings = CpuInitialBindings();
-        foreach (var i in variables.Count.Range)
-        {
-            var formal = tree.CpuFormalKind(NodeIndex(variables.At(i)), receivers);
-            if (!formal.CpuVariableKind) return "";
-            bindings = bindings.CpuBindVariable(formal, item.Arguments.At(i));
-            if (!bindings.Valid) return "";
-        }
+        var bindings = tree.CpuContractBindings(NodeIndex(ids.At(0) - 1), item, receivers);
+        if (!bindings.Valid) return "";
         return receivers.CpuBoundKind(tree.CpuFormalKind(NodeIndex(ids.At(1)), receivers), bindings);
     }
 
@@ -35,15 +41,38 @@ library CpuInterfaces
         return false;
     }
 
-    CpuMethodReceivers(tree: SyntaxTree, method: NodeIndex, items: Array<CpuImplementation>): Array<Integer>
+    // LibraryFunctions.MatchesType selects by the outer argument names.
+    // Keep its candidate set, then require full unification before emitting.
+    CpuContractCandidate(tree: SyntaxTree, args: Array<Integer>, item: CpuImplementation, receivers: CpuReceivers): Boolean
     {
+        if (args.Count != item.Arguments.Count) return false;
+        foreach (var i in args.Count.Range)
+        {
+            var arg = NodeIndex(args.At(i));
+            if (tree.BootVariable(arg) == "")
+            {
+                var kind = item.Arguments.At(i);
+                var group = receivers.CpuGroup(kind);
+                var name = group < 0 ? kind : receivers.Groups.At(group).Constructor;
+                if (tree.CpuWord(arg) != name) return false;
+            }
+        }
+        return true;
+    }
+
+    CpuMethodReceivers(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope): Array<Integer>
+    {
+        var items = program.Contracts;
         var types = new List<Integer>();
         if (items.Count == 0) return types.Freeze();
         var ids = tree.BootChildrenOf(method.Value);
         if (ids.Count < 3) return types.Freeze();
-        var name = tree.CpuWord(NodeIndex(ids.At(0) - 1));
+        var reference = NodeIndex(ids.At(0) - 1);
+        var name = tree.CpuWord(reference);
+        var args = tree.BootChildrenOf(reference.Value);
         foreach (var i in items.Count.Range)
-            if (items.At(i).Contract == name) types = types.Add(i);
+            if (items.At(i).Contract == name && tree.CpuContractCandidate(args, items.At(i), program.Receivers))
+                types = types.Add(i);
         return types.Freeze();
     }
 
@@ -113,7 +142,30 @@ library CpuInterfaces
         return false;
     }
 
-    // Restrict this path to unary scalar requirements fulfilled by a
+    // Preserve a closed product's canonical layout key. Simple type
+    // parameters are substituted by the enclosing interface declaration.
+    CpuRequirementKind(tree: SyntaxTree, id: NodeIndex, owner: Integer, values: Array<String>, receivers: CpuReceivers): String
+    {
+        var kind = tree.BootBoundType(id.Value, owner, values);
+        if (kind == "") return "";
+        if (id.NodeIn(tree).First != id.Value) kind = tree.CpuValueType(id, receivers);
+        if (kind.CpuScalarType != "") return kind;
+        var group = receivers.CpuGroup(kind);
+        if (group < 0) return "";
+        var record = receivers.Groups.At(group);
+        return record.Parameters.Count == 0 && record.Fields.Count > 0 && record.Cases.Count == 0 ? kind : "";
+    }
+
+    CpuRequirementArguments(tree: SyntaxTree, reference: NodeIndex, owner: Integer, values: Array<String>,
+        receivers: CpuReceivers): Array<String>
+    {
+        var args = new List<String>();
+        foreach (var id in tree.BootChildrenOf(reference.Value))
+            args = args.Add(tree.CpuRequirementKind(NodeIndex(id), owner, values, receivers));
+        return args.Freeze();
+    }
+
+    // Restrict this path to unary requirements fulfilled by a
     // field or a library method on a concrete, non-generic product.
     CpuReadImplementation(tree: SyntaxTree, contract: NodeIndex, ids: Array<Integer>,
         values: Array<String>, record: CpuRecord,
@@ -128,8 +180,8 @@ library CpuInterfaces
             var signature = tree.BootChildrenOf(member);
             if (signature.Count != 2 || tree.BootCaseName(signature.At(0) - 1) != "Self") return invalid;
             var name = tree.CpuWord(NodeIndex(member));
-            var result = tree.BootBoundType(signature.At(1), contract.Value, values);
-            if (result.CpuScalarType == "") return invalid;
+            var result = tree.CpuRequirementKind(NodeIndex(signature.At(1)), contract.Value, values, receivers);
+            if (result == "") return invalid;
             var stored = receivers.CpuFieldType(record.Name, name);
             if (stored == "")
             {
@@ -148,13 +200,13 @@ library CpuInterfaces
     {
         var chain = new List<CpuImplementation>();
         var current = reference;
-        var values = tree.BootBoundValues(current.Value, -1, new List<String>().Freeze());
+        var values = tree.CpuRequirementArguments(current, -1, new List<String>().Freeze(), receivers);
         while (chain.Count < concepts.Count)
         {
             var contract = NodeIndex(tree.BootConceptId(concepts, current.Value));
             if (contract.Value < 0 || tree.BootTypeArity(contract.NodeIn(tree).Anchor + 2) != values.Count) return [];
             foreach (var value in values)
-                if (value.CpuScalarType == "") return [];
+                if (value == "") return [];
             var ids = tree.BootChildrenOf(contract.Value);
             var own = tree.CpuReadImplementation(contract, ids, values, record, receivers, slots);
             if (own.Contract == "") return [];
@@ -164,7 +216,7 @@ library CpuInterfaces
             if (parents != 1) return [];
             current = NodeIndex(ids.At(0));
             if (tree.Tokens.At(current.NodeIn(tree).Anchor - 1).Text != "inherits") return [];
-            values = tree.BootBoundValues(current.Value, contract.Value, values);
+            values = tree.CpuRequirementArguments(current, contract.Value, values, receivers);
         }
         return [];
     }

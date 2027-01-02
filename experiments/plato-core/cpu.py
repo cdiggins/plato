@@ -132,6 +132,8 @@ def workloads():
                            ("ranking", "GoodKeep"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum"),
+                           ("map-range", "Offsets"), ("applied-arrays", "Sum"),
+                           ("quoted-strings", "Doubled"), ("closed-interfaces", "Use"),
                            ("interfaces", "Position"), ("multiple-interfaces", "TestB"),
                            ("array-records", "Sum"), ("match-bindings", "Fresh"),
                            ("option-templates", "KeepSome"), ("match-templates", "FromBox")):
@@ -186,6 +188,10 @@ def check_writer(writer, build, cli, fixtures=()):
         "do-while": ("Sum(3) == 10 && Sum(0) == 1 && Next(4) == 5 && Next(-1) == 1 && Once(8) == 9"),
         "do-updates": ("AdvanceUntil(3) == 4 && AdvanceUntil(-1) == 1 && !Active(true) && !Active(false)"
                        " && Skip(4, true) == 5 && Skip(4, false) == 0"),
+        "map-range": ("ToCount(Offsets(-4, 3)) == 0 && ToCount(Flags(0)) == 0"
+                      " && array_at_readonly(Offsets(3, 4), 2) == 6"
+                      " && array_at_readonly(Flags(3), 1) && !array_at_readonly(Flags(3), 2)"
+                      " && array_at_readonly(Apply(4, [](int i) { return i * 3; }), 3) == 9"),
         "foreach-range": "Sum(4) == 6 && Sum(-1) == 0 && Inclusive(4) == 10 && Triangles(4) == 6",
         "foreach-literals": ("Sum(2) == 6 && Local(3) == 6 && ViaCall(4) == 9 && Last(0).size() == 1"
                              " && Choose(true) == 4 && Choose(false) == 9 && SumGrid(4) == 10 && Empty(8) == 8"),
@@ -222,6 +228,8 @@ def check_writer(writer, build, cli, fixtures=()):
         "block-values": ('Build(4).X == 4 && Value(5) == 5 && Combine(Point{3, 5}) == 6 && Flag()'
                          ' && NumberValue() == 1.25 && Keyword(4) == 4 && Copy(String(u"ok", 2)).size() == 2'),
         "block-typed": "Build(3).Y == 3 && Alias(Point{4, 5}) == 4 && Typed(Point{8, 9}) == 8",
+        "quoted-strings": (r'Doubled() == String(u"a\"\"b", 4)'
+                           r' && Verbatim() == String(u"\"abc", 4)'),
         "strings": ('NameFor().size() == 5 && Repeated() == NameFor() && EmptyName().empty()'
                     ' && Known().size() == 5 && Escapes().size() == 11 && Unicode().size() == 6'
                     ' && Greeting(false) == NameFor() && MakeLabel().Name == NameFor()'),
@@ -248,6 +256,8 @@ def check_writer(writer, build, cli, fixtures=()):
                       " && Twice(5, inc) == 7 && Start(inc, 9) == 10"
                       " && With(4, inc, true) == 5 && Choose(6, inc) == 7"
                       " && Test(7, [](int n) { return n == 7; }); }()"),
+        "closed-interfaces": ("Read(Sample{{7}}).Value == 7 && First(Sample{{3}}).Value == 3"
+                              " && Use(Sample{{6}}).Value == 6 && Pick(Mark{true}) && !Test(Mark{false})"),
         "generic-interfaces": ("Via(Sample{7, true}) && Pick(Sample{9, false}) == 9"
                                " && Test(Check{4, true}) == 4 && Other(Check{4, true})"
                                " && Read(Check{8, false}) == 8 && !Pick(Check{3, false})"),

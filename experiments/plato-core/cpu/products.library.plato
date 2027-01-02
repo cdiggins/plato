@@ -102,7 +102,7 @@ library CpuProducts
                     var method = NodeIndex(child);
                     if (!tree.CpuHostMethod(method))
                     {
-                        var specializations = program.Contracts.Count == 0 ? none : tree.CpuMethodReceivers(method, program.Contracts);
+                        var specializations = program.Contracts.Count == 0 ? none : tree.CpuMethodReceivers(method, program);
                         if (specializations.Count == 0)
                         {
                             var projection = tree.CpuReadMethod(method, program, "", "");

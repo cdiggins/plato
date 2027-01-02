@@ -100,7 +100,8 @@ library CpuMethods
         var block = root.NodeIn(tree).Kind == "Block"
             || body.Text.At(0) == CpuBlockNewline().At(0);
         var generic = bindings.Variables.Count > 0 || callbacks > 0;
-        if (generic && ((block && root.NodeIn(tree).Kind != "Block") || !body.CpuTemplateBody)) return invalid;
+        var mapped = root.NodeIn(tree).Kind == "Call" && result.CpuArrayKind;
+        if (generic && ((block && !mapped && root.NodeIn(tree).Kind != "Block") || !body.CpuTemplateBody)) return invalid;
         var resultId = NodeIndex(ids.At(n));
         var plain = resultId.NodeIn(tree).First == resultId.Value && !result.CpuVariableKind;
         var output = plain ? result.CpuStorageType : receivers.CpuBoundKind(result, bindings).CpuStorageType;

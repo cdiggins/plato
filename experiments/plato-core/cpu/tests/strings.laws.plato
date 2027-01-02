@@ -13,6 +13,21 @@ library CpuStringLaws
             && pool.Methods.At(2).Body == "PLATO_SP(1)";
     }
 
+    Law_CpuStringSpellings(): Boolean
+    {
+        var quote = FromCharacters([34.ToCharacter]);
+        var doubled = [quote, "a", quote, quote, "b", quote].CoreCppJoin;
+        var prefix = ["@", quote, "abc", quote].CoreCppJoin;
+        var tree = ["[", doubled, ", ", prefix, "]"].CoreCppJoin.ToBytes.ParseFormula;
+        var records = new List<CpuRecord>();
+        var pool = tree.CpuPool(records.Freeze(), [CpuGetter("A", doubled, false, false), CpuGetter("B", prefix, false, false)]);
+        return CpuLeaf("String", prefix).CpuNumberTemporaries(1).Text == prefix
+            && tree.Problems.Count == 0 && pool.Texts.Count == 2
+            && pool.Texts.At(0) == ["a", quote, quote, "b"].CoreCppJoin
+            && pool.Texts.At(1) == [quote, "abc"].CoreCppJoin
+            && pool.Methods.At(0).Body == "PLATO_SP(0)" && pool.Methods.At(1).Body == "PLATO_SP(1)";
+    }
+
     Law_CpuHexBoundary(): Boolean
     {
         var q = FromCharacters([34.ToCharacter]);

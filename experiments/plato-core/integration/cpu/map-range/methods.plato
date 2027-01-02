@@ -1,0 +1,16 @@
+primitive Integer {}
+primitive Boolean {}
+primitive Array<T> {}
+primitive Function1<A, B> {}
+library Intrinsics
+{
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+    MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;
+}
+library Maps
+{
+    Offsets(n: Integer, start: Integer): Array<Integer> => n.MapRange(i => start + i);
+    Flags(n: Integer): Array<Boolean> => MapRange(n, i => i <= 1);
+    Apply(n: Integer, f: Function1<Integer, Integer>): Array<Integer> => MapRange(n, f);
+}

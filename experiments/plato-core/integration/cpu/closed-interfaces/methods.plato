@@ -1,0 +1,13 @@
+primitive Integer {}
+primitive Boolean {}
+interface IView<T> { Item(x: Self): T; }
+type Box<T> { Value: T; }
+type Sample implements IView<Box<Integer>> { Item: Box<Integer>; }
+type Mark implements IView<Boolean> { Item: Boolean; }
+library Views {
+    Read(x: IView<Box<$T>>): Box<$T> => x.Item;
+    Use(x: Sample): Box<Integer> => x.Read;
+    Pick(x: IView<Boolean>): Boolean => x.Item;
+    Test(x: Mark): Boolean => x.Pick;
+    First(x: IView<Box<Integer>>): Box<Integer> => x.Item;
+}

@@ -2,6 +2,10 @@ type CpuStringPool { Texts: Array<String>; Methods: Array<CpuGetter>; }
 
 library CpuStringConstants
 {
+    // Verbatim strings share their prefix with temporary markers.
+    CpuStringStart(source: Bytes, i: Integer): Boolean
+        => source.At(i) == 34 || (source.At(i) == 64 && source.PeekByte(i + 1) == 34);
+
     // TypeName uses the record positions. Other constants follow the first
     // surviving use after method ordering, substitution and constant folding.
     CpuPool(tree: SyntaxTree, records: Array<CpuRecord>, methods: Array<CpuGetter>): CpuStringPool
@@ -31,7 +35,9 @@ library CpuStringConstants
             var i = 0;
             while (i < source.Count)
             {
-                if (source.At(i) != 34) i = i + 1;
+                // Keep the @ prefix. AstNodeFactory drops the first and last
+                // character of the full token, leaving its opening quote.
+                if (!source.CpuStringStart(i)) i = i + 1;
                 else
                 {
                     var literal = source.ReadSyntaxToken(i);
