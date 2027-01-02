@@ -125,6 +125,16 @@ library SyntaxLaws
             && "library A { F(): Integer { var x = 0,; Integer y = x,; for (var i = 0,; i < 1; i = 1,) return i; return y; } }".ToBytes.ParseSource.Problems.Count == 0;
     }
 
+    Law_ParserTrailingConditions(): Boolean
+    {
+        var source = "library L { F(x: Boolean): Integer { if (x,) return 1; while (x,) {} do {} while (x,); return 2; } }";
+        return source.ToBytes.ParseSource.Problems.Count == 0
+            && "match (x,) { A => 1; }".ToBytes.ParseFormula.Problems.Count == 0
+            && "match (,) { A => 1; }".ToBytes.ParseFormula.Problems.Count > 0
+            && "match (x,,) { A => 1; }".ToBytes.ParseFormula.Problems.Count > 0
+            && "library L { F() : Integer { if (,) return 1; } }".ToBytes.ParseSource.Problems.Count > 0;
+    }
+
     Law_ParserMissingArguments(): Boolean
         => "F(,)".ToBytes.ParseFormula.Problems.Count > 0
             && "library A { F(): Integer { var x = 1,,; return x; } }".ToBytes.ParseSource.Problems.Count > 0
@@ -154,6 +164,14 @@ library SyntaxLaws
             && "x = 3".ToBytes.ParseFormula.Problems.Count == 0
             && "1e-".ToBytes.ScanSource.Problems.Count == 1
             && "type Bad { x: } type Good { }".ToBytes.ParseSource.Nodes.Any(n => n.Kind == "Type");
+    }
+
+    // Empty matches parse so the checker can report the missing cases.
+    Law_ParserEmptyMatch(): Boolean
+    {
+        var tree = "match (x) {}".ToBytes.ParseFormula;
+        return tree.Problems.Count == 0 && tree.Nodes.Any(n => n.Kind == "Match")
+            && !tree.Nodes.Any(n => n.Kind == "Arm") && "match (x) { A => ; }".ToBytes.ParseFormula.Problems.Count > 0;
     }
 
     Law_ParserDeclarations(): Boolean

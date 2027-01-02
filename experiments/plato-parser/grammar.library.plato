@@ -113,7 +113,7 @@ library SyntaxGrammar
         if (x == "[") return ["[", "@items", "]", "Array"];
         if (x == "new") return ["new", "@type", "(", "@args", ")", "New"];
         if (ts.StartsConstruction(pos)) return ["@type", "(", "@args", ")", "New"];
-        if (x == "match") return ["match", "(", "@expr", ")", "{", "@arm", "@arms", "}", "Match"];
+        if (x == "match") return ["match", "(", "@expr", "@guardEnd", "{", "@arms", "}", "Match"];
         return ["#name", "Name"];
     }
 
@@ -202,10 +202,10 @@ library SyntaxGrammar
     {
         var x = ts.At(pos).Text;
         if (x == "{") return ["@block"];
-        if (x == "if") return ["if", "(", "@expr", ")", "@stmt", "@else", "If"];
-        if (x == "while") return ["while", "(", "@expr", ")", "@stmt", "While"];
+        if (x == "if") return ["if", "(", "@expr", "@guardEnd", "@stmt", "@else", "If"];
+        if (x == "while") return ["while", "(", "@expr", "@guardEnd", "@stmt", "While"];
         if (x == "foreach") return ["foreach", "(", "@type", "#name", "in", "@expr", ")", "@stmt", "ForEach"];
-        if (x == "do") return ["do", "@stmt", "while", "(", "@expr", ")", ";", "DoWhile"];
+        if (x == "do") return ["do", "@stmt", "while", "(", "@expr", "@guardEnd", ";", "DoWhile"];
         if (x == "for") return ["for", "(", "@init", ";", "@condition", ";", "@step", ")", "@stmt", "For"];
         if (x == "return") return ["return", "@optionalExpr", ";", "Return"];
         if (x == "var") return ["var", "#name", "=", "@expr", "@localComma", ";", "Local"];
@@ -227,6 +227,9 @@ library SyntaxGrammar
             if (x == ";") return [";"];
             return x == "=>" ? ["=>", "@expr", ";"] : ["@block"];
         }
+        // Parenthesized conditions and match subjects admit a final
+        // comma after their expression, just like ordinary grouping.
+        if (r == "@guardEnd") return x == "," && ts.At(pos + 1).Text == ")" ? [",", ")"] : [")"];
         if (r == "@block") return ["{", "@statements", "}", "Block"];
         if (r == "@statements") return x == "}" ? [""] : ["@stmt", "@statements"];
         if (r == "@stmt") return ts.StatementRules(pos);

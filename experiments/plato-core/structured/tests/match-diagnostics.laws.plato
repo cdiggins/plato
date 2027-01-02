@@ -8,6 +8,13 @@ library BootMatchOutputLaws
         return actual == CoreCppJoin([expected, FromCharacters([10.ToCharacter])]);
     }
 
+    Law_CoreBootMatchOutputEmpty(): Boolean
+        => BootCheckMatchOutput("type Way = Up | Down; library L { F(x: Way): Way => match (x) {}; }", CoreCppJoin([
+            "case.plato:1: CHK300 in L.F: non-exhaustive match on sum type 'Way': missing case(s) 'Up', 'Down' ",
+            FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)"]))
+            && BootCheckMatchOutput("type Box {} library L { F(x: Box): Box => match (x) {}; }",
+                "case.plato:1: CHK304 in L.F: cannot match on value of type 'Box': match requires a sum type");
+
     Law_CoreBootMatchOutputOrder(): Boolean
     {
         var nl = FromCharacters([10.ToCharacter]);
