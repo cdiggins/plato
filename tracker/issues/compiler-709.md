@@ -38,3 +38,24 @@ checks to C++. Its first diagnostic matches the tested parser and CHK300
 through CHK305 cases, but recovery, additional errors and cross-file cases
 need more coverage. Keep the shipping speed criterion open until both
 compilers perform equivalent work.
+
+## CPU output and reference programs at f836ced37
+
+The [CPU writer](../../experiments/plato-core/cpu.py) now runs closed name
+resolution and method value checks before publishing output. Its 40 fixture
+programs matched all 960 shipping files. Across 61 paired warm trials the
+native medians were 14.73x to 68.19x faster on the six supported workloads.
+Run `cpu.py <bundle> --trials 61 --minimum-speedup 5` from its directory.
+These inputs cover projections, construction, branches, nested loops and
+string copies. They do not exercise the full solver or generic CPU layouts.
+On rejection the command uses the closed bootstrap to recover file-relative
+diagnostics. Some unsupported forms still yield only a generic rejection.
+
+The [reference runner](../../experiments/plato-core/reference.py) compiled
+and ran 11 of 12 groups with their declared dependencies. Shipping C# ran
+all five ray–triangle laws. The native compiler rejects the two geometry
+builder captures in [stdlib-716](stdlib-716.md). A scratch copy using a
+frozen hull index buffer and a direct loop over weld representatives passed
+all five natively. Keep both remaining criteria open. See also the shipping
+edge cases [compiler-725](compiler-725.md), [compiler-726](compiler-726.md)
+and [compiler-727](compiler-727.md).
