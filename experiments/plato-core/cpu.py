@@ -126,6 +126,7 @@ def workloads():
                            ("tagged-strings", "Read"), ("tagged-math", "Size"),
                            ("record-sums", "Start"), ("applied-sums", "Start"),
                            ("generic-sums", "Read"), ("generic-blocks", "Concrete"),
+                           ("tuples", "Coordinates"),
                            ("array-literals", "Table"),
                            ("rebinding", "Replace"), ("computed-match", "Both"),
                            ("foreach-literals", "Sum"), ("local-match", "Choose"),
@@ -304,6 +305,9 @@ def check_writer(writer, build, cli, fixtures=()):
                          " && At(Choose(false), 0) == 2 && At(Folded(), 0) == 2"
                          " && At(Markers(), 1).size() == 2 && ToCount(At(Nested(), 1)) == 0"
                          " && At(At(Nested(), 2), 1) == 0 && Local(6) == 6"),
+        "tuples": ("Coordinates(5).X == 5 && ViaArgument(3) == 3 && Tagged(9).Active"
+                   " && Pair(7).X0 == 7 && Triple(2).X2 == 2 && Third(8) == 8"
+                   " && Endpoints(6).End.Y == 6 && Link(5).Start.X == 5 && Nested(6) == 2 && Call(4) == 4 && Repeat(7) == 7"),
         "array-literals": ("At(Items(8), 1) == 8 && ToCount(None()) == 0 && At(Pair(3.5), 1) == 2.5"
                            " && At(At(Table(4), 1), 0) == 4 && At(Select(false), 0) == 2"
                            " && Direct(2) == 7 && Read(1) == 2 && Choose(1).size() == 2 && Size(5) == 2"),

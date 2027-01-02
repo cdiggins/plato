@@ -1,0 +1,89 @@
+library CpuTuples
+{
+    // Tuple syntax requires TupleN in the compilation even when the writer
+    // initializes a different product. Validate arity before indexing fields.
+    CpuTupleDeclaration(receivers: CpuReceivers, count: Integer): Integer
+    {
+        if (!count.BootTupleArity) return -1;
+        var index = receivers.CpuGroup(count.BootTupleName);
+        if (index < 0) return -1;
+        var tuple = receivers.Groups.At(index);
+        return tuple.Parameters.Count == count && tuple.Fields.Count == count ? index : -1;
+    }
+
+    // At return and argument boundaries the target product supplies every
+    // field type. A typed local does not perform this structural conversion.
+    CpuTupleValue(tree: SyntaxTree, ids: Array<Integer>, scope: CpuScope, root: NodeIndex, expected: String): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var receivers = scope.Methods.Receivers;
+        var target = expected;
+        if (tree.BootUngroup(root).NodeIn(tree).Kind != "Group") return invalid;
+        if (target == "")
+        {
+            if (tree.Nodes.At(root.Value + 1).Kind == "TypedLocal") return invalid;
+            target = tree.CpuTargetKind(root, scope);
+        }
+        if (target == "" || receivers.CpuTupleDeclaration(ids.Count) < 0) return invalid;
+        var index = receivers.CpuGroup(target);
+        if (index < 0) return invalid;
+        var item = receivers.Groups.At(index);
+        if (item.Fields.Count != ids.Count || item.Parameters.Count != 0 || item.Cases.Count != 0) return invalid;
+        return tree.CpuProductValue(item, ids, 0, scope);
+    }
+
+    // Two elements can introduce the same inferred TupleN. The receiver
+    // index requires one entry per concrete name, even for nested pairs.
+    CpuTupleLayouts(items: Array<CpuRecord>): Array<CpuRecord>
+    {
+        if (items.Count < 2) return items;
+        var slots = new Buffer<Integer>(items.Count * 2 + 1);
+        var uniqueLayouts = new List<CpuRecord>();
+        foreach (var i in items.Count.Range)
+        {
+            var name = items.At(i).Name;
+            var slot = name.BootNameHash(slots.Count);
+            while (slots.At(slot) > 0 && items.At(slots.At(slot) - 1).Name != name)
+                slot = (slot + 1) % slots.Count;
+            if (slots.At(slot) == 0)
+            {
+                slots = slots.Set(slot, i + 1);
+                uniqueLayouts = uniqueLayouts.Add(items.At(i));
+            }
+        }
+        return uniqueLayouts.Freeze();
+    }
+
+    // A projection has no expected product. C++ deduces TupleN's arguments
+    // and the field reader sees the corresponding local layout.
+    CpuProjectedTuple(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var root = tree.BootUngroup(id);
+        if (root.NodeIn(tree).Kind != "Group") return tree.CpuExpression(id, scope);
+        var invalid = CpuLeaf("", "");
+        var ids = tree.BootChildrenOf(root.Value);
+        var receivers = scope.Methods.Receivers;
+        var index = receivers.CpuTupleDeclaration(ids.Count);
+        if (index < 0) return invalid;
+        var record = receivers.Groups.At(index);
+        var types = new List<String>();
+        var text = new List<String>().Add(record.Name).Add("{ ");
+        var values = new List<CpuOperand>();
+        var inferred = new List<CpuRecord>();
+        foreach (var i in ids.Count.Range)
+        {
+            var value = tree.CpuProjectedTuple(NodeIndex(ids.At(i)), scope);
+            if (value.Kind == "") return invalid;
+            if (i > 0) text = text.Add(", ");
+            text = text.Add(value.Text);
+            types = types.Add(value.Kind);
+            values = values.Add(value);
+            inferred = inferred.AddRange(value.Inferred);
+        }
+        var args = types.Freeze();
+        var instance = record.CpuInstanceName(args);
+        if (receivers.CpuGroup(instance) < 0) inferred = inferred.Add(record.CpuSpecialize(instance, args));
+        return new CpuOperand(instance, text.Add(" }").Freeze().CoreCppJoin, CpuExpensive(),
+            values.Freeze().CpuExpansions, inferred.Freeze().CpuTupleLayouts);
+    }
+}

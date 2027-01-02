@@ -28,14 +28,23 @@ library CpuConstruction
         if (ids.Count != item.Fields.Count + 1 || item.Parameters.Count != 0) return invalid;
         var ordered = tree.CpuConstructionOrder(item, ids);
         if (ordered.Count == 0) return invalid;
+        return tree.CpuProductValue(item, ordered, 1, scope);
+    }
+
+    // Constructor calls have a leading callee. A tuple starts at field zero.
+    CpuProductValue(tree: SyntaxTree, item: CpuRecord, ordered: Array<Integer>, first: Integer, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
         var expanded = new List<NodeIndex>();
         var parts = new List<String>().Add(item.Name).Add("{ ");
         foreach (var i in item.Fields.Count.Range)
         {
-            var arg = NodeIndex(ordered.At(i + 1));
+            var arg = NodeIndex(ordered.At(i + first));
             var value = arg.NodeIn(tree).Kind == "NamedArgument" ? NodeIndex(arg.Value - 1) : arg;
-            var operand = tree.CpuExpression(value, scope);
-            if (operand.Kind != item.Fields.At(i).CpuStoredKind) return invalid;
+            var field = item.Fields.At(i).CpuStoredKind;
+            var operand = value.NodeIn(tree).Kind == "Group" ? tree.CpuExpression(value, scope, value, field)
+                : tree.CpuExpression(value, scope);
+            if (operand.Kind != field) return invalid;
             if (i > 0) parts = parts.Add(", ");
             parts = parts.Add(operand.Text);
             expanded = expanded.AddRange(operand.Expanded);

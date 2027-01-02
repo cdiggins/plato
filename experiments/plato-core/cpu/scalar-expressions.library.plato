@@ -48,7 +48,10 @@ library CpuScalarExpressions
     {
         var first = id.Value;
         while (NodeIndex(first).NodeIn(tree).Kind == "Member") first = first - 1;
-        var owner = tree.CpuExpression(NodeIndex(first), scope);
+        var subject = NodeIndex(first);
+        var owner = subject.NodeIn(tree).Kind == "Group" ? tree.CpuProjectedTuple(subject, scope)
+            : tree.CpuExpression(subject, scope);
+        var receivers = owner.Inferred.Count == 0 ? scope.Methods.Receivers : scope.CpuWithLayout(owner).Methods.Receivers;
         var i = first;
         while (i < id.Value && owner.Kind != "")
         {
@@ -59,7 +62,7 @@ library CpuScalarExpressions
             while (i < id.Value && current != "")
             {
                 var member = tree.CpuLabel(NodeIndex(i + 1));
-                current = scope.Methods.Receivers.CpuFieldType(current, member);
+                current = receivers.CpuFieldType(current, member);
                 if (current != "")
                 {
                     parts = parts.Add(".").Add(member.CpuIdentifier);
@@ -107,7 +110,11 @@ library CpuScalarExpressions
             return tree.CpuReadFields(id, scope);
         }
         var ids = tree.BootChildrenOf(id.Value);
-        if (kind == "Group" && ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), scope, root, expected);
+        if (kind == "Group")
+        {
+            if (ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), scope, root, expected);
+            return tree.CpuTupleValue(ids, scope, root, expected);
+        }
         if (kind == "Conditional" && ids.Count == 3)
         {
             // A default Boolean renders as false, but unlike a Boolean

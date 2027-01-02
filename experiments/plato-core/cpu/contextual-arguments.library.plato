@@ -7,7 +7,7 @@ library CpuContextualArguments
         return tree.CpuExpression(root, scope.CpuWithLayout(sibling), root, sibling.Kind);
     }
 
-    // Missing arguments of a case, default or array literal may inherit
+    // Case arguments, defaults, tuples and array literals may inherit
     // a type only when every candidate agrees on this parameter.
     CpuContextualArgument(tree: SyntaxTree, name: String, index: Integer, arity: Integer,
         id: NodeIndex, scope: CpuScope): CpuOperand
@@ -16,7 +16,8 @@ library CpuContextualArguments
         var root = tree.BootUngroup(id);
         var kind = root.NodeIn(tree).Kind;
         var receivers = scope.Methods.Receivers;
-        if (kind != "Array" && kind != "Conditional" && !(kind == "Name" && tree.CpuWord(root) == "default")
+        var tuple = kind == "Group";
+        if (!tuple && kind != "Array" && kind != "Conditional" && !(kind == "Name" && tree.CpuWord(root) == "default")
             && tree.CpuKnownCase(root, receivers) == "")
             return invalid;
         var slots = scope.Methods.Slots;
@@ -32,7 +33,7 @@ library CpuContextualArguments
                 {
                     var actual = tree.CpuValueType(NodeIndex(fields.At(index) - 1), receivers);
                     if (actual == "" || (expected != "" && expected != actual)) return invalid;
-                    if (!actual.CpuArrayKind)
+                    if (!tuple && !actual.CpuArrayKind)
                     {
                         var group = receivers.CpuGroup(actual);
                         if (group < 0 || receivers.Groups.At(group).Cases.Count == 0) return invalid;

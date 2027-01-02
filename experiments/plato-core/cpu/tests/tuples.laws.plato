@@ -1,0 +1,24 @@
+library CpuTupleLaws
+{
+    Law_CpuTupleConstruction(): Boolean
+    {
+        var source = ["primitive Integer {} type Tuple2<A,B> { X0: A; X1: B; } type Point { X: Integer; Y: Integer; } ",
+            "library Test { Make(n: Integer): Point => (n, 1); Read(p: Point): Integer => p.Y; ",
+            "Via(n: Integer): Integer => Read((1, n)); }"].CoreCppJoin;
+        return source.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+
+    Law_CpuTupleRejection(): Boolean
+    {
+        var header = "primitive Integer {} primitive Boolean {} type Flag { N: Integer; B: Boolean; } ";
+        var tuple = "type Tuple2<A,B> { X0: A; X1: B; } ";
+        var method = "library Test { Make(n: Integer): Flag => (n, true); }";
+        var missing = [header, method].CoreCppJoin;
+        var wrong = [header, tuple, "library Test { Make(n: Integer): Flag => (true, n); }"].CoreCppJoin;
+        var width = [header, tuple, "type Tuple3<A,B,C> { X0: A; X1: B; X2: C; } ",
+            "library Test { Make(n: Integer): Flag => (n, true, n); }"].CoreCppJoin;
+        return missing.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && wrong.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && width.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

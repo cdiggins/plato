@@ -1,0 +1,22 @@
+primitive Integer {}
+primitive Boolean {}
+type Tuple2<T0, T1> { X0: T0; X1: T1; }
+type Tuple3<T0, T1, T2> { X0: T0; X1: T1; X2: T2; }
+type Point { X: Integer; Y: Integer; }
+type Flag { Value: Integer; Active: Boolean; }
+type Segment { Start: Point; End: Point; }
+library Ops {
+    Coordinates(x: Integer): Point => (x, 1);
+    Read(p: Point): Integer => p.X;
+    ViaArgument(x: Integer): Integer => Read((x, 2));
+    Tagged(x: Integer): Flag => (x, true);
+    Triple(x: Integer): Tuple3<Integer, Boolean, Integer> => (x, false, 2);
+    Pair(x: Integer): Tuple2<Integer, Boolean> => (x, true);
+    Third(x: Integer): Integer => (1, true, x).X2;
+    Endpoints(x: Integer): Segment => ((x, 1), (2, x));
+    Link(x: Integer): Segment => Segment((x, 1), (2, x));
+    Nested(x: Integer): Integer => ((x, 2), false).X0.X1;
+    Repeat(x: Integer): Integer => ((1, x), (x, 2)).X1.X0;
+    Named(p: Point): Integer => p.Y;
+    Call(x: Integer): Integer => Named(p: (1, x));
+}
