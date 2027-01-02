@@ -1,0 +1,95 @@
+// Resolve repeated method variables before the reverse diagnostic walk.
+// Equalities constrain the whole method before any return coercion.
+library BootMethodBindings
+{
+    BootTermKnown(tree: SyntaxTree, id: NodeIndex): Boolean
+        => id.Value >= 0 && (id.NodeIn(tree).Kind == "TypeRef" || id.NodeIn(tree).Kind == "Literal");
+
+    BootBindEquation(tree: SyntaxTree, method: NodeIndex, source: NodeIndex, target: NodeIndex,
+        bindings: Array<BootTypeBinding>): Array<BootTypeBinding>
+    {
+        var a = NodeIndex(tree.BootValueReference(source.Value));
+        var b = NodeIndex(tree.BootValueReference(target.Value));
+        if (!tree.BootTermKnown(a) || (target.Value >= 0 && !tree.BootTermKnown(b))) return bindings;
+        var state = BootEquality(bindings, new List<BootValueIssue>().Freeze());
+        var site = BootConstraintSite(method, source, false);
+        return tree.BootCompareTerms(site, state, a, b).Bindings;
+    }
+
+    BootMethodSubstitution(tree: SyntaxTree, method: NodeIndex, target: NodeIndex): Array<BootTypeBinding>
+    {
+        var empty = new List<BootTypeBinding>().Freeze();
+        var body = NodeIndex(method.Value - 1);
+        if (body.NodeIn(tree).Kind != "Block") return empty;
+        var i = method.NodeIn(tree).First;
+        var generic = false;
+        while (i <= target.Value && !generic)
+        {
+            generic = tree.BootVariable(NodeIndex(i)) != "";
+            i = i + 1;
+        }
+        if (!generic) return empty;
+        // A guard's parent follows its body in the syntax tree. Index by
+        // expression instead, so a guard binds before either branch.
+        // Positive entries are one-based targets, -1 means Boolean.
+        var first = body.NodeIn(tree).First;
+        var targets = new Buffer<Integer>(body.Value - first + 1);
+        var returns = new List<NodeIndex>();
+        i = body.Value;
+        while (i >= first)
+        {
+            var node = tree.Nodes.At(i);
+            var kind = node.Kind;
+            if (kind == "Lambda" || kind == "Arm") i = node.First;
+            else if (kind == "Return" && node.First < i)
+                returns = returns.Add(NodeIndex(i - 1));
+            else if (kind == "TypedLocal" || kind == "ForInit" || kind == "Assign")
+            {
+                var left = NodeIndex(tree.Nodes.At(i - 1).First - 1);
+                var right = NodeIndex(i - 1);
+                if (kind == "Assign") targets = targets.Set(left.Value - first, right.Value + 1);
+                else if (tree.BootCaseName(left.Value) != "var")
+                    targets = targets.Set(right.Value - first, left.Value + 1);
+            }
+            else if (kind == "If" || kind == "While" || kind == "DoWhile" || kind == "ForCondition" || kind == "Conditional")
+                targets = targets.Set(tree.BootGuardExpression(i) - first, -1);
+            i = i - 1;
+        }
+        var bindings = empty;
+        foreach (var j in targets.Count.Range)
+        {
+            var entry = targets.At(j);
+            if (entry != 0)
+                bindings = tree.BootBindEquation(method, NodeIndex(first + j), NodeIndex(entry < 0 ? -1 : entry - 1), bindings);
+        }
+        var values = returns.Freeze();
+        i = values.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            bindings = tree.BootBindEquation(method, values.At(i), target, bindings);
+        }
+        return bindings;
+    }
+
+    BootBoundConstraint(tree: SyntaxTree, method: Integer, expr: Integer, expected: Integer, origin: Integer,
+        convert: Boolean, calls: Array<Integer>, bindings: Array<BootTypeBinding>): Array<BootValueIssue>
+    {
+        if (bindings.Count > 0)
+        {
+            var a = NodeIndex(tree.BootValueReference(expr));
+            var b = NodeIndex(tree.BootValueReference(expected));
+            if (tree.BootTermKnown(a) && (expected < 0 || tree.BootTermKnown(b))
+                && (tree.BootTermText(a) == "" || tree.BootTermText(b) == ""))
+            {
+                var x = tree.BootTermName(tree.BootSubstitute(a, bindings));
+                var y = tree.BootTermName(tree.BootSubstitute(b, bindings));
+                if (convert && x != y && tree.BootValueConversion(x, y, calls)) return new List<BootValueIssue>().Freeze();
+                var site = BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert);
+                var state = BootEquality(bindings, new List<BootValueIssue>().Freeze());
+                return tree.BootCompareTerms(site, state, a, b).Issues;
+            }
+        }
+        return tree.BootValueConstraint(method, expr, expected, origin, convert, calls);
+    }
+}

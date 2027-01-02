@@ -1,5 +1,16 @@
 library BootLiterals
 {
+    // With Number but no Integer declaration the shipping checker gives
+    // an integer literal a fresh type. A Number context can bind it directly.
+    // Fragments without either declaration retain the bootstrap prelude.
+    BootNumberLiteralContext(tree: SyntaxTree, calls: Array<Integer>): Boolean
+    {
+        if (tree.BootProductDeclaration("Integer", calls) >= 0) return false;
+        var primitives = tree.BootPrimitiveIds;
+        return tree.BootPrimitiveArity(primitives, "Integer") < 0
+            && (tree.BootPrimitiveArity(primitives, "Number") == 0 || tree.BootProductDeclaration("Number", calls) >= 0);
+    }
+
     // Plain ASCII can use a C++ literal. Numeric units preserve all other
     // spellings, including embedded NUL, surrogate pairs, quotes and slashes.
     BootString(units: Array<Integer>): String

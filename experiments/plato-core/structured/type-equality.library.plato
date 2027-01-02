@@ -8,7 +8,15 @@ library BootTypeEquality
         => problem.Expected == "" ? new List<BootValueIssue>().Freeze() : [BootValueIssue(problem, afterCalls)];
 
     BootVariable(tree: SyntaxTree, term: NodeIndex): String
-        => tree.BootCaseName(term.Value) == "$" ? term.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text : "";
+        => term.Value >= 0 && tree.BootCaseName(term.Value) == "$" ? term.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text : "";
+
+    // A guard has an implicit Boolean target without a type syntax node.
+    BootTermName(tree: SyntaxTree, term: NodeIndex): String
+        => term.Value < 0 ? "Boolean" : (term.NodeIn(tree).Kind == "Literal"
+            ? tree.BootOwnerTypeName(term.Value) : tree.BootCaseName(term.Value));
+
+    BootTermText(tree: SyntaxTree, term: NodeIndex): String
+        => term.Value < 0 || term.NodeIn(tree).Kind == "Literal" ? tree.BootTermName(term) : tree.BootGroundName(term.Value);
 
     BootSubstitute(tree: SyntaxTree, term: NodeIndex, bindings: Array<BootTypeBinding>): NodeIndex
     {
@@ -18,11 +26,11 @@ library BootTypeEquality
         return current;
     }
 
-    // A binding is shared by all arguments of this equality. Only bind
-    // closed terms here. Open applications still need an occurs check.
+    // Alias variables only after substitution, so chains always point
+    // forward in the binding list. Open applications need an occurs check.
     BootBindTerm(tree: SyntaxTree, site: BootConstraintSite, state: BootEquality, variable: NodeIndex, term: NodeIndex): BootEquality
     {
-        if (tree.BootGroundName(term.Value) == "")
+        if (tree.BootVariable(term) == "" && tree.BootTermText(term) == "")
         {
             var error = tree.BootOccursCheck(site.Method, site.Origin, variable, term);
             return state.BootWithIssue(error, site.AfterCalls);
@@ -44,16 +52,18 @@ library BootTypeEquality
     {
         var a = tree.BootSubstitute(first, state.Bindings);
         var b = tree.BootSubstitute(second, state.Bindings);
-        var same = tree.BootCaseName(a.Value) == tree.BootCaseName(b.Value);
-        if (same && a.NodeIn(tree).First == a.Value && b.NodeIn(tree).First == b.Value) return state;
+        if (a.Value == b.Value) return state;
+        if (tree.BootVariable(a) != "" && tree.BootVariable(a) == tree.BootVariable(b)) return state;
         if (tree.BootVariable(a) != "") return tree.BootBindTerm(site, state, a, b);
         if (tree.BootVariable(b) != "") return tree.BootBindTerm(site, state, b, a);
-        var left = tree.BootChildrenOf(a.Value);
-        var right = tree.BootChildrenOf(b.Value);
+        var same = tree.BootTermName(a) == tree.BootTermName(b);
+        if (same && (a.Value < 0 || a.NodeIn(tree).First == a.Value) && (b.Value < 0 || b.NodeIn(tree).First == b.Value)) return state;
+        var left = a.Value < 0 ? new List<Integer>().Freeze() : tree.BootChildrenOf(a.Value);
+        var right = b.Value < 0 ? new List<Integer>().Freeze() : tree.BootChildrenOf(b.Value);
         if (!same || left.Count != right.Count)
         {
-            var x = tree.BootGroundName(a.Value);
-            var y = tree.BootGroundName(b.Value);
+            var x = tree.BootTermText(a);
+            var y = tree.BootTermText(b);
             if (x == "" || y == "") return state;
             var error = tree.BootUnification(site.Method.Value, site.Origin.Value, x, y, same);
             return state.BootWithIssue(error, site.AfterCalls);

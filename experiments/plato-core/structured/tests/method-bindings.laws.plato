@@ -1,0 +1,27 @@
+library BootMethodBindingLaws
+{
+    Law_CoreBootValueSharedBindings(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = ["type Box<T> { Item: T; } library Bind {", nl,
+            "  Nested(x: Box<$T>, y: $T): Boolean { Box<Integer> a = x; return y; }", nl,
+            "  Fresh(n: Integer, x: $T): Boolean { Boolean a = x; return x; }", nl,
+            "  Alias(n: Integer, x: $T, y: $U): Boolean { $U a = x; Integer b = y; return x; }", nl,
+            "  Guard(n: Integer, x: $T): Integer { if (x) { Integer z = x; return z; } return n; }", nl,
+            "  Later(b: Boolean, x: $T): Boolean { if (b) return x; Integer z = x; return b; }", nl,
+            "  Literal(b: Boolean, x: $T): $T { if (b) return 1; return false; }", nl,
+            "}"].CoreCppJoin.ToBytes;
+        var issue = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var expected = ["case.plato:2: CHK101 in Bind.Nested: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:4: CHK101 in Bind.Alias: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:5: CHK101 in Bind.Guard: Cannot unify 'Boolean' with 'Integer'", nl,
+            "case.plato:6: CHK101 in Bind.Later: Cannot unify 'Integer' with 'Boolean'", nl,
+            ":0: CHK101 in Bind.Literal: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin;
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue) == expected.ToBytes;
+    }
+
+    Law_CoreBootValueGenericAssignments(): Boolean
+        => BootValueProblem("F(n: Integer, x: $T): Integer { var a = x; a = 1; a = false; return 0; }").Expected
+            == "CHK101: Cannot unify 'Integer' with 'Boolean'"
+            && BootValueProblem("F(n: Integer, x: $T): Integer { Integer a = x; Integer b = x; return x; }").Expected == "";
+}
