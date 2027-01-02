@@ -123,7 +123,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-606](issues/compiler-606.md) | Sum constructor named Subtract hijacks integer arithmetic in interpreter | bug | p1 | ? | ? | compiler | idea |  |
-| [compiler-726](issues/compiler-726.md) | Do not silently drop source files containing character literals during CPU generation | bug | p1 | S | ? | compiler | idea |  |
+| [compiler-726](issues/compiler-726.md) | Preserve source files with character literals and numeric suffixes during CPU generation | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-729](issues/compiler-729.md) | Repeated interface parameters accept different concrete implementations and refine the result to the last one | bug | p1 | M | med | compiler | idea |  |
 | [compiler-730](issues/compiler-730.md) | Reject an incomplete new expression without dropping its source file | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-731](issues/compiler-731.md) | Emit explicit template arguments for callback results on generic record receivers | bug | p1 | S | ? | compiler | idea |  |
