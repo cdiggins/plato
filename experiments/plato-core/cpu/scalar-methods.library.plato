@@ -70,13 +70,13 @@ library CpuMethods
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
         }
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
-        var body = tree.CpuMethodBody(method, ids, program);
+        var body = tree.CpuMethodBody(method, ids, program, bindings);
         if (body.Kind != result) return invalid;
         var root = NodeIndex(method.Value - 1);
         var block = root.NodeIn(tree).Kind == "Block"
-            || (root.NodeIn(tree).Kind == "Match" && tree.BootChildrenOf(root.Value).Count > 3);
+            || (root.NodeIn(tree).Kind == "Match" && body.Text.At(0) == CpuBlockNewline().At(0));
         var generic = bindings.Variables.Count > 0;
-        if (generic && (block || !body.CpuTemplateBody)) return invalid;
+        if (generic && ((block && root.NodeIn(tree).Kind != "Block") || !body.CpuTemplateBody)) return invalid;
         var resultId = NodeIndex(ids.At(n));
         var plain = resultId.NodeIn(tree).First == resultId.Value && !result.CpuVariableKind;
         var output = plain ? result.CpuStorageType : receivers.CpuBoundKind(result, bindings).CpuStorageType;

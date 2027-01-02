@@ -9,6 +9,13 @@ library CpuBlocks
     // copying a mutable string must preserve its value across later writes.
     CpuLocalType(tree: SyntaxTree, id: NodeIndex, value: CpuOperand, name: String, scope: CpuScope): String
     {
+        // Only a named record or String can be borrowed. Both closed and
+        // dependent template applications are copied by value.
+        var receivers = scope.Methods.Receivers;
+        if (value.Kind.CpuVariableKind) return receivers.CpuBoundKind(value.Kind, scope.Bindings);
+        var group = receivers.CpuGroup(value.Kind);
+        if (group >= 0 && receivers.Groups.At(group).Arguments.Count > 0)
+            return scope.Bindings.Variables.Count == 0 ? value.Kind : receivers.CpuBoundKind(value.Kind, scope.Bindings);
         var typeName = value.Kind.CpuStorageType;
         if (typeName != value.Kind || tree.CpuReadOrigin(id, scope) == "") return typeName;
         foreach (var target in scope.Writes)
@@ -24,7 +31,7 @@ library CpuBlocks
     CpuBind(scope: CpuScope, local: CpuLocal): CpuScope
     {
         var locals = scope.Locals.CpuExtend(local);
-        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals, scope.Writes);
+        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals, scope.Writes, scope.Bindings);
     }
 
     CpuBlock(tree: SyntaxTree, block: NodeIndex, initial: CpuScope): CpuOperand
@@ -40,7 +47,7 @@ library CpuBlocks
     {
         var invalid = CpuLeaf("", "");
         if (returning && statements.Count == 0) return invalid;
-        var result = tree.CpuValueType(NodeIndex(initial.Children.At(initial.Children.Count - 2)), initial.Methods.Receivers);
+        var result = tree.CpuFormalKind(NodeIndex(initial.Children.At(initial.Children.Count - 2)), initial.Methods.Receivers);
         var nl = CpuBlockNewline();
         var parts = new List<String>();
         var marks = new List<NodeIndex>();
@@ -87,12 +94,13 @@ library CpuBlocks
                     if (node.Kind == "TypedLocal")
                     {
                         var declared = NodeIndex(NodeIndex(index - 1).NodeIn(tree).First - 1);
-                        if (tree.CpuValueType(declared, initial.Methods.Receivers) != value.Kind) return invalid;
+                        if (tree.CpuFormalKind(declared, initial.Methods.Receivers) != value.Kind) return invalid;
                     }
-                    var name = tree.CpuLabel(statement);
+                    var name = tree.BootBuilderName(index);
                     if (tree.CpuParameter(scope, name).Kind != "") return invalid;
                     var emitted = name.CpuIdentifier;
                     var local = tree.CpuLocalType(NodeIndex(index - 1), value, emitted, scope);
+                    if (local == "") return invalid;
                     parts = parts.Add(indent).Add(local).Add(" ").Add(emitted);
                     parts = parts.Add(" = ").Add(value.Text).Add(";").Add(nl);
                     scope = scope.CpuBind(name, value.Kind);

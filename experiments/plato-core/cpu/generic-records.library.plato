@@ -4,7 +4,21 @@ library CpuGenericRecords
         => CpuRecord(name, fields, new List<String>().Freeze(), name, new List<String>().Freeze(), new List<CpuCase>().Freeze());
 
     CpuSpecialize(record: CpuRecord, name: String, args: Array<String>): CpuRecord
-        => CpuRecord(name, record.CpuInstanceFields(args), new List<String>().Freeze(), record.Name, args, new List<CpuCase>().Freeze());
+        => CpuRecord(name, record.CpuInstanceFields(args), new List<String>().Freeze(), record.Name, args, record.CpuInstanceCases(args));
+
+    CpuInstanceCases(record: CpuRecord, args: Array<String>): Array<CpuCase>
+    {
+        if (record.Cases.Count == 0) return record.Cases;
+        var cases = new List<CpuCase>();
+        foreach (var tag in record.Cases)
+        {
+            var fields = new List<CpuField>();
+            foreach (var field in tag.Fields)
+                fields = fields.Add(field.CpuSubstitute(record.Parameters, args));
+            cases = cases.Add(CpuCase(tag.Name, fields.Freeze()));
+        }
+        return cases.Freeze();
+    }
 
     CpuTypeVariables(tree: SyntaxTree, start: Integer, end: Integer): Array<String>
     {

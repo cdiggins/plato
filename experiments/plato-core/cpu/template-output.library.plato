@@ -35,17 +35,20 @@ library CpuTemplateOutput
     }
 
     CpuDeductionGuide(item: CpuRecord, prefix: String, applied: String, nl: String): String
+        => item.CpuDeductionGuide(item.Fields, prefix, applied, nl);
+
+    CpuDeductionGuide(item: CpuRecord, fields: Array<CpuField>, prefix: String, applied: String, nl: String): String
     {
         // C++17 cannot deduce a template parameter absent from every field.
         foreach (var parameter in item.Parameters)
         {
             var used = false;
-            foreach (var field in item.Fields)
+            foreach (var field in fields)
                 if (field.CpuUsesParameter(parameter)) used = true;
             if (!used) return "";
         }
         var types = new List<String>();
-        foreach (var field in item.Fields)
+        foreach (var field in fields)
             types = types.Add(item.Parameters.CpuVariableIndex(field.TypeName) >= 0 ? field.TypeName : field.CpuStoredKind.CpuStorageType);
         return [prefix, item.Name, "(", types.Freeze().CpuTypeList(""), ") -> ", applied, ";", nl].CoreCppJoin;
     }

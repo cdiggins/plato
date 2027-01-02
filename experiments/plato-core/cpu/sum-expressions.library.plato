@@ -11,6 +11,19 @@ library CpuSumExpressions
         if (group < 0) return invalid;
         var record = scope.Methods.Receivers.Groups.At(group);
         if (record.Cases.Count == 0 || tree.CpuParameter(scope, name).Kind != "") return invalid;
+        // A case may omit some parameters. Use the declared result only
+        // for a factory that is itself the whole method body.
+        var generic = record.Parameters.Count > 0;
+        if (generic)
+        {
+            var last = scope.Children.Count - 1;
+            if (scope.Children.At(last) != (ids.Count == 1 ? member.Value : ids.At(ids.Count - 1) + 1)) return invalid;
+            var result = tree.CpuFormalKind(NodeIndex(scope.Children.At(last - 1)), scope.Methods.Receivers);
+            var instance = scope.Methods.Receivers.CpuGroup(result);
+            if (instance < 0) return invalid;
+            record = scope.Methods.Receivers.Groups.At(instance);
+            if (record.Constructor != name || record.Arguments.Count == 0) return invalid;
+        }
         var label = tree.CpuLabel(member);
         foreach (var tag in record.Cases)
         {
@@ -18,16 +31,19 @@ library CpuSumExpressions
             {
                 if (ids.Count != tag.Fields.Count + 1 || (ids.At(0) == member.Value) != (tag.Fields.Count > 0))
                     return invalid;
-                var parts = new List<String>().Add(tag.Name).Add("(").Add(name).Add("{}");
+                var parts = new List<String>();
+                if (generic) parts = parts.Add(record.Name).Add("::make_").Add(tag.Name).Add("(");
+                else parts = parts.Add(tag.Name).Add("(").Add(name).Add("{}");
                 var expanded = new List<NodeIndex>();
                 foreach (var i in tag.Fields.Count.Range)
                 {
                     var value = tree.CpuExpression(NodeIndex(ids.At(i + 1)), scope);
                     if (value.Kind != tag.Fields.At(i).TypeName) return invalid;
-                    parts = parts.Add(", ").Add(value.Text);
+                    if (!generic || i > 0) parts = parts.Add(", ");
+                    parts = parts.Add(value.Text);
                     expanded = expanded.AddRange(value.Expanded);
                 }
-                return CpuOperand(name, parts.Add(")").Freeze().CoreCppJoin, CpuExpensive(), expanded.Freeze());
+                return CpuOperand(record.Name, parts.Add(")").Freeze().CoreCppJoin, CpuExpensive(), expanded.Freeze());
             }
         }
         return invalid;
@@ -84,9 +100,16 @@ library CpuSumExpressions
             values = values.Add(value.Text);
         }
         var items = values.Freeze();
-        if (items.Count == 2)
-            return CpuLeaf(result, ["((", input.Text, ".Kind == ", record.CpuTag(record.Cases.At(0)),
-                ") ? ", items.At(0), " : ", items.At(1), ")"].CoreCppJoin);
+        if (items.Count == 2 || record.Arguments.Count > 0)
+        {
+            var choice = new List<String>();
+            foreach (var i in (items.Count - 1).Range)
+                choice = choice.Add("((").Add(input.Text).Add(".Kind == ").Add(record.CpuTag(record.Cases.At(i)))
+                    .Add(") ? ").Add(items.At(i)).Add(" : ");
+            choice = choice.Add(items.At(items.Count - 1));
+            foreach (var i in (items.Count - 1).Range) choice = choice.Add(")");
+            return CpuLeaf(result, choice.Freeze().CoreCppJoin);
+        }
         var nl = CpuBlockNewline();
         var parts = new List<String>().Add(nl).Add("{").Add(nl).Add("    switch (").Add(input.Text).Add(".Kind)").Add(nl).Add("    {").Add(nl);
         foreach (var i in items.Count.Range)

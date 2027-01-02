@@ -1,0 +1,20 @@
+primitive Boolean {}
+primitive Integer {}
+type Box<T> { Value: T; }
+library General
+{
+    Keep(tag: Integer, x: $T): $T { var y = x; return y; }
+    Choose(test: Boolean, x: $T, y: $T): $T { if (test) return x; else return y; }
+    Last(tag: Integer, a: $T, b: $U): $U { var v = b; var z = tag; return v; }
+    Peek(box: Box<$Item>): $Item { var v = box.Value; return v; }
+    Duplicate(box: Box<$T>): Box<$T> { var copy = box; return copy; }
+    Select(test: Boolean, x: $T, y: $T): $T
+    {
+        $T result = x;
+        result = test ? y : x;
+        return result;
+    }
+    Via(tag: Integer, x: $T): $T { var selected = Keep(tag, x); return selected; }
+    Concrete(tag: Box<Integer>, x: $T): Integer { var copy = tag; return copy.Value; }
+    Pick(test: Boolean): Integer => Choose(test, 3, 5);
+}

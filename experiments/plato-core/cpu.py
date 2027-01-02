@@ -261,6 +261,10 @@ def check_writer(writer, build, cli):
                               " && Project(Box<Point>{Point{3}}) == 3 && Copy(Box<Point>{Point{4}}) == 4"
                               " && Use(true, Box<int32_t>{8}) == 8 && Use(false, Box<int32_t>{8}) == 4"
                               " && Deep(Box<Box<int32_t>>{{6}}) == 6 && Both(Pair<bool, bool>{true, false})"),
+        "generic-blocks": ("Keep(0, 7) == 7 && Last(0, true, 9) == 9 && Pick(true) == 3 && Pick(false) == 5"
+                           " && Peek(Box<int32_t>{7}) == 7 && Duplicate(Box<bool>{true}).Value"
+                           " && Select(true, 1, 3) == 3 && Select(false, 1, 3) == 1 && Via(0, 2) == 2"
+                           " && Concrete(Box<int32_t>{8}, false) == 8"),
         "generic-functions": ("KeepNumber(9) == 9 && Right(4) && Pick(true) == 3 && Pick(false) == 5"
                               " && GetPoint(Point{7}).X == 7 && Choose(true, Point{1}, Point{2}).X == 1"
                               " && Tag(6, false) == 6 && Last(0, false, 8) == 8"),
@@ -278,6 +282,8 @@ def check_writer(writer, build, cli):
         "tagged-math": ("Adjust(Single(Value{}, 3), 4) == 7 && Adjust(Missing(Value{}), 4) == 3"
                         " && Size(Empty(Span{})) == 0 && Size(Width(Span{}, 4)) == 8"
                         " && Size(Limits(Span{}, 2, 5)) == 6"),
+        "generic-sums": ("Read(Wrap(8)) == 8 && Read(Absent()) == 0 && Probe(Maybe<bool>::make_Some(true))"
+                         " && Flag(Left(2)) && !Flag(Either<int32_t, bool>::make_Code(1))"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
                         " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),
@@ -428,7 +434,7 @@ def check_rejections(writer, build):
                                    "Unbound(b: Boolean, x: $T): $U => x;",
                                    "Bad(b: Boolean, x: $T): $T => b;",
                                    "Open(x: $T): $T => x;",
-                                   "Block(b: Boolean, x: $T): $T { return x; }"))
+                                   "Block(b: Boolean, x: $T): $T { var y = b; return y; }"))
     patterns = ("type Box<T> { Item: T; } type Other<T> { Item: T; } type Pair<A, B> { X: A; Y: B; } "
                 "library Test { Unbox(v: Box<$T>): $T => v.Item; "
                 "Pick(tag: Integer, v: Pair<$T, $T>): $T => v.X; "

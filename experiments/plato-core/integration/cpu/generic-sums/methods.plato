@@ -1,0 +1,13 @@
+primitive Boolean {}
+primitive Integer {}
+type Maybe<T> = None | Some(Value: T);
+type Either<A,B> = First(Item: A) | Second(Value: B) | Code(N: Integer);
+library Options
+{
+    Read(v: Maybe<Integer>): Integer => match (v) { Some(x) => x; None => 0; };
+    Probe(v: Maybe<Boolean>): Boolean => match (v) { Some(x) => x; None => false; };
+    Wrap(n: Integer): Maybe<Integer> => Maybe.Some(n);
+    Absent(): Maybe<Integer> => Maybe.None;
+    Flag(v: Either<Integer, Boolean>): Boolean => match (v) { First(x) => true; Second(y) => y; Code(n) => false; };
+    Left(n: Integer): Either<Integer, Boolean> => Either.First(n);
+}

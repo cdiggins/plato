@@ -8,6 +8,11 @@ library CpuFunctions
         => definitions ? [signature, " { return ", expression, "; }", lf, lf].CoreCppJoin
             : [signature, ";", lf].CoreCppJoin;
 
+    CpuGetterLine(getter: CpuGetter, definitions: Boolean, lf: String): String
+        => definitions && getter.IsBlock
+            ? [getter.Signature, getter.Body, lf, lf].CoreCppJoin
+            : getter.Signature.CpuFunctionLine(getter.Body, definitions, lf);
+
     // Angle is synthesized even when the source has no component types.
     CpuAngleComponents(definitions: Boolean, lf: String): String
         => ["Angle CreateFromComponent(Angle _, double x)".CpuFunctionLine("Angle{ x }", definitions, lf),
@@ -71,11 +76,7 @@ library CpuFunctions
         foreach (var getter in getters)
         {
             if (!definitions || !getter.IsTemplate)
-            {
-                if (definitions && getter.IsBlock)
-                    parts = parts.Add(getter.Signature).Add(getter.Body).Add(lf).Add(lf);
-                else parts = parts.Add(getter.Signature.CpuFunctionLine(getter.Body, definitions, lf));
-            }
+                parts = parts.Add(getter.CpuGetterLine(definitions, lf));
         }
         foreach (var item in records)
             if (item.Cases.Count > 0) parts = parts.Add(item.CpuPredicates(definitions, lf));
@@ -84,7 +85,7 @@ library CpuFunctions
             parts = parts.Add(lf).Add("// ---- Template definitions (a template must be defined where it is instantiated) ----").Add(lf);
             foreach (var getter in getters)
                 if (getter.IsTemplate)
-                    parts = parts.Add(getter.Signature.CpuFunctionLine(getter.Body, true, lf));
+                    parts = parts.Add(getter.CpuGetterLine(true, lf));
         }
         return parts.Add("} // namespace plato").Add(lf).Freeze().CoreCppJoin;
     }

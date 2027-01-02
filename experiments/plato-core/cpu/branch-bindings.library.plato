@@ -54,7 +54,7 @@ library CpuBranchBindings
                 var value = NodeIndex(id.Value - 1).NodeIn(tree).Kind;
                 if (value != "Name" && value != "Literal")
                 {
-                    var name = tree.CpuLabel(id);
+                    var name = tree.BootBuilderName(id.Value);
                     var dest = -1;
                     var j = i + 1;
                     while (j < statements.Count && dest != 0)

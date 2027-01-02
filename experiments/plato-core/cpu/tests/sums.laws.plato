@@ -22,11 +22,23 @@ library CpuSumLaws
             == ["Label Missing(Label _);", nl, "Label Present(Label _, const String& p0);", nl].CoreCppJoin;
     }
 
+    Law_CpuSumApplications(): Boolean
+    {
+        var tree = "primitive Integer {} type Choice<T> = None | Some(Value: T);".ToBytes.ParseSource;
+        var groups = tree.CpuReceiverGroups(tree.BootChildrenOf(tree.Nodes.Count - 1));
+        if (groups.Count != 3) return false;
+        var item = groups.At(2);
+        var instance = item.CpuSpecialize("Choice<int32_t>", ["Integer"]);
+        return instance.Cases.At(1).Fields.At(0).TypeName == "Integer"
+            && item.Cases.At(1).Fields.At(0).TypeName == "T"
+            && item.CpuSumHash == " { int32_t h = hash_(a.Kind); return h; }";
+    }
+
     Law_CpuSumRejectsUnsupported(): Boolean
     {
-        var open = "type Choice<T> = None | Some(Value: T);";
+        var nested = "type Choice<T> = None | Some(Value: Array<T>);";
         var mismatch = "primitive Integer {} type Side = Left | Right; library L { F(s: Side): Integer => match (s) { Left => 0; }; }";
-        return open.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+        return nested.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
             && mismatch.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
     }
 }

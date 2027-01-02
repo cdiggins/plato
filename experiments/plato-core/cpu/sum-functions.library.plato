@@ -28,13 +28,17 @@ library CpuSumFunctions
         var parts = new List<String>().Add(" { int32_t h = hash_(a.Kind);");
         foreach (var tag in record.Cases)
         {
-            if (tag.Fields.Count > 0)
+            var active = false;
+            foreach (var field in tag.Fields)
             {
-                parts = parts.Add(" if (a.Kind == ").Add(record.CpuTag(tag)).Add(") {");
-                foreach (var field in tag.Fields)
+                if (record.Parameters.CpuVariableIndex(field.TypeName) < 0)
+                {
+                    if (!active) parts = parts.Add(" if (a.Kind == ").Add(record.CpuTag(tag)).Add(") {");
                     parts = parts.Add(" h = mix_(h, hash_(a.").Add(tag.CpuPayload(field)).Add("));");
-                parts = parts.Add(" }");
+                    active = true;
+                }
             }
+            if (active) parts = parts.Add(" }");
         }
         return parts.Add(" return h; }").Freeze().CoreCppJoin;
     }
@@ -44,15 +48,22 @@ library CpuSumFunctions
         var parts = new List<String>();
         foreach (var tag in record.Cases)
         {
-            parts = parts.Add(record.Name).Add(" ").Add(tag.Name).Add("(").Add(record.Name).Add(" _");
+            var generic = record.Parameters.Count > 0;
+            if (generic) parts = parts.Add("    static ").Add(record.Name).Add(" make_").Add(tag.Name).Add("(");
+            else parts = parts.Add(record.Name).Add(" ").Add(tag.Name).Add("(").Add(record.Name).Add(" _");
             foreach (var i in tag.Fields.Count.Range)
-                parts = parts.Add(", ").Add(tag.Fields.At(i).TypeName.CpuParameterType).Add(" p").Add(i.DecimalText);
+            {
+                var kind = tag.Fields.At(i).TypeName;
+                if (!generic || i > 0) parts = parts.Add(", ");
+                parts = parts.Add(generic ? record.CpuFieldSpelling(kind) : kind.CpuParameterType).Add(" p").Add(i.DecimalText);
+            }
             if (definitions)
             {
-                parts = parts.Add(") { ").Add(record.Name).Add(" r{}; r.Kind = ").Add(record.CpuTag(tag)).Add(";");
+                parts = parts.Add(") { ").Add(record.Name).Add(" r{}; r.Kind = ").Add(record.Name).Add("::Kind_").Add(tag.Name).Add(";");
                 foreach (var i in tag.Fields.Count.Range)
                     parts = parts.Add(" r.").Add(tag.CpuPayload(tag.Fields.At(i))).Add(" = p").Add(i.DecimalText).Add(";");
-                parts = parts.Add(" return r; }").Add(nl).Add(nl);
+                parts = parts.Add(" return r; }").Add(nl);
+                if (!generic) parts = parts.Add(nl);
             }
             else parts = parts.Add(");").Add(nl);
         }

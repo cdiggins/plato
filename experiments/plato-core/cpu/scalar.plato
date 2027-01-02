@@ -12,6 +12,7 @@ type CpuScope {
     Inlining: CpuPass;
     Locals: Array<CpuLocalRun>;
     Writes: Array<String>;
+    Bindings: CpuBindings;
 }
 
 type CpuExpansion { Method: NodeIndex; Round: Integer; }
