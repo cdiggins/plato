@@ -1,0 +1,21 @@
+library RankProbe
+{
+    RankPick(n: Integer, x: $T): Boolean => true;
+    RankPick(n: Integer, x: Integer): Integer => x;
+    RankEcho(n: Integer, x: $T): $T => x;
+    RankEcho(n: Integer, x: Boolean): Integer => n;
+    RankSame(n: Integer, x: $A, y: $B): Boolean => false;
+    RankSame(n: Integer, x: $A, y: $A): Integer => n;
+    RankTie(n: Integer, x: $A, y: Integer): Boolean => false;
+    RankTie(n: Integer, x: Integer, y: $B): Integer => n;
+
+    Exact(n: Integer): Boolean => RankPick(n, n);
+    Member(n: Integer): Boolean => n.RankPick(n);
+    Fallback(n: Integer): Integer => RankPick(n, true);
+    Echo(n: Integer): Boolean => RankEcho(n, true);
+    Generic(n: Integer, x: String): Boolean => RankEcho(n, x);
+    Repeated(n: Integer): Boolean => RankSame(n, n, n);
+    Different(n: Integer): Integer => RankSame(n, n, true);
+    Ambiguous(n: Integer): Boolean => RankTie(n, n, n);
+    Valid(n: Integer): Integer => RankPick(n, n);
+}

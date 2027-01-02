@@ -1,7 +1,17 @@
-// Resolve competing return names only for closed scalar and product
-// parameters. Open types need substitution by the full solver.
+// Mirror Solver.MatchArg for concrete arguments and bare variables.
+// Structured patterns and bounds still require further inference.
+type BootOverloadScore = Ranked(Cost: Integer, ResultType: String) | Inapplicable | Undetermined;
+
 library BootOverloadResults
 {
+    BootOverloadLimit(arity: Integer): Integer => arity * 5 + 1;
+
+    BootTrialCost(score: BootOverloadScore, best: Integer): Integer
+        => match (score) { Ranked(c, t) => c; Inapplicable => best + 1; Undetermined => -1; };
+
+    BootTrialResult(score: BootOverloadScore): String
+        => match (score) { Ranked(c, t) => t; Inapplicable => ""; Undetermined => ""; };
+
     // The shared call index contains type declarations as well as methods.
     BootConcreteValue(tree: SyntaxTree, name: String, calls: Array<Integer>): Boolean
     {
@@ -36,34 +46,40 @@ library BootOverloadResults
         return types.Freeze();
     }
 
-    // Closed parameters match exactly or by a declared conversion.
-    // An impossible cost excludes a candidate. Negative means undecidable.
-    BootOverloadCost(tree: SyntaxTree, fields: Array<Integer>, ids: Array<Integer>, receiver: NodeIndex,
-        order: Array<Integer>, actual: Array<String>, calls: Array<Integer>): Integer
+    BootOverloadScoreOf(tree: SyntaxTree, fields: Array<Integer>, actual: Array<String>,
+        calls: Array<Integer>): BootOverloadScore
     {
         var n = actual.Count;
-        if (fields.Count > n + 2) return -1;
+        if (fields.Count > n + 2) return BootOverloadScore.Undetermined;
         var cost = 0;
+        var result = tree.BootGroundName(fields.At(n));
+        var output = tree.BootVariable(NodeIndex(fields.At(n)));
         var i = 0;
         while (i < n)
         {
-            var formal = tree.BootDeclaredSimpleType(fields.At(i) - 1);
-            if (!tree.BootConcreteValue(formal, calls)) return -1;
-            var j = i;
-            if (order.Count > 0)
+            var field = NodeIndex(fields.At(i) - 1);
+            var variable = tree.BootVariable(field);
+            var formal = tree.BootDeclaredSimpleType(field.Value);
+            if (variable != "")
             {
-                j = 0;
-                while (j < n && ids.BootArgumentAt(receiver.Value, j) != order.At(i + 1)) j = j + 1;
-                if (j == n) return -1;
+                // The first use binds the variable. Later uses match
+                // its binding at the same cost as a concrete parameter.
+                var first = 0;
+                while (first < i && tree.BootVariable(NodeIndex(fields.At(first) - 1)) != variable)
+                    first = first + 1;
+                formal = actual.At(first);
+                if (first == i) cost = cost + 2;
+                if (output == variable) result = formal;
             }
-            if (actual.At(j) != formal)
+            else if (!tree.BootConcreteValue(formal, calls)) return BootOverloadScore.Undetermined;
+            if (actual.At(i) != formal)
             {
-                if (!tree.BootValueConversion(actual.At(j), formal, calls)) return n + 1;
-                cost = cost + 1;
+                if (!tree.BootValueConversion(actual.At(i), formal, calls)) return BootOverloadScore.Inapplicable;
+                cost = cost + 5;
             }
             i = i + 1;
         }
-        return cost;
+        return result == "" ? BootOverloadScore.Undetermined : BootOverloadScore.Ranked(cost, result);
     }
 
     // The lowest conversion count wins. A tie with disagreeing results
@@ -75,7 +91,7 @@ library BootOverloadResults
         if (n == 0) return "";
         var named = tree.BootHasLabels(ids);
         var empty = new List<Integer>().Freeze();
-        var best = n + 1;
+        var best = n.BootOverloadLimit;
         var result = "";
         var pos = name.BootNameHash(calls.Count);
         while (calls.At(pos) != 0)
@@ -91,11 +107,14 @@ library BootOverloadResults
                     var order = named ? tree.BootNamedCandidate(fn.Value, ids, receiver.Value) : empty;
                     if (!named || order.Count > 0)
                     {
-                        var cost = tree.BootOverloadCost(fields, ids, receiver, order, actual, calls);
+                        var inputs = named ? tree.BootOverloadInputs(order, NodeIndex(-1), calls) : actual;
+                        if (inputs.Count != n) return "";
+                        var score = tree.BootOverloadScoreOf(fields, inputs, calls);
+                        var cost = score.BootTrialCost(best);
                         if (cost < 0) return "";
-                        if (cost <= n && cost <= best)
+                        if (cost <= best)
                         {
-                            var value = tree.BootDeclaredSimpleType(fields.At(n));
+                            var value = score.BootTrialResult;
                             if (!tree.BootConcreteValue(value, calls)) return "";
                             result = cost == best && result != value ? "" : value;
                             best = cost;

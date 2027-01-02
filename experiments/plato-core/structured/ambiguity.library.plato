@@ -1,5 +1,4 @@
-// Only concrete, positional overloads can be ranked by conversion count
-// alone. For an open signature or a contextual argument defer the choice.
+// Ambiguity diagnostics use the same argument costs as result inference.
 library BootAmbiguity
 {
     // The shipping solver attributes body constraints to the method.
@@ -23,7 +22,9 @@ library BootAmbiguity
         calls: Array<Integer>, names: Array<Integer>, matches: Integer): String
     {
         var n = args.Count - (receiver < 0 ? 1 : 0);
-        var best = n + 1;
+        var actual = tree.BootOverloadInputs(args, NodeIndex(receiver), calls);
+        if (actual.Count != n) return "";
+        var best = n.BootOverloadLimit;
         var count = 0;
         var distinct = 0;
         var results = new Buffer<String>(matches);
@@ -37,20 +38,12 @@ library BootAmbiguity
                 var fields = BootChildrenOf(tree, fn);
                 if (BootArgumentsFit(tree, fields, args, receiver, calls, names))
                 {
-                    var cost = 0;
-                    var i = 0;
-                    while (i < n)
-                    {
-                        var formal = BootDeclaredSimpleType(tree, fields.At(i) - 1);
-                        var actual = BootValueType(tree, BootArgumentAt(args, receiver, i), calls);
-                        if (!BootClosedArgument(tree, names, formal) || !BootClosedArgument(tree, names, actual)) return "";
-                        if (actual != formal) cost = cost + 1;
-                        i = i + 1;
-                    }
+                    var score = tree.BootOverloadScoreOf(fields, actual, calls);
+                    var cost = score.BootTrialCost(best);
+                    if (cost < 0) return "";
                     if (cost <= best)
                     {
-                        var result = BootGroundName(tree, fields.At(n));
-                        if (result == "" || fields.Count > n + 2) return "";
+                        var result = score.BootTrialResult;
                         if (cost < best)
                         {
                             count = 0;
