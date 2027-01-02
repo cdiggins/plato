@@ -1,0 +1,14 @@
+library IndexDiagnosticExamples
+{
+    InvalidIndex(xs: Array<Boolean>): Boolean => xs[true];
+    InvalidResult(xs: Array<Array<Integer>>): Boolean => xs[0][0];
+    NestedFailure(xs: Array<Integer>): Integer => xs[false][0][true];
+    EmptyElement(): Integer => [][0][false];
+    NestedElements(): Array<Integer> => [[], []][0][false];
+    Ordering(): Array<Integer> => [[][false], [1][false]];
+    Named(): Integer => At(n: false, xs: []);
+    AfterCall(): Integer { var a = [0].Count; return [][false]; }
+    AfterLambda(): Integer { var a = [0].Map(x => x + 1); return [][false]; }
+    Alias(): Integer { var a = [][true]; var b = a; return b[false]; }
+    Returned(): Array<Boolean> { var a = []; var b = a[true]; return a; }
+}

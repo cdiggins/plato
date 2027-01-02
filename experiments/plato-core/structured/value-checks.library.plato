@@ -1,4 +1,6 @@
-type BootValueIssue { Problem: SyntaxProblem; IsReturn: Boolean; }
+// Concrete constraints resolve before calls. Return constraints and
+// unbound receiver variables can depend on those calls' result types.
+type BootValueIssue { Problem: SyntaxProblem; AfterCalls: Boolean; }
 
 // Shipping type constraints are equalities in conditions, assignments and
 // annotated locals. A return additionally permits declared conversions.
@@ -238,7 +240,7 @@ library BootValueChecks
             else if (tree.BootIndexSyntax(node))
             {
                 var index = tree.BootIndexIssue(NodeIndex(method), NodeIndex(i), calls);
-                if (index.Expected != "") issues = issues.Add(BootValueIssue(index, false));
+                if (index.Problem.Expected != "") issues = issues.Add(index);
             }
             else if (kind == "Member" && (tree.Nodes.At(i - 1).Kind == "Index" || tree.Nodes.At(i - 1).Kind == "Array" || tree.Nodes.At(i - 1).Kind == "Group"))
             {

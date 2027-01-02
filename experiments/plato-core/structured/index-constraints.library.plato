@@ -80,9 +80,9 @@ library BootIndexConstraints
         return false;
     }
 
-    BootIndexIssue(tree: SyntaxTree, method: NodeIndex, expr: NodeIndex, calls: Array<Integer>): SyntaxProblem
+    BootIndexIssue(tree: SyntaxTree, method: NodeIndex, expr: NodeIndex, calls: Array<Integer>): BootValueIssue
     {
-        var none = SyntaxProblem("", "", 0, 0);
+        var none = BootValueIssue(SyntaxProblem("", "", 0, 0), false);
         var index = tree.BootValueType(expr.Value - 1, calls);
         if (!index.BootOwnerScalar) return none;
         if (index == "Integer" && expr.NodeIn(tree).Kind == "Call" && tree.BootBindsName(calls, "At")) return none;
@@ -95,7 +95,8 @@ library BootIndexConstraints
             if (index == "Integer" || tree.BootValueConversion(index, "Integer", calls)) return none;
             var inferred = tree.BootOpenIndexReceiver(method, NodeIndex(receiver), calls);
             if (inferred == "") return none;
-            return tree.BootConstraintProblem(expr.Value, BootOverloadMismatch("At", [inferred, ", ", index].CoreCppJoin));
+            var text = BootOverloadMismatch("At", [inferred, ", ", index].CoreCppJoin);
+            return BootValueIssue(tree.BootConstraintProblem(expr.Value, text), true);
         }
         if (source.Depth > 0 || source.Scalar == "String" || source.Scalar == "Bytes")
         {
@@ -106,6 +107,6 @@ library BootIndexConstraints
         if (tree.BootIndexExtension(calls, source, index)) return none;
         var message = tree.BootCallMismatch("At", [receiver, expr.Value - 1], receiver, calls);
         if (message == "") return none;
-        return tree.BootConstraintProblem(expr.Value, message);
+        return BootValueIssue(tree.BootConstraintProblem(expr.Value, message), false);
     }
 }

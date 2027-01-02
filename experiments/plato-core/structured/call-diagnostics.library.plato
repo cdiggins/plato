@@ -38,6 +38,12 @@ library BootCallDiagnostics
             var value = tree.BootLiteralArgument(arg);
             var kind = value.NodeIn(tree).Kind == "Array" ? tree.BootScalarItem(value, calls).BootArrayText(0)
                 : BootShapeArgumentName(tree, arg, calls);
+            if (kind == "" && name == "At" && value.NodeIn(tree).Kind == "Array" && label != "")
+            {
+                var method = arg + 1;
+                while (method < tree.Nodes.Count && tree.Nodes.At(method).Kind != "Method") method = method + 1;
+                if (method < tree.Nodes.Count) kind = tree.BootOpenIndexReceiver(NodeIndex(method), value, calls);
+            }
             if (kind == "" && name == "At" && i == 0)
             {
                 var source = tree.BootValueReference(value.Value);

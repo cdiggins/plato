@@ -132,7 +132,7 @@ library BootMethodErrors
                 while (j > 0)
                 {
                     j = j - 1;
-                    if (!values.At(j).IsReturn) failures = failures.Add(values.At(j).Problem);
+                    if (!values.At(j).AfterCalls) failures = failures.Add(values.At(j).Problem);
                 }
                 var id = tree.Nodes.At(method - 1).First;
                 while (id < method)
@@ -161,7 +161,7 @@ library BootMethodErrors
                 while (j > 0)
                 {
                     j = j - 1;
-                    if (values.At(j).IsReturn) failures = failures.Add(values.At(j).Problem);
+                    if (values.At(j).AfterCalls) failures = failures.Add(values.At(j).Problem);
                 }
                 j = 0;
                 while (j < constructed.Count)
