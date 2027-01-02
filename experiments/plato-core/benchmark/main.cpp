@@ -1,5 +1,5 @@
 #include "../pipeline/native.hpp"
-#include <chrono>
+#include "paired.hpp"
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -18,15 +18,7 @@ int main(int argc, char** argv)
         output.put(char(c));
     }
     if (!output.flush()) return 2;
-    const int trials = std::stoi(argv[3]);
-    using clock = std::chrono::steady_clock;
-    for (int i = -3; i < trials; ++i) {
-        if (argc == 5 && i >= 0 && std::cin.get() != 'r') return 2;
-        const auto start = clock::now();
-        const auto actual = std::get<0>(boot::compile(bytes));
-        const auto elapsed = clock::now() - start;
-        if (actual != expected) return 1;
-        if (i >= 0)
-            std::cout << "ns " << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count() << std::endl;
-    }
+    return measure_trials(std::stoi(argv[3]), argc == 5,
+        [&] { return std::get<0>(boot::compile(bytes)); },
+        [&](const auto& actual) { return actual == expected; });
 }

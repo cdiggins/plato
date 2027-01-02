@@ -142,6 +142,16 @@ It does not yet implement general method bodies or generic layouts.
 The single translation unit produced by `--structured` remains the
 self-hosting representation.
 
+After building the [managed benchmark](benchmark/Benchmark.csproj) as
+described below, run the paired shipping comparison with
+`python experiments/plato-core/cpu.py .temp/parser --trials 61`.
+Both workers parse the same in-memory source and generate the entire
+cpu64i32 file set. The benchmark alternates which worker goes first,
+checks every repetition against that worker's initial product, and
+compares filenames and raw bytes between workers before printing medians.
+File I/O and process startup are excluded. This measures valid projection
+programs at several sizes. It does not establish general checker parity.
+
 ## Compare the native and managed bootstrap
 
 ```powershell

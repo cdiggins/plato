@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from check import CLI, HERE, ROOT, compile_cpp, parser_sources, runtime_header
+from benchmark import BENCH, paired_times
 
 PRELUDE = ROOT / "writers/Plato.CppWriter/prelude"
 CONFIG = PRELUDE / "plato_config.hpp"
@@ -20,6 +21,11 @@ def build_writer(bootstrap, build):
     return compile_cpp(build, "emit", [HERE / "cpu/main.cpp"], optimize=True)
 
 
+def command(writer, source, folder, trials=0):
+    headers = sorted(p for p in PRELUDE.glob("*.hpp") if p != CONFIG)
+    return [writer, source, folder, CONFIG, str(trials), *headers]
+
+
 def emit(writer, sources, output):
     """Publish only a successful compilation into a new or empty directory."""
     if output.exists() and any(output.iterdir()):
@@ -30,16 +36,45 @@ def emit(writer, sources, output):
         source.write_bytes(b"\n".join(path.read_bytes() for path in sources))
         generated = stage / "out"
         generated.mkdir()
-        run = subprocess.run([writer, source, generated, CONFIG], timeout=90)
+        run = subprocess.run(command(writer, source, generated), timeout=90)
         if run.returncode == 1:
             raise ValueError("Expected flat Integer records and direct Integer field projections")
         run.check_returncode()
         output.mkdir(parents=True, exist_ok=True)
-        for path in PRELUDE.glob("*.hpp"):
-            if path != CONFIG:
-                (output / path.name).write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
         for path in generated.iterdir():
             (output / path.name).write_bytes(path.read_bytes())
+
+
+def compare_files(expected, actual):
+    files = {p.name for p in expected.iterdir()}
+    missing = files.symmetric_difference(p.name for p in actual.iterdir())
+    if missing or not files:
+        raise RuntimeError(f"{actual.name}: differing file sets {sorted(missing)}")
+    for name in sorted(files):
+        if (actual / name).read_bytes() != (expected / name).read_bytes():
+            raise RuntimeError(f"{actual.name}: different bytes in {name}")
+    return len(files)
+
+
+def time_writer(writer, folder, trials):
+    """Same source bytes, in-memory file generation, no disk I/O inside either timer."""
+    managed = BENCH / "bin/Release/net8.0/Benchmark.dll"
+    if not managed.exists() or any(p.stat().st_mtime_ns > managed.stat().st_mtime_ns for p in BENCH.glob("*.cs")):
+        raise RuntimeError("Build the Release benchmark project before measuring")
+    for count in (1, 16, 64):
+        source = folder / f"records{count}.plato"
+        # The existing shipping benchmark requires BootCompile as its root.
+        types = [f"type Item{i} {{ X: Integer; Y: Integer; }}" for i in range(count)]
+        methods = [f"{'Read' + str(i) if i else 'BootCompile'}(v: Item{i}): Integer => v.X;" for i in range(count)]
+        source.write_bytes("\n".join(["primitive Integer { }", *types, "library Readings {", *methods, "}"]).encode())
+        actual, expected = folder / f"native{count}", folder / f"shipping{count}"
+        actual.mkdir()
+        expected.mkdir()
+        cs, cpp = paired_times(["dotnet", managed, "--shipping", source, expected, str(trials)],
+                               command(writer, source, actual, trials), trials)
+        files = compare_files(expected, actual)
+        print(f"{count} record{'s' if count != 1 else ''}, {files} identical files, {trials} trials, median shipping C# {cs:.4f} ms, "
+              f"native {cpp:.4f} ms, {cs/cpp:.2f}x", flush=True)
 
 
 def check_writer(writer, build, cli):
@@ -56,19 +91,13 @@ def check_writer(writer, build, cli):
         emit(writer, sorted(inputs.glob("*.plato")), actual)
         subprocess.run(["dotnet", cli, inputs, "--cpp", "--profile=cpu64i32", f"--out={expected}"],
                        stdout=subprocess.DEVNULL, timeout=120, check=True)
-        files = {p.name for p in expected.iterdir()}
-        missing = files.symmetric_difference(p.name for p in actual.iterdir())
-        if missing or not files:
-            raise RuntimeError(f"{label}: differing file sets {sorted(missing)}")
-        for name in sorted(files):
-            if (actual / name).read_bytes() != (expected / name).read_bytes():
-                raise RuntimeError(f"{label}: different bytes in {name}")
+        files = compare_files(expected, actual)
         main = build / (label + ".cpp")
         main.write_text('#include "plato_functions.hpp"\nusing namespace plato;\n'
                         'int main() { return (' + expression + ') ? 0 : 1; }\n', encoding="utf8")
         exe = compile_cpp(actual, "check", [*sorted(actual.glob("*.cpp")), main])
         subprocess.run([exe], check=True, timeout=60)
-        print(f"{label}: {len(files)} byte-identical files, native projections passed", flush=True)
+        print(f"{label}: {files} byte-identical files, native projections passed", flush=True)
     invalid = build / "unsupported.plato"
     rejected = build / "rejected"
     for body in ("p.Missing", "other.X", "p.X + 1"):
@@ -88,13 +117,18 @@ if __name__ == "__main__":
     parser.add_argument("inputs", nargs="*", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--cli", type=Path, default=CLI)
+    parser.add_argument("--trials", type=int, help="Compare paired warm projection workloads with shipping C#")
     args = parser.parse_args()
+    if args.trials is not None and (args.trials < 1 or args.inputs):
+        parser.error("--trials needs a positive count and uses generated projection inputs")
     if bool(args.inputs) != bool(args.out):
         parser.error("Supply both input files and --out, or neither to run the comparison suite")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         writer = build_writer(args.bundle.resolve() / "bootstrap.exe", folder)
-        if args.inputs:
+        if args.trials:
+            time_writer(writer, folder, args.trials)
+        elif args.inputs:
             emit(writer, args.inputs, args.out)
         else:
             check_writer(writer, folder, args.cli)
