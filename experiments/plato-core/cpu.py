@@ -216,6 +216,12 @@ def check_writer(writer, build, cli):
                         " && Mix(3) == 5 && Compose(2) == 10 && Three(2) == 6"),
         "user-record": ("Single(3) == 3 && After(4) == 1 && Sum(Pair{3, 4}) == 7"
                         " && Doubles(2) == 4 && Reverse(Pair{5, 6}) == 6"),
+        "explicit-callbacks": ("TestMapped(4) == 8 && TestBool(3) && TestConvert(7, false) == 7"
+                              " && !TestBlock(0)"),
+        "typed-callbacks": ("TestSimple(3) == 6 && TestEcho(2) == 4 && TestReverse(4) == 8"
+                           " && TestExtra(5) == 10 && Bools(1, true) && !Bools(1, false)"),
+        "multiple": ("TestFirst(4) == 8 && TestMiddle(5) == 8 && Chain(2) == 5"
+                     " && ChainDouble(3) == 8 && Keep(3) == 7 && Named(4) == 9"),
         "closures": ("Double(6) == 12 && Capture(4, 3) == 7 && Plus(2, 3) == 5"
                      " && Run(7) == 14 && Shift(1, 3) == 4"),
         "callbacks": ("[] { auto inc = [](int x) { return x + 1; };"
@@ -326,6 +332,11 @@ def check_writer(writer, build, cli):
                        " && Outer(9) == 9 && Big(Width(Size{}, 5)) == 5 && Big(Empty(Size{})) == 1"
                        " && Early(Empty(Size{})) == 5 && Reordered(Limits(Size{}, 1, 7)) == 7"),
         "known-match": ("Outer(4) == 4 && Early(3) == 3 && Middle(8) == 8 && Pair(5) == 7"),
+        "factory-arms": ("ArmCall(Here(Item{}, 3)) == 3 && Inline(Here(Item{}, 4)) == 5"
+                         " && Nested(Width(Size{}, 2)) == 4 && Apply(Limits(Size{}, 3, 4)) == 8"
+                         " && Convert(Width(Size{}, 2)) == Maybe<int32_t>::make_Some(3)"
+                         " && Convert(Empty(Size{})) == Maybe<int32_t>::make_None()"),
+        "inferred-sums": ("Read(3) == 3 && Pick(4) && Last(8) == 7"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
@@ -333,6 +344,10 @@ def check_writer(writer, build, cli):
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),
         "pair": "First(Pair{7, 3}) == 7",
         "modules": "Read(Item{17}) == 17",
+        "early-return": ("Pre(true, 4) == 4 && Pre(false, 4) == 0 && Post(true, 7) == 7 && Post(false, 7) == 1"
+                         " && Stop(3) == 0 && Stop(-1) == -1 && First(make_array(3, -2, 0)) == -2"
+                         " && First(make_array_empty<int32_t>()) == 1 && Both(false, 8) == 2"
+                         " && Either(true, 3) == 1 && Either(false, 3) == 2 && Maybe(false, 4) == 4"),
         "rebinding": ("[] { Sample x{4}; return Replace(x, Sample{7}).X == 7 && x.X == 4"
                       " && Rename(String(), String(u\"ok\", 2)).size() == 2 && Reset(9) == 1"
                       " && Choose(4, true) == 1 && Choose(4, false) == 3"
@@ -404,6 +419,7 @@ def check_rejections(writer, build):
                     for body in ("var i = x; while (i) i = 0; return i;",
                                  "var i = x; while (a) i = true; return i;",
                                  "while (a) x = a; return x;",
+                                 "while (a) return a; return x;",
                                  "while (a) { var t = x; } return t;",
                                  "var i = x; while (a) i = 1;",
                                  "var i = x; do i = 0; while (i); return i;",

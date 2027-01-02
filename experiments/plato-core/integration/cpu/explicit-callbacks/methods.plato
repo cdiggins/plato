@@ -1,0 +1,17 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Function0<R> { }
+primitive Function1<A,R> { }
+primitive Function2<A,B,R> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+}
+library Higher {
+    Mapped(x: Integer, f: Function1<Integer,$R>): $R => f(x);
+    Convert(x: Integer, y: $T, f: Function1<$T,$R>): $R => f(y);
+    Block(x: Integer, f: Function1<Integer,$T>): $T { return f(x); }
+    TestMapped(x: Integer): Integer => Mapped(x, n => n + x);
+    TestBool(x: Integer): Boolean => Mapped(x, n => true);
+    TestConvert(x: Integer, b: Boolean): Integer => Convert(x, b, n => x);
+    TestBlock(x: Integer): Boolean => Block(x, n => false);
+}

@@ -12,37 +12,6 @@ library CpuArrayLiterals
         return "";
     }
 
-    // An otherwise unresolved default or empty literal can inherit an
-    // array type when every candidate agrees on this parameter.
-    CpuArrayArgument(tree: SyntaxTree, name: String, index: Integer, arity: Integer,
-        id: NodeIndex, scope: CpuScope): CpuOperand
-    {
-        var invalid = CpuLeaf("", "");
-        var root = tree.BootUngroup(id);
-        var kind = root.NodeIn(tree).Kind;
-        if (kind != "Array" && kind != "Conditional" && !(kind == "Name" && tree.CpuWord(root) == "default"))
-            return invalid;
-        var slots = scope.Methods.Slots;
-        var pos = name.BootNameHash(slots.Count);
-        var expected = "";
-        while (slots.At(pos) != 0)
-        {
-            var method = NodeIndex(slots.At(pos) - 1);
-            if (tree.CpuWord(method) == name)
-            {
-                var fields = tree.BootChildrenOf(method.Value);
-                if (tree.CpuMethodArity(fields) == arity)
-                {
-                    var element = tree.CpuArrayElement(NodeIndex(fields.At(index) - 1));
-                    if (element == "" || (expected != "" && expected != element.CpuArrayType)) return invalid;
-                    expected = element.CpuArrayType;
-                }
-            }
-            pos = (pos + 1) % slots.Count;
-        }
-        return expected == "" ? invalid : tree.CpuExpression(root, scope, root, expected);
-    }
-
     CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, expected: String): CpuOperand
     {
         var invalid = CpuLeaf("", "");

@@ -1,0 +1,47 @@
+library CpuContextualArguments
+{
+    CpuSiblingFactory(tree: SyntaxTree, id: NodeIndex, sibling: CpuOperand, scope: CpuScope): CpuOperand
+    {
+        var root = tree.BootUngroup(id);
+        if (tree.CpuKnownCase(root, scope.Methods.Receivers) == "") return CpuLeaf("", "");
+        return tree.CpuExpression(root, scope.CpuWithLayout(sibling), root, sibling.Kind);
+    }
+
+    // Missing arguments of a case, default or array literal may inherit
+    // a type only when every candidate agrees on this parameter.
+    CpuContextualArgument(tree: SyntaxTree, name: String, index: Integer, arity: Integer,
+        id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var root = tree.BootUngroup(id);
+        var kind = root.NodeIn(tree).Kind;
+        var receivers = scope.Methods.Receivers;
+        if (kind != "Array" && kind != "Conditional" && !(kind == "Name" && tree.CpuWord(root) == "default")
+            && tree.CpuKnownCase(root, receivers) == "")
+            return invalid;
+        var slots = scope.Methods.Slots;
+        var pos = name.BootNameHash(slots.Count);
+        var expected = "";
+        while (slots.At(pos) != 0)
+        {
+            var method = NodeIndex(slots.At(pos) - 1);
+            if (tree.CpuWord(method) == name)
+            {
+                var fields = tree.BootChildrenOf(method.Value);
+                if (tree.CpuMethodArity(fields) == arity)
+                {
+                    var actual = tree.CpuValueType(NodeIndex(fields.At(index) - 1), receivers);
+                    if (actual == "" || (expected != "" && expected != actual)) return invalid;
+                    if (!actual.CpuArrayKind)
+                    {
+                        var group = receivers.CpuGroup(actual);
+                        if (group < 0 || receivers.Groups.At(group).Cases.Count == 0) return invalid;
+                    }
+                    expected = actual;
+                }
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        return expected == "" ? invalid : tree.CpuExpression(root, scope, root, expected);
+    }
+}

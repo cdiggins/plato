@@ -67,20 +67,22 @@ library CpuUserCalls
         else if (receiver >= 0)
             args = args.Add(tree.CpuExpression(NodeIndex(receiver), scope));
         if (order.Count == 0) return CpuLeaf("", "");
+        var lambdas = false;
         var i = 1;
         while (i < order.Count)
         {
             var id = NodeIndex(order.At(i));
             if (id.NodeIn(tree).Kind == "NamedArgument") id = NodeIndex(id.Value - 1);
-            if (id.NodeIn(tree).Kind == "Lambda" && i + 1 == order.Count)
-                return tree.CpuLambdaCall(name, args.Freeze(), id, scope);
-            var value = tree.CpuExpression(id, scope);
-            if (value.Kind == "")
-                value = tree.CpuArrayArgument(name, args.Count, args.Count + order.Count - i, id, scope);
+            var literal = id.NodeIn(tree).Kind == "Lambda";
+            if (literal) lambdas = true;
+            var value = literal ? CpuLeaf("", "") : tree.CpuExpression(id, scope);
+            if (!literal && value.Kind == "")
+                value = tree.CpuContextualArgument(name, args.Count, args.Count + order.Count - i, id, scope);
             args = args.Add(value);
             i = i + 1;
         }
         var values = args.Freeze();
+        if (lambdas) return tree.CpuLambdaCall(name, values, order, scope);
         var call = tree.CpuApplyOrdered(name, values, scope, named ? order : new List<Integer>().Freeze());
         if (call.Kind != "" || named || receiver >= 0) return call;
         return tree.CpuInvoke(name, values, scope);

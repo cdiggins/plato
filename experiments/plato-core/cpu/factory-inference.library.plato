@@ -1,0 +1,83 @@
+// Most results already have an indexed layout from a type annotation.
+// An inferred factory can introduce a concrete layout used only locally.
+library CpuFactoryInference
+{
+    CpuOperand(kind: String, text: String, cost: Integer, expanded: Array<NodeIndex>): CpuOperand
+        => new CpuOperand(kind, text, cost, expanded, new List<CpuRecord>().Freeze());
+
+    // Extend only the local frame that sees this value. Reuse the program
+    // index when another signature already supplies the same instance.
+    CpuWithLayout(scope: CpuScope, value: CpuOperand): CpuScope
+    {
+        if (value.Inferred.Count == 0) return scope;
+        var methods = scope.Methods;
+        var original = methods.Receivers;
+        if (original.CpuGroup(value.Kind) >= 0) return scope;
+        var groups = new List<CpuRecord>().AddRange(original.Groups).AddRange(value.Inferred);
+        var receivers = groups.Freeze().CpuLayoutIndex(original.Applications, original.Layouts).CpuFieldLayouts(original.Groups.Count);
+        var extended = CpuMethodsInScope(receivers, methods.Hosts, methods.Slots);
+        return CpuScope(scope.Children, extended, scope.Values, scope.Inlining, scope.Locals, scope.Writes, scope.Bindings);
+    }
+
+    // Bind each direct type parameter once. The declaration, not the
+    // payload order, determines the positions in the instantiated sum.
+    CpuInferFactory(tree: SyntaxTree, record: CpuRecord, label: String, ids: Array<Integer>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        foreach (var tag in record.Cases)
+        {
+            if (tag.Name == label && ids.Count == tag.Fields.Count + 1 && tag.Fields.Count > 0)
+            {
+                var bindings = CpuInitialBindings();
+                var values = new List<CpuOperand>();
+                foreach (var i in tag.Fields.Count.Range)
+                {
+                    var field = tag.Fields.At(i);
+                    var value = tree.CpuExpression(NodeIndex(ids.At(i + 1)), scope);
+                    if (value.Kind == "") return invalid;
+                    if (record.Parameters.CpuVariableIndex(field.TypeName) >= 0)
+                        bindings = bindings.CpuBindVariable(field.TypeName, value.Kind);
+                    if (!bindings.Valid) return invalid;
+                    values = values.Add(value);
+                }
+                var kinds = new List<String>();
+                var names = new List<String>();
+                foreach (var parameter in record.Parameters)
+                {
+                    var slot = bindings.Variables.CpuVariableIndex(parameter);
+                    if (slot < 0) return invalid;
+                    var kind = bindings.Values.At(slot);
+                    kinds = kinds.Add(kind);
+                    names = names.Add(scope.Methods.Receivers.CpuBoundKind(kind, scope.Bindings));
+                }
+                var args = kinds.Freeze();
+                var instance = record.CpuInstanceName(args);
+                var spelling = record.CpuInstanceName(names.Freeze());
+                if (instance == "" || spelling == "") return invalid;
+                var items = values.Freeze();
+                foreach (var i in items.Count.Range)
+                    if (tag.Fields.At(i).CpuSubstitute(record.Parameters, args).CpuStoredKind != items.At(i).Kind)
+                        return invalid;
+                var inferred = new List<CpuRecord>();
+                if (scope.Methods.Receivers.CpuGroup(instance) < 0)
+                    inferred = inferred.Add(record.CpuSpecialize(instance, args));
+                return CpuFactoryValue(instance, spelling, tag.Name, items, inferred.Freeze());
+            }
+        }
+        return invalid;
+    }
+
+    CpuFactoryValue(kind: String, spelling: String, label: String, values: Array<CpuOperand>,
+        inferred: Array<CpuRecord>): CpuOperand
+    {
+        var parts = new List<String>();
+        if (spelling != "") parts = parts.Add(spelling).Add("::make_").Add(label).Add("(");
+        else parts = parts.Add(label).Add("(").Add(kind).Add("{}");
+        foreach (var i in values.Count.Range)
+        {
+            if (spelling == "" || i > 0) parts = parts.Add(", ");
+            parts = parts.Add(values.At(i).Text);
+        }
+        return new CpuOperand(kind, parts.Add(")").Freeze().CoreCppJoin, CpuExpensive(), values.CpuExpansions, inferred);
+    }
+}

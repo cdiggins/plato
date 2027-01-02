@@ -6,6 +6,22 @@ library CpuCallbacks
     // the emitted C++ signature erases the entire type to a template slot.
     CpuIsCallback(kind: String): Boolean => kind.Count > 0 && kind.At(0) == "(".At(0);
 
+    // A bare type variable can be supplied by another parameter. Do
+    // not accept a nested function type or a variable with no source.
+    CpuCallbackPart(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
+        => id.NodeIn(tree).First == id.Value ? tree.CpuFormalKind(id, receivers) : tree.CpuValueType(id, receivers);
+
+    CpuCallbackVariables(tree: SyntaxTree, formal: NodeIndex): Array<String>
+    {
+        var variables = new List<String>();
+        foreach (var part in tree.BootChildrenOf(formal.Value))
+        {
+            var variable = tree.BootVariable(NodeIndex(part));
+            if (variable != "") variables = variables.Add(["$", variable].CoreCppJoin);
+        }
+        return variables.Freeze();
+    }
+
     CpuCallbackKind(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
     {
         var name = tree.CpuWord(id);
@@ -15,7 +31,7 @@ library CpuCallbacks
         var kinds = new List<String>();
         foreach (var part in parts)
         {
-            var kind = tree.CpuValueType(NodeIndex(part), receivers);
+            var kind = tree.CpuCallbackPart(NodeIndex(part), receivers);
             if (kind == "") return "";
             kinds = kinds.Add(kind);
         }
@@ -37,11 +53,11 @@ library CpuCallbacks
                 var args = new List<String>();
                 foreach (var j in values.Count.Range)
                 {
-                    var expected = tree.CpuValueType(NodeIndex(types.At(j)), scope.Methods.Receivers);
+                    var expected = tree.CpuCallbackPart(NodeIndex(types.At(j)), scope.Methods.Receivers);
                     if (values.At(j).Kind != expected) return invalid;
                     args = args.Add(values.At(j).Text);
                 }
-                var result = tree.CpuValueType(NodeIndex(types.At(values.Count)), scope.Methods.Receivers);
+                var result = tree.CpuCallbackPart(NodeIndex(types.At(values.Count)), scope.Methods.Receivers);
                 var text = ["(", target.Text, ")(", args.Freeze().CpuTypeList(""), ")"].CoreCppJoin;
                 return CpuOperand(result, text, CpuExpensive(), values.CpuExpansions);
             }

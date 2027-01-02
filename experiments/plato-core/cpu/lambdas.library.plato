@@ -1,5 +1,12 @@
-// A trailing lambda can be checked before rendering when the callee
+// A lambda can be checked before rendering when the callee
 // has just one signature of this arity. Keep overload inference separate.
+type CpuLambdaFrame {
+    Parameters: Array<Integer>;
+    Arguments: Array<CpuOperand>;
+    Sources: Array<NodeIndex>;
+    Captures: CpuScope;
+}
+
 library CpuLambdas
 {
     CpuLambdaTarget(tree: SyntaxTree, name: String, arity: Integer, slots: Array<Integer>): NodeIndex
@@ -22,7 +29,7 @@ library CpuLambdas
     // In a direct invocation the lambda parameters name the supplied
     // values. A block retains its call and the lambda binds its own names.
     CpuLambdaValue(tree: SyntaxTree, lambda: NodeIndex, formal: NodeIndex, scope: CpuScope,
-        inputs: Array<CpuOperand>, retain: Boolean): CpuOperand
+        inputs: Array<CpuOperand>, retain: Boolean, bindings: CpuBindings): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var types = tree.BootChildrenOf(formal.Value);
@@ -44,13 +51,14 @@ library CpuLambdas
             if (token.Kind != "name") return invalid;
             foreach (var j in i.Range)
                 if (tree.Tokens.At(first + 2 * j).Text == token.Text) return invalid;
-            var kind = tree.CpuValueType(NodeIndex(types.At(i)), scope.Methods.Receivers);
+            var kind = tree.CpuLambdaType(NodeIndex(types.At(i)), scope.Methods.Receivers, bindings);
+            if (kind == "") return invalid;
             var text = token.Text.CpuIdentifier;
             if (retain) args = args.Add([kind.CpuStorageType, " ", text].CoreCppJoin);
             else
             {
                 var input = inputs.At(i);
-                if (input.Kind != kind || input.Cost != 0) return invalid;
+                if (input.Kind != kind || input.Cost >= CpuExpensive()) return invalid;
                 text = input.Text;
             }
             frame = frame.CpuBind(new CpuLocal(token.Text, kind, text));
@@ -58,55 +66,149 @@ library CpuLambdas
         }
         if (tree.Tokens.At(pos).Text == ")") pos = pos + 1;
         if (tree.Tokens.At(pos).Text != "=>") return invalid;
-        var result = tree.CpuValueType(NodeIndex(types.At(count)), scope.Methods.Receivers);
+        var result = tree.CpuLambdaType(NodeIndex(types.At(count)), scope.Methods.Receivers, bindings);
         var body = NodeIndex(lambda.Value - 1);
         var value = tree.CpuExpression(body, frame, body, result);
-        if (value.Kind != result) return invalid;
-        if (!retain) return value;
+        if (result == "" && retain) result = value.Kind;
+        if (result == "" || value.Kind != result || result.CpuIsCallback || result.CpuVariableKind) return invalid;
+        if (!retain)
+        {
+            var cost = value.Cost;
+            foreach (var input in inputs) cost = cost + input.Cost;
+            return CpuOperand(value.Kind, value.Text, cost, value.Expanded);
+        }
         var text = ["[=](", args.Freeze().CpuTypeList(""), ") -> ", result.CpuStorageType,
             " { return ", value.Text, "; }"].CoreCppJoin;
-        return CpuOperand(tree.CpuCallbackKind(formal, scope.Methods.Receivers), text, CpuExpensive(), value.Expanded);
+        return CpuOperand(result, text, CpuExpensive(), value.Expanded);
     }
 
-    CpuLambdaCall(tree: SyntaxTree, name: String, args: Array<CpuOperand>, lambda: NodeIndex, scope: CpuScope): CpuOperand
+    // Substitute direct callback invocations from the inside out. Each
+    // lambda starts from the caller's scope, never the previous binder.
+    CpuLambdaResult(tree: SyntaxTree, body: NodeIndex, frame: CpuLambdaFrame): CpuOperand
     {
         var invalid = CpuLeaf("", "");
-        var method = tree.CpuLambdaTarget(name, args.Count + 1, scope.Methods.Slots);
+        var invoke = body.NodeIn(tree).Kind == "Call";
+        if (!invoke && body.NodeIn(tree).Kind != "Name") return invalid;
+        var ids = tree.BootChildrenOf(body.Value);
+        var name = invoke ? NodeIndex(ids.At(0)) : body;
+        if (name.NodeIn(tree).Kind != "Name") return invalid;
+        foreach (var i in frame.Arguments.Count.Range)
+        {
+            var parameter = NodeIndex(frame.Parameters.At(i));
+            if (tree.CpuWord(parameter) == tree.CpuWord(name))
+            {
+                if (!invoke) return frame.Arguments.At(i);
+                var lambda = frame.Sources.At(i);
+                if (lambda.NodeIn(tree).Kind != "Lambda") return invalid;
+                var inputs = new List<CpuOperand>();
+                var j = 1;
+                while (j < ids.Count)
+                {
+                    var input = tree.CpuLambdaResult(NodeIndex(ids.At(j)), frame);
+                    if (input.Kind == "") return invalid;
+                    inputs = inputs.Add(input);
+                    j = j + 1;
+                }
+                return tree.CpuLambdaValue(lambda, NodeIndex(parameter.Value - 1), frame.Captures, inputs.Freeze(), false, CpuInitialBindings());
+            }
+        }
+        return invalid;
+    }
+
+    CpuLambdaType(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers, bindings: CpuBindings): String
+    {
+        var kind = tree.CpuCallbackPart(id, receivers);
+        return kind.CpuVariableKind ? receivers.CpuBoundKind(kind, bindings) : kind;
+    }
+
+    // Ordinary arguments supply the concrete callback types. Gather
+    // them first so a later argument can constrain an earlier lambda.
+    CpuLambdaBindings(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>, receivers: CpuReceivers): CpuBindings
+    {
+        var bindings = CpuInitialBindings();
+        foreach (var i in args.Count.Range)
+        {
+            var actual = args.At(i).Kind;
+            if (actual != "")
+            {
+                var formal = tree.CpuFormalKind(NodeIndex(fields.At(i) - 1), receivers);
+                bindings = receivers.CpuBindPattern(formal, actual, bindings);
+                if (!bindings.Valid) return bindings;
+            }
+        }
+        return bindings;
+    }
+
+    // A callback's C++ type is an opaque template slot. If only its
+    // result determines the return variable, deduction cannot recover
+    // that variable. Supply the complete type list in signature order.
+    CpuExplicitCall(name: String, args: Array<CpuOperand>, result: String, bindings: CpuBindings): CpuOperand
+    {
+        var types = new List<String>();
+        foreach (var kind in bindings.Values)
+        {
+            if (kind.CpuVariableKind || kind.CpuIsCallback) return CpuLeaf("", "");
+            types = types.Add(kind.CpuStorageType);
+        }
+        var target = [name, "<", types.Freeze().CpuTypeList(""), ">"].CoreCppJoin;
+        return target.CpuRetainedCall(args, result);
+    }
+
+    CpuLambdaCall(tree: SyntaxTree, name: String, args: Array<CpuOperand>, order: Array<Integer>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var method = tree.CpuLambdaTarget(name, args.Count, scope.Methods.Slots);
         if (method.Value < 0) return invalid;
         var fields = tree.BootChildrenOf(method.Value);
-        var callback = NodeIndex(fields.At(args.Count));
-        var formal = NodeIndex(callback.Value - 1);
         var receivers = scope.Methods.Receivers;
-        var kind = tree.CpuCallbackKind(formal, receivers);
-        if (kind == "") return invalid;
         var body = NodeIndex(method.Value - 1);
-        var values = new List<CpuOperand>().AddRange(args);
-        if (body.NodeIn(tree).Kind == "Block")
+        var bindings = tree.CpuLambdaBindings(fields, args, receivers);
+        if (!bindings.Valid) return invalid;
+        var output = tree.CpuFormalKind(NodeIndex(fields.At(args.Count)), receivers);
+        var explicitResult = output.CpuVariableKind && bindings.Variables.CpuVariableIndex(output) < 0;
+        var dependent = false;
+        var values = new List<CpuOperand>();
+        var sources = new List<NodeIndex>();
+        foreach (var i in args.Count.Range)
         {
-            var closure = tree.CpuLambdaValue(lambda, formal, scope, new List<CpuOperand>().Freeze(), true);
-            return tree.CpuApplyMethod(name, values.Add(closure).Freeze(), scope);
+            // A positional member call already supplied argument zero.
+            var id = NodeIndex(order.At(order.Count - args.Count + i));
+            if (id.NodeIn(tree).Kind == "NamedArgument") id = NodeIndex(id.Value - 1);
+            sources = sources.Add(id);
+            var value = args.At(i);
+            if (id.NodeIn(tree).Kind == "Lambda")
+            {
+                var formal = NodeIndex(fields.At(i) - 1);
+                var kind = tree.CpuCallbackKind(formal, receivers);
+                if (kind == "") return invalid;
+                if (tree.CpuCallbackVariables(formal).Count > 0) dependent = true;
+                var closure = tree.CpuLambdaValue(id, formal, scope, new List<CpuOperand>().Freeze(), true, bindings);
+                if (closure.Kind == "") return invalid;
+                if (explicitResult && tree.CpuCallbackPart(NodeIndex(formal.Value - 1), receivers) == output)
+                {
+                    bindings = bindings.CpuBindVariable(output, closure.Kind);
+                    if (!bindings.Valid) return invalid;
+                }
+                value = CpuOperand(kind, closure.Text, closure.Cost, closure.Expanded);
+            }
+            if (value.Kind == "") return invalid;
+            values = values.Add(value);
         }
-        if (body.NodeIn(tree).Kind != "Call") return invalid;
-        var ids = tree.BootChildrenOf(body.Value);
-        var callee = NodeIndex(ids.At(0));
-        if (callee.NodeIn(tree).Kind != "Name" || tree.CpuWord(callee) != tree.CpuWord(callback)) return invalid;
-        var actual = values.Add(CpuLeaf(kind, "")).Freeze();
+        var actual = values.Freeze();
+        if (explicitResult)
+        {
+            var kind = receivers.CpuBoundKind(output, bindings);
+            if (kind == "") return invalid;
+            return name.CpuFunctionName(receivers).CpuExplicitCall(actual, kind, bindings);
+        }
         var result = tree.CpuMatchMethod(fields, actual, receivers);
-        if (result.Result == "" || result.DependentResult) return invalid;
-        var frame = CpuScope(fields, scope.Methods, actual, scope.Inlining,
-            new List<CpuLocalRun>().Freeze(), new List<String>().Freeze(), scope.Bindings);
-        var inputs = new List<CpuOperand>();
-        var i = 1;
-        while (i < ids.Count)
-        {
-            var id = NodeIndex(ids.At(i));
-            if (id.NodeIn(tree).Kind != "Name") return invalid;
-            inputs = inputs.Add(tree.CpuParameter(frame, tree.CpuWord(id)));
-            i = i + 1;
-        }
-        var value = tree.CpuLambdaValue(lambda, formal, scope, inputs.Freeze(), false);
+        if (result.Result == "") return invalid;
+        if (dependent || body.NodeIn(tree).Kind == "Block" || result.DependentResult)
+            return tree.CpuKeepCall(method, actual, result.Result, receivers);
+        if (body.NodeIn(tree).Kind != "Call") return invalid;
+        var frame = CpuLambdaFrame(fields, actual, sources.Freeze(), scope);
+        var value = tree.CpuLambdaResult(body, frame);
         if (value.Kind != result.Result) return invalid;
-        var expanded = new List<NodeIndex>().AddRange(args.CpuExpansions).AddRange(value.Expanded);
-        return CpuOperand(value.Kind, value.Text, value.Cost, expanded.Freeze());
+        return CpuOperand(value.Kind, value.Text, value.Cost, actual.CpuExpansions);
     }
 }

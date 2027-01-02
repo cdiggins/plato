@@ -1,0 +1,16 @@
+primitive Boolean {}
+primitive Integer {}
+type Size = Empty | Width(W: Integer) | Limits(A: Integer, B: Integer);
+type Item = Missing | Here(Value: Integer);
+type Maybe<T> = None | Some(Value: T);
+library Intrinsics { Add(x: Integer, y: Integer): Integer; }
+library Measures
+{
+    Next(x: Integer): Integer => x + 1;
+    Read(x: Integer): Integer { return x; }
+    ArmCall(i: Item): Integer => match (i) { Missing => 0; Here(v) => Read(v); };
+    Inline(i: Item): Integer => match (i) { Missing => 0; Here(v) => Next(v); };
+    Apply(s: Size): Integer => match (s) { Empty => 0; Width(x) => x.Next; Limits(a,b) => Next(Read(a + b)); };
+    Nested(s: Size): Integer => match (s) { Empty => 0; Width(x) => Next(Next(x)); Limits(a,b) => Read(a) + Next(b); };
+    Convert(s: Size): Maybe<Integer> => match (s) { Empty => Maybe.None; Width(x) => Maybe.Some(x.Next); Limits(a,b) => Maybe.Some(Read(a + b)); };
+}

@@ -1,0 +1,11 @@
+library CpuInferredSumLaws
+{
+    Law_CpuFactoryRepeatedParameter(): Boolean
+    {
+        var head = "primitive Integer {} primitive Boolean {} type Item<T> = Empty | Both(A: T, B: T); ";
+        var valid = [head, "library L { F(n: Integer): Integer => match (Item.Both(n, 5)) { Empty => 0; Both(x, y) => x; }; }"].CoreCppJoin;
+        var mismatch = [head, "library L { F(n: Integer): Integer => match (Item.Both(n, false)) { Empty => 0; Both(x, y) => x; }; }"].CoreCppJoin;
+        return valid.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0
+            && mismatch.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

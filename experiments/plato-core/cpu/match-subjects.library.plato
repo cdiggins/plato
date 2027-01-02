@@ -103,7 +103,7 @@ library CpuMatchSubjects
                             storage = ["const ", value.Kind, "&"].CoreCppJoin;
                         parts = parts.Add(indent).Add(storage).Add(" ").Add(name).Add(" = ").Add(value.Text).Add(";").Add(CpuBlockNewline());
                         expanded = expanded.AddRange(value.Expanded);
-                        frame = frame.CpuBind(new CpuLocal(subject.CpuSubjectName, value.Kind, name));
+                        frame = frame.CpuWithLayout(value).CpuBind(new CpuLocal(subject.CpuSubjectName, value.Kind, name));
                     }
                 }
             }

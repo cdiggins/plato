@@ -46,6 +46,7 @@ library CpuMethods
         var signature = new List<String>();
         var bindings = CpuInitialBindings();
         var callbacks = 0;
+        var required = new List<String>();
         foreach (Integer i in n.Range)
         {
             var arg = NodeIndex(ids.At(i));
@@ -66,6 +67,7 @@ library CpuMethods
             if (tree.BootRebound(arg, NodeIndex(method.Value - 1))) parameter = kind.CpuStorageType;
             if (kind.CpuIsCallback)
             {
+                required = required.AddRange(tree.CpuCallbackVariables(typeId));
                 parameter = callbacks.CpuCallbackName;
                 callbacks = callbacks + 1;
             }
@@ -77,6 +79,13 @@ library CpuMethods
                 parameter = receivers.CpuBoundKind(kind, bindings);
             }
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
+        }
+        // A variable introduced by a callback result follows all ordinary
+        // parameter variables in the C++ template list.
+        foreach (var variable in required.Freeze())
+        {
+            if (variable == result) bindings = bindings.CpuBindVariable(variable, "");
+            else if (bindings.Variables.CpuVariableIndex(variable) < 0) return invalid;
         }
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
         var body = tree.CpuMethodBody(method, ids, program, bindings);

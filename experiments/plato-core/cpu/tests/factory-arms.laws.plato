@@ -1,0 +1,11 @@
+library CpuFactoryArmLaws
+{
+    Law_CpuFactoryTarget(): Boolean
+    {
+        var header = "primitive Boolean {} primitive Integer {} type Item<T> = Empty | Value(X: T); ";
+        var valid = [header, "library L { Get(b: Boolean): Item<Integer> => b ? Item.Empty : Item.Value(1); }"].CoreCppJoin;
+        var invalid = [header, "library L { Get(b: Boolean): Item<Integer> => b ? Item.Empty : Item.Value(true); }"].CoreCppJoin;
+        return valid.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0
+            && invalid.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

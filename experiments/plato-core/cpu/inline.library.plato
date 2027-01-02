@@ -21,8 +21,11 @@ library CpuInlining
     }
 
     CpuKeepCall(tree: SyntaxTree, method: NodeIndex, args: Array<CpuOperand>, result: String, receivers: CpuReceivers): CpuOperand
+        => tree.CpuWord(method).CpuFunctionName(receivers).CpuRetainedCall(args, result);
+
+    CpuRetainedCall(name: String, args: Array<CpuOperand>, result: String): CpuOperand
     {
-        var parts = new List<String>().Add(tree.CpuWord(method).CpuFunctionName(receivers)).Add("(");
+        var parts = new List<String>().Add(name).Add("(");
         foreach (Integer i in args.Count.Range)
         {
             if (i > 0) parts = parts.Add(", ");

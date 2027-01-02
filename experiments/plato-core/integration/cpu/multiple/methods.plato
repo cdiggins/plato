@@ -1,0 +1,20 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Function0<R> { }
+primitive Function1<A,R> { }
+primitive Function2<A,B,R> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+}
+library Higher {
+    First(f: Function1<Integer,Integer>, x: Integer): Integer => f(x);
+    Middle(x: Integer, f: Function2<Integer,Integer,Integer>, y: Integer): Integer => f(y, x);
+    Compose(x: Integer, f: Function1<Integer,Integer>, g: Function1<Integer,Integer>): Integer => g(f(x));
+    Blocked(x: Integer, f: Function1<Integer,Integer>, g: Function1<Integer,Integer>): Integer { return g(f(x)); }
+    TestFirst(x: Integer): Integer => First(a => a + x, x);
+    TestMiddle(x: Integer): Integer => Middle(x, (a,b) => a + b, 3);
+    Chain(x: Integer): Integer => Compose(x, n => n + 1, m => m + x);
+    ChainDouble(x: Integer): Integer => Compose(x, n => n + 1, m => m + m);
+    Keep(x: Integer): Integer => Blocked(x, n => n + 1, m => m + x);
+    Named(x: Integer): Integer => Compose(g: n => n + x, x: x, f: n => n + 1);
+}

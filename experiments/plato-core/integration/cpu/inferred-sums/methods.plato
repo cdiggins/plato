@@ -1,0 +1,11 @@
+primitive Boolean {}
+primitive Integer {}
+type Maybe<T> = None | Some(Value: T);
+type Pair<A,B> = Empty | Both(Left: A, Right: B);
+type Same<T> = No | Values(One: T, Two: T);
+library Measures
+{
+    Read(n: Integer): Integer { var x = Maybe.Some(n); return match (x) { None => 0; Some(v) => v; }; }
+    Pick(n: Integer): Boolean { var x = Pair.Both(n, true); return match (x) { Empty => false; Both(a,b) => b; }; }
+    Last(n: Integer): Integer { var x = Same.Values(n, 7); return match (x) { No => 0; Values(a,b) => b; }; }
+}

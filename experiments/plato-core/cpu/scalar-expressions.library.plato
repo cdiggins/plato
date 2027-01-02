@@ -94,10 +94,10 @@ library CpuScalarExpressions
         if (kind == "Name" && token.Text == "default")
             return CpuDefaultValue(expected == "" ? tree.CpuTargetKind(root, scope) : expected, scope);
         if (kind == "Name") return tree.CpuParameter(scope, token.Text);
-        if (kind == "Match") return tree.CpuMatchBody(id, scope);
+        if (kind == "Match") return tree.CpuMatchBody(id, scope, expected == "" ? tree.CpuTargetKind(root, scope) : expected);
         if (kind == "Member")
         {
-            var factory = tree.CpuFactoryCall(id, [id.Value - 1], scope);
+            var factory = tree.CpuFactoryCall(id, [id.Value - 1], scope, root, expected);
             if (factory.Kind != "") return factory;
             if (tree.CpuLabel(id) == "Count")
             {
@@ -117,6 +117,10 @@ library CpuScalarExpressions
             var guard = implicit ? CpuLeaf("Boolean", "false") : tree.CpuExpression(test, scope);
             var yes = tree.CpuExpression(NodeIndex(ids.At(1)), scope, root, expected);
             var no = tree.CpuExpression(NodeIndex(ids.At(2)), scope, root, expected);
+            if (yes.Kind == "" && no.Kind != "")
+                yes = tree.CpuSiblingFactory(NodeIndex(ids.At(1)), no, scope);
+            if (no.Kind == "" && yes.Kind != "")
+                no = tree.CpuSiblingFactory(NodeIndex(ids.At(2)), yes, scope);
             if (guard.Kind != "Boolean" || yes.Kind == "" || yes.Kind != no.Kind) return invalid;
             var left = yes.Text;
             var right = no.Text;
@@ -127,7 +131,8 @@ library CpuScalarExpressions
                 if (a == "At" && b == "") left = ["String(", left, ")"].CoreCppJoin;
                 if (b == "At" && a == "") right = ["String(", right, ")"].CoreCppJoin;
             }
-            return CpuOperand(yes.Kind, guard.Text.CpuChoice(left, right, !implicit), CpuExpensive(), [guard, yes, no].CpuExpansions);
+            var inferred = yes.Inferred.Count > 0 ? yes.Inferred : no.Inferred;
+            return new CpuOperand(yes.Kind, guard.Text.CpuChoice(left, right, !implicit), CpuExpensive(), [guard, yes, no].CpuExpansions, inferred);
         }
         if (ids.Count == 0) return invalid;
         var first = NodeIndex(ids.At(0));
@@ -146,7 +151,7 @@ library CpuScalarExpressions
             var member = first.NodeIn(tree).Kind == "Member";
             if (member)
             {
-                var factory = tree.CpuFactoryCall(first, ids, scope);
+                var factory = tree.CpuFactoryCall(first, ids, scope, root, expected);
                 if (factory.Kind != "") return factory;
             }
             if (!member && first.NodeIn(tree).Kind != "Name") return invalid;
@@ -167,10 +172,17 @@ library CpuScalarExpressions
         var left = tree.CpuExpression(first, scope);
         if (left.Kind == "") return invalid;
         var result = tree.CpuHostResult(scope.Methods.Hosts, op, left.Kind, unary);
-        if (result == "") return invalid;
-        if (unary) return CpuOperand(result, CoreCppJoin(["(", op, left.Text, ")"]), op == "!" ? left.Cost + 1 : CpuExpensive(), left.Expanded);
+        // Operators with a Plato body follow the same overload and
+        // inlining rules as a call to the method named by the parser.
+        var method = kind == "Call" ? tree.BootCallName(NodeIndex(ids.At(0))) : tree.BootCallName(id);
+        if (unary)
+        {
+            if (result == "") return tree.CpuApplyMethod(method, [left], scope);
+            return CpuOperand(result, CoreCppJoin(["(", op, left.Text, ")"]), op == "!" ? left.Cost + 1 : CpuExpensive(), left.Expanded);
+        }
         var right = tree.CpuExpression(NodeIndex(ids.At(ids.Count - 1)), scope);
-        if (left.Kind != right.Kind) return invalid;
+        if (right.Kind == "") return invalid;
+        if (result == "" || left.Kind != right.Kind) return tree.CpuApplyMethod(method, [left, right], scope);
         var text = left.CpuInfix(op, right.Text);
         return text == "" ? invalid : CpuOperand(result, text, op == "&" || op == "|" ? CpuExpensive() : left.Cost + right.Cost + 1, [left, right].CpuExpansions);
     }

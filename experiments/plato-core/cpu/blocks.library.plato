@@ -41,8 +41,8 @@ library CpuBlocks
         return CpuOperand(body.Kind, [nl, "{", nl, body.Text, "}"].CoreCppJoin, 0, body.Expanded);
     }
 
-    // A method or a returning branch must finish with a value. Loop
-    // bodies fall through to the next guard and never export their locals.
+    // Only the last statement of a method or required return branch must
+    // produce a value. Other branches and loop bodies can also exit early.
     CpuStatements(tree: SyntaxTree, statements: Array<Integer>, initial: CpuScope, indent: String, returning: Boolean): CpuOperand
     {
         var invalid = CpuLeaf("", "");
@@ -53,7 +53,6 @@ library CpuBlocks
         var marks = new List<NodeIndex>();
         var scope = initial;
         var moves = tree.CpuBranchMoves(statements, initial);
-        var sequence = CpuSequence(statements, moves, returning);
         foreach (var i in statements.Count.Range)
         {
             var index = statements.At(i);
@@ -64,7 +63,7 @@ library CpuBlocks
             if (node.Kind == "If" || node.Kind.CpuLoopKind)
             {
                 var control = node.Kind == "If"
-                    ? tree.CpuBranch(statement, scope, indent, last, sequence)
+                    ? tree.CpuBranch(statement, scope, indent, CpuSequence(statements, moves, last))
                     : tree.CpuLoop(statement, scope, indent, last);
                 if (control.Kind != result) return invalid;
                 parts = parts.Add(control.Text);
@@ -79,16 +78,17 @@ library CpuBlocks
             }
             else if (moves.Count == 0 || moves.At(i) == 0)
             {
-                if (last && node.Kind != "Return") return invalid;
-                if (!last && node.Kind != "Local" && node.Kind != "TypedLocal") return invalid;
+                var exits = node.Kind == "Return";
+                if (exits && i + 1 != statements.Count) return invalid;
+                if (!exits && (last || (node.Kind != "Local" && node.Kind != "TypedLocal"))) return invalid;
                 var expression = NodeIndex(index - 1);
                 var plan = tree.CpuPrepareSubjects(expression, scope, indent);
                 parts = parts.Add(plan.Prefix);
                 marks = marks.AddRange(plan.Expanded);
-                var value = last ? tree.CpuReturnStatement(expression, plan.Frame, indent, plan.Lazy) : tree.CpuExpression(expression, plan.Frame);
+                var value = exits ? tree.CpuReturnStatement(expression, plan.Frame, indent, plan.Lazy) : tree.CpuExpression(expression, plan.Frame);
                 if (value.Kind == "") return invalid;
                 marks = marks.AddRange(value.Expanded);
-                if (last)
+                if (exits)
                 {
                     if (value.Kind != result) return invalid;
                     parts = parts.Add(value.Text);

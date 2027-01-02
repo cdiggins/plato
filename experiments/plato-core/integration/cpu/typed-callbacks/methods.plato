@@ -1,0 +1,19 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Function0<R> { }
+primitive Function1<A,R> { }
+primitive Function2<A,B,R> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+}
+library Higher {
+    Simple(x: Integer, y: $T, f: Function1<$T,Integer>): Integer => f(y);
+    Echo(x: Integer, y: $T, f: Function1<$T,$T>): $T => f(y);
+    Reverse(x: Integer, f: Function1<$T,$T>, y: $T): $T => f(y);
+    TestSimple(x: Integer): Integer => Simple(x, x, n => n + x);
+    TestEcho(x: Integer): Integer => Echo(x, x, n => n + x);
+    TestReverse(x: Integer): Integer => Reverse(x, n => n + x, x);
+    Extra(x: Integer, y: $T, f: Function1<Integer,Integer>): Integer => f(x);
+    TestExtra(x: Integer): Integer => Extra(x, true, n => n + x);
+    Bools(x: Integer, b: Boolean): Boolean => Echo(x, b, n => n);
+}

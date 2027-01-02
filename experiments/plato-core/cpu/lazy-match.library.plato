@@ -58,9 +58,9 @@ library CpuLazyMatch
     {
         if (i > last)
         {
-            var tail = tree.CpuRenderArms(ids, record, input, i, "", scope, "").Value;
+            var tail = tree.CpuRenderArms(ids, record, input, i, "", scope, "", tree.CpuResultKind(scope)).Value;
             var text = [indent, "return ", tail.Text, ";", CpuBlockNewline()].CoreCppJoin;
-            return CpuLeaf(tail.Kind, text);
+            return CpuOperand(tail.Kind, text, 0, tail.Expanded);
         }
         var owner = input.Text;
         var tag = record.Cases.At(i);

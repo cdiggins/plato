@@ -17,13 +17,13 @@ library CpuBranches
         return tree.CpuStatements(ids, scope, indent, sequence.Returning);
     }
 
-    CpuBranch(tree: SyntaxTree, statement: NodeIndex, scope: CpuScope, indent: String, last: Boolean,
+    CpuBranch(tree: SyntaxTree, statement: NodeIndex, scope: CpuScope, indent: String,
         sequence: CpuSequence): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var ids = tree.BootChildrenOf(statement.Value);
         var hasElse = ids.Count == 3;
-        if (sequence.Returning && hasElse != last) return invalid;
+        if (sequence.Returning && !hasElse) return invalid;
         var test = tree.CpuExpression(NodeIndex(ids.At(0)), scope);
         if (test.Kind != "Boolean") return invalid;
         var dynamic = test.Text != "true" && test.Text != "false";
