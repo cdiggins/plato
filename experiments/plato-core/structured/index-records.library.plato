@@ -1,0 +1,33 @@
+// Keep the source declaration through subscripting. A nominal name alone
+// cannot distinguish two instantiations of the same record.
+library BootIndexedRecords
+{
+    BootIndexedRecordIssues(tree: SyntaxTree, site: BootConstraintSite, index: NodeIndex, target: NodeIndex,
+        calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var none = new List<BootValueIssue>().Freeze();
+        var receiver = tree.BootIndexReceiver(index);
+        var item = tree.BootIndexShape(index, receiver, calls);
+        if (item.Depth != 0 || calls.Count == 0 || receiver < 0) return none;
+        if (tree.BootIndexOverload(calls, "Array", "Integer", true)) return none;
+        if (item.Scalar != "" && item.Leaf.Value >= 0)
+        {
+            if (tree.BootCaseName(item.Leaf.Value) != tree.BootCaseName(target.Value)) return none;
+            var left = site.AfterCalls ? item.Leaf : target;
+            var right = site.AfterCalls ? target : item.Leaf;
+            return tree.BootUnifyTypes(site.Method, site.Origin, left, right, site.AfterCalls);
+        }
+        // An array returned by a generic call can bind the whole item
+        // or just one of its arguments in the caller's scope.
+        var source = tree.BootValueReference(receiver);
+        if (source < 0 || tree.Nodes.At(source).Kind != "Call" || tree.BootNestedArrayScope(index.Value)
+            || tree.BootValueType(index.Value - 1, calls) != "Integer") return none;
+        var ids = tree.BootChildrenOf(source);
+        var method = tree.BootRefinedMethod(ids, calls);
+        if (method < 0) return none;
+        var fields = tree.BootChildrenOf(method);
+        var result = fields.At(tree.BootResultIndex(fields));
+        if (tree.BootCaseName(result) != "Array" || tree.Nodes.At(result).First == result) return none;
+        return tree.BootCompareResult(site, NodeIndex(method), ids, NodeIndex(result - 1), target, calls);
+    }
+}

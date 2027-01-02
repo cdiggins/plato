@@ -133,6 +133,21 @@ library BootValueChecks
         if (target != "")
         {
             var a = tree.BootIndexedReference(expr, calls);
+            if (a >= 0 && b >= 0 && (tree.BootIndexSyntax(tree.Nodes.At(a))
+                || (!convert && tree.BootIndexSyntax(tree.Nodes.At(b)))))
+            {
+                var reverse = tree.Nodes.At(a).Kind == "TypeRef";
+                var index = NodeIndex(reverse ? b : a);
+                var declared = NodeIndex(reverse ? a : b);
+                if (declared.NodeIn(tree).Kind == "TypeRef" && declared.NodeIn(tree).First < declared.Value
+                    && tree.BootCaseName(declared.Value) != "Array")
+                {
+                    var deferred = convert || reverse ? -1 : tree.BootValueDeferred(expr, origin);
+                    var site = BootConstraintSite(NodeIndex(method), NodeIndex(deferred < 0 ? origin : deferred), convert);
+                    var problems = tree.BootIndexedRecordIssues(site, index, declared, calls);
+                    if (problems.Count > 0) return problems;
+                }
+            }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Lambda" && tree.Nodes.At(b).Kind == "TypeRef")
             {
                 var site = BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert);

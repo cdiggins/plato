@@ -80,7 +80,8 @@ library BootValueFacts
             if (receiver >= 0 && (kind == "Index" || !tree.BootBindsName(calls, "At")))
             {
                 var item = tree.BootIndexShape(NodeIndex(id), receiver, calls);
-                return item.Depth == 0 ? item.Scalar : "";
+                if (item.Depth != 0 || item.Scalar == "") return "";
+                return item.Leaf.Value < 0 ? item.Scalar : tree.BootCaseName(item.Leaf.Value);
             }
         }
         if (kind == "Match") return tree.BootMatchFacts(NodeIndex(id), calls).ResultType;

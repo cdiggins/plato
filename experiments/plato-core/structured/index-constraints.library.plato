@@ -60,8 +60,10 @@ library BootIndexConstraints
     // Unrelated At overloads in foundation must not disable array checks.
     // Defer when an extension can accept this receiver and index.
     BootIndexExtension(tree: SyntaxTree, calls: Array<Integer>, source: BootScalarShape, index: String): Boolean
+        => tree.BootIndexOverload(calls, source.Depth > 0 ? "Array" : source.Scalar, index, false);
+
+    BootIndexOverload(tree: SyntaxTree, calls: Array<Integer>, owner: String, index: String, skipArray: Boolean): Boolean
     {
-        var owner = source.Depth > 0 ? "Array" : source.Scalar;
         var pos = "At".BootNameHash(calls.Count);
         while (calls.At(pos) != 0)
         {
@@ -73,7 +75,12 @@ library BootIndexConstraints
                 {
                     var target = tree.BootCaseName(fields.At(0) - 1);
                     var key = tree.BootCaseName(fields.At(1) - 1);
-                    if (tree.BootIndexAccepts(calls, index, key) && tree.BootIndexAccepts(calls, owner, target)) return true;
+                    // The ordinary Array<T>.At(Integer) intrinsic returns T.
+                    // Only competing signatures can override that equality.
+                    var intrinsic = skipArray && target == "Array" && key == "Integer"
+                        && tree.BootVariable(NodeIndex(fields.At(2))) != ""
+                        && tree.BootVariable(NodeIndex(fields.At(2))) == tree.BootVariable(NodeIndex(fields.At(0) - 2));
+                    if (!intrinsic && tree.BootIndexAccepts(calls, index, key) && tree.BootIndexAccepts(calls, owner, target)) return true;
                 }
             }
             pos = (pos + 1) % calls.Count;

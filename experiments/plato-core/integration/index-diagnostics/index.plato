@@ -12,3 +12,27 @@ library IndexDiagnosticExamples
     Alias(): Integer { var a = [][true]; var b = a; return b[false]; }
     Returned(): Array<Boolean> { var a = []; var b = a[true]; return a; }
 }
+
+type IndexCell<T> { Value: T; }
+library RecordIndexExamples
+{
+    EchoCells(xs: Array<$T>): Array<$T> => xs;
+    SingletonCell(c: IndexCell<$T>): Array<IndexCell<$T>> => [c];
+
+    Accepted(xs: Array<IndexCell<Integer>>): IndexCell<Integer> => xs[0];
+    Rejected(xs: Array<IndexCell<Integer>>): IndexCell<Boolean> => xs[0];
+    Projected(xs: Array<IndexCell<Integer>>): Boolean => xs[0].Value;
+    Inferred(c: IndexCell<Integer>): IndexCell<Boolean> => SingletonCell(c).At(0);
+    Typed(xs: Array<IndexCell<Integer>>): IndexCell<Boolean>
+    {
+        var copy = xs.EchoCells();
+        IndexCell<Boolean> item = copy[0];
+        return item;
+    }
+    Reassign(xs: Array<IndexCell<Integer>>, a: IndexCell<Boolean>): IndexCell<Boolean>
+    {
+        var item = a;
+        item = xs[0];
+        return item;
+    }
+}
