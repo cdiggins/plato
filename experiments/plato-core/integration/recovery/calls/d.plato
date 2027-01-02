@@ -1,0 +1,4 @@
+library IndirectErrors {
+    Grouped(x: Integer): Integer => (x.UnknownCallee)(MissingArgument);
+    Chained(x: Integer): Integer => (x.BadTarget(x, 1).LostTarget)(x);
+}

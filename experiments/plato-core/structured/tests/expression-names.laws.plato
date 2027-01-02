@@ -64,4 +64,34 @@ library BootNestedNameLaws
                 "RESOLVE test.plato:1: Could not find symbol unknown", nl,
                 "Compilation was not completed", nl]);
     }
+
+    Law_CoreBootPropertyBindings(): Boolean
+        => "Pair(x, f => x.f)".BootNestedNames(true) == ""
+            && "Pair(x, f => x.missing)".BootNestedNames(true) == "missing missing missing "
+            && "Pair(x.bad, x.bad)".BootNestedNames(true) == "bad bad bad bad bad bad "
+            && "Pair(x.bad, x.bad)".BootNestedNames(false) == "";
+
+    Law_CoreBootPropertyInvocation(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin(["library A { F(x: Integer): Integer => (x", nl, ".Lost)(", nl, "other); }"]).ToBytes;
+        var tree = source.ParseSource;
+        var issues = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true);
+        var target = "Could not find function ((AstIdentifier=Lost)((AstIdentifier=x)))";
+        return tree.Problems.Count == 0 && issues.Count == 7
+            && issues.At(0).Expected == "Could not find symbol other"
+            && issues.At(1).Expected == "Could not find symbol Lost"
+            && issues.At(2).Expected == "Could not find function (AstIdentifier=Lost)"
+            && issues.At(4).Expected == target
+            && issues.At(5).Expected == CoreCppJoin(["Exception occurred System.Exception: ", target])
+            && issues.At(6).Expected == "Unexpected missing body";
+    }
+
+    Law_CoreBootChainedPropertyInvocation(): Boolean
+    {
+        var tree = "library A { F(x: Integer): Integer => (x.Bad(x, 1).Lost)(x); }".ToBytes.ParseSource;
+        var issues = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true);
+        return tree.Problems.Count == 0 && issues.Count == 9 && issues.At(6).Expected ==
+            "Could not find function ((AstIdentifier=Lost)((AstIdentifier=Bad)((AstIdentifier=x),(AstIdentifier=x),(AstConstant:Integer 1))))";
+    }
 }

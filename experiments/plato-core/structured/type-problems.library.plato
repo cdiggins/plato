@@ -109,15 +109,16 @@ library BootTypeResolution
                                     // Body type and return errors share a single source order.
                                     var types = tree.BootBodyTypeProblems(roots, slots, id - 1);
                                     var t = 0;
-                                    while (next < missing.Count && missing.At(next).Value < id)
+                                    var first = next;
+                                    while (next < missing.Count && missing.At(next).Value < id) next = next + 1;
+                                    foreach (var use in tree.BootFailedCalls(NodeIndex(id - 1), missing, first, next))
                                     {
-                                        while (t < types.Count && types.At(t).Start < missing.At(next).NodeIn(tree).Start)
+                                        while (t < types.Count && types.At(t).Start < use.NodeIn(tree).Start)
                                         {
                                             issues = issues.Add(types.At(t));
                                             t = t + 1;
                                         }
-                                        issues = issues.AddRange(tree.BootUnboundProblems(missing.At(next), NodeIndex(id - 1)));
-                                        next = next + 1;
+                                        issues = issues.AddRange(tree.BootUnboundProblems(use, NodeIndex(id - 1)));
                                     }
                                     while (t < types.Count)
                                     {

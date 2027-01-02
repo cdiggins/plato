@@ -1,0 +1,81 @@
+// Replay only. Both grouped properties and function-returning calls can
+// be invoked again. The resolver visits arguments before the callee.
+library BootIndirectProblems
+{
+    BootFailedCalls(tree: SyntaxTree, body: NodeIndex, failures: Array<NodeIndex>,
+        start: Integer, limit: Integer): Array<NodeIndex>
+    {
+        var result = new List<NodeIndex>();
+        if (start == limit) return result.Freeze();
+        var node = body.NodeIn(tree);
+        var ids = tree.BootChildrenOf(body.Value);
+        var next = start;
+        var deferred = start;
+        var i = 0;
+        while (i < ids.Count && next < limit)
+        {
+            var child = NodeIndex(ids.At(i));
+            var first = next;
+            while (next < limit && failures.At(next).Value <= child.Value) next = next + 1;
+            if (next > first)
+            {
+                var kind = child.NodeIn(tree).Kind;
+                if (node.Kind == "Call" && i == 0 && (kind == "Group" || kind == "Call"))
+                    deferred = next;
+                else result = result.AddRange(tree.BootFailedCalls(child, failures, first, next));
+            }
+            i = i + 1;
+        }
+        if (deferred > start)
+        {
+            var target = NodeIndex(ids.At(0));
+            var inner = tree.BootFailedCalls(target, failures, start, deferred);
+            result = result.AddRange(inner);
+            // An error deeper in an argument need not make the callee itself null.
+            if (inner.At(inner.Count - 1).Value == tree.BootUngroup(target).Value)
+                result = result.Add(body);
+        }
+        if (next < limit) result = result.Add(body);
+        return result.Freeze();
+    }
+
+    BootAstIdentifier(name: String): String => CoreCppJoin(["(AstIdentifier=", name, ")"]);
+
+    // Match AstInvoke.ToString on property and call chains. The receiver
+    // is the first argument even when there are no explicit arguments.
+    BootFailedTarget(tree: SyntaxTree, value: NodeIndex): String
+    {
+        var node = value.NodeIn(tree);
+        if (node.Kind == "Name") return tree.BootCaseName(value.Value).BootAstIdentifier;
+        if (node.Kind == "Literal" && tree.BootOwnerTypeName(value.Value) == "Integer")
+            return CoreCppJoin(["(AstConstant:Integer ", tree.BootLiteral(value.Value).ValueOr(""), ")"]);
+        if (node.Kind == "Group" && tree.BootUngroup(value).Value != value.Value)
+        {
+            var inner = tree.BootFailedTarget(NodeIndex(value.Value - 1));
+            return inner == "" ? "" : CoreCppJoin(["(", inner, ")"]);
+        }
+        if (node.Kind != "Call" && node.Kind != "Member") return "";
+        var target = tree.BootCallTarget(value);
+        var member = target.NodeIn(tree).Kind == "Member";
+        var name = member ? tree.BootCallToken(target).TokenIn(tree).Text.BootAstIdentifier : tree.BootFailedTarget(target);
+        if (name == "") return "";
+        var text = new List<String>().Add(name).Add("(");
+        if (member)
+        {
+            var receiver = tree.BootFailedTarget(NodeIndex(target.Value - 1));
+            if (receiver == "") return "";
+            text = text.Add(receiver);
+        }
+        var ids = tree.BootChildrenOf(value.Value);
+        var i = 1;
+        while (i < ids.Count)
+        {
+            if (member || i > 1) text = text.Add(",");
+            var arg = tree.BootFailedTarget(NodeIndex(ids.At(i)));
+            if (arg == "") return "";
+            text = text.Add(arg);
+            i = i + 1;
+        }
+        return text.Add(")").Freeze().CoreCppJoin;
+    }
+}

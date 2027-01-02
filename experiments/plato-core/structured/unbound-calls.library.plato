@@ -13,14 +13,19 @@ library BootCallResolution
 
     BootUnboundProblems(tree: SyntaxTree, body: NodeIndex, methodBody: NodeIndex): Array<SyntaxProblem>
     {
-        var token = tree.BootCallToken(tree.BootCallTarget(body)).TokenIn(tree);
+        var target = tree.BootCallTarget(body);
+        var kind = target.NodeIn(tree).Kind;
+        var indirect = kind == "Group" || kind == "Call";
+        var token = tree.BootCallToken(target).TokenIn(tree);
         var name = token.Text;
         var span = body.NodeIn(tree).ByteSpan;
         var errors = new List<SyntaxProblem>();
-        errors = errors.Add(token.ByteSpan.ProblemAt(CoreCppJoin(["Could not find symbol ", name]), name));
+        if (!indirect) errors = errors.Add(token.ByteSpan.ProblemAt(CoreCppJoin(["Could not find symbol ", name]), name));
         if (body.NodeIn(tree).Kind != "Name")
         {
-            var text = CoreCppJoin(["Could not find function (AstIdentifier=", name, ")"]);
+            var label = indirect ? tree.BootFailedTarget(target) : name.BootAstIdentifier;
+            if (label == "") return errors.Freeze();
+            var text = CoreCppJoin(["Could not find function ", label]);
             errors = errors.Add(span.ProblemAt(text, name));
             // Preserve the shipping diagnostic without inventing CLR stack frames.
             errors = errors.Add(span.ProblemAt(CoreCppJoin(["Exception occurred System.Exception: ", text]), name));
