@@ -125,8 +125,13 @@ def workloads():
                            ("foreach-literals", "Sum"), ("local-match", "Choose"),
                            ("ranking", "GoodKeep"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
-                           ("foreach-array", "Sum"), ("foreach-range", "Sum")):
+                           ("foreach-array", "Sum"), ("foreach-range", "Sum"),
+                           ("interfaces", "Position"), ("multiple-interfaces", "TestB"),
+                           ("array-records", "Sum"), ("match-bindings", "Fresh"),
+                           ("option-templates", "KeepSome"), ("match-templates", "FromBox")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
+        if entry + "(" not in source:
+            raise ValueError(f"Missing benchmark entry {entry} in {fixture}")
         yield fixture, source.replace(entry + "(", "BootCompile(", 1)
 
 
