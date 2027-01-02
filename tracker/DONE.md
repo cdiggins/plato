@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2027-01-01 — [stdlib-716](issues/stdlib-716.md) — Remove unique builder captures in geometry projections — done (3b6914fdf)
 - 2027-01-01 — [compiler-724](issues/compiler-724.md) — Suggest safe fluent rewrites and flag mixed domain indices in Plato lint — Opt-in resolved call and cross-table lint checks
 - 2027-01-01 — [compiler-723](issues/compiler-723.md) — Replace bootstrap string discriminators and missing reference sentinels — Typed recovery boundaries and removed missing frame links
 - 2027-01-01 — [compiler-721](issues/compiler-721.md) — Replace interchangeable bootstrap indices and offsets with domain types — Typed parser continuations and checked diagnostic spans

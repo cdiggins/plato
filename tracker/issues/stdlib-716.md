@@ -2,14 +2,14 @@
 id: stdlib-716
 title: Remove unique builder captures in geometry projections
 type: bug
-status: ready
+status: done
 priority: p2
 effort: S
 risk: "?"
 area: stdlib
 sprint: 
 created: 2026-12-31
-closed:
+closed: 2027-01-01
 links: [compiler-709]
 ---
 

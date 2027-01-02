@@ -86,7 +86,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [stdlib-641](issues/stdlib-641.md) | Move unused vocabulary out of the shipping stdlib tiers | debt | p2 | M | med | stdlib | ready |  |
 | [stdlib-643](issues/stdlib-643.md) | Say in the type when a stdlib operation refuses or loses something | debt | p2 | M | med | stdlib | ready |  |
 | [stdlib-644](issues/stdlib-644.md) | Write stdlib laws over interfaces, with inputs large enough to reach the code | debt | p2 | M | low | stdlib | ready |  |
-| [stdlib-716](issues/stdlib-716.md) | Remove unique builder captures in geometry projections | bug | p2 | S | ? | stdlib | ready |  |
 | [compiler-662](issues/compiler-662.md) | A sum's case with the sum's own name cannot be constructed | bug | p3 | S | low | compiler | ready |  |
 | [compiler-663](issues/compiler-663.md) | LawBudgetTests fails when the machine is busy: it times trials against a 0.4 s wall clock | debt | p3 | S | low | compiler | ready |  |
 | [compiler-667](issues/compiler-667.md) | C++ writer: a field named like its type hides that type from the fields after it | bug | p3 | S | low | compiler | ready |  |
