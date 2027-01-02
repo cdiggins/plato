@@ -170,8 +170,8 @@ python experiments/plato-core/cpu.py .temp/parser
 python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integration/cpu/pair/pair.plato --out .temp/pair
 ```
 
-The CPU writer shares the bootstrap's closed-program name resolution
-and method value checks. It refuses to publish files when these checks
+The CPU writer shares the bootstrap's closed-program name resolution,
+builder ownership checks and method value checks. It refuses to publish files when these checks
 fail or when it cannot lower a body. On rejection the command reruns
 the closed compiler with the original input paths for file-relative
 diagnostics. Programs accepted by that compiler can still use unsupported
@@ -185,6 +185,12 @@ Closed uses share one template definition. The checker substitutes the
 enclosing record's type arguments into each field, resolves inner types
 first and indexes each distinct layout. This also covers a layout needed
 only by a field, even when no function names that layout directly.
+Generic methods can infer variables from arguments inside
+[record applications](integration/cpu/applied-functions/methods.plato).
+Repeated occurrences must agree. Closed sums support qualified construction,
+[string payloads](integration/cpu/tagged-strings/methods.plato) and
+[arithmetic in match arms](integration/cpu/tagged-math/methods.plato).
+Each arm has its own scope for names bound to payload fields.
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls, including conversions between numeric and character

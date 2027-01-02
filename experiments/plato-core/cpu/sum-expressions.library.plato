@@ -37,19 +37,25 @@ library CpuSumExpressions
     {
         var invalid = CpuLeaf("", "");
         if (tree.BootBinderCount(arm.Value) != tag.Fields.Count) return invalid;
-        var value = tree.BootUngroup(NodeIndex(arm.Value - 1));
-        if (value.NodeIn(tree).Kind == "Literal") return tree.CpuExpression(value, scope);
-        if (value.NodeIn(tree).Kind != "Name") return invalid;
+        var value = NodeIndex(arm.Value - 1);
         var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
+        var frame = scope;
         foreach (var i in tag.Fields.Count.Range)
         {
-            if (TokenIndex(first.Value + i * 2).TokenIn(tree).Text == tree.CpuWord(value))
-            {
-                var field = tag.Fields.At(i);
-                return CpuLeaf(field.TypeName, [owner, ".", tag.CpuPayload(field)].CoreCppJoin);
-            }
+            var name = TokenIndex(first.Value + i * 2).TokenIn(tree).Text;
+            var field = tag.Fields.At(i);
+            frame = frame.CpuBind(new CpuLocal(name, field.TypeName, [owner, ".", tag.CpuPayload(field)].CoreCppJoin));
         }
-        return tree.CpuParameter(scope, tree.CpuWord(value));
+        // Calls have their own expansion history. Keep this arm limited
+        // to scalar operators, constants and reads from the current scope.
+        var k = value.NodeIn(tree).First;
+        while (k <= value.Value)
+        {
+            var kind = tree.Nodes.At(k).Kind;
+            if (kind != "Literal" && kind != "Name" && kind != "Group" && kind != "Binary" && kind != "Prefix") return invalid;
+            k = k + 1;
+        }
+        return tree.CpuExpression(value, frame);
     }
 
     // Match lowering follows declaration order, including its final

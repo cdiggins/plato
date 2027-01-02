@@ -17,7 +17,8 @@ type CpuScope {
 type CpuExpansion { Method: NodeIndex; Round: Integer; }
 type CpuPass { Earlier: Array<CpuExpansion>; Round: Integer; Depth: Integer; }
 
-type CpuLocal { Name: String; Kind: String; }
+// Text is the C++ expression for a local name, including case payload reads.
+type CpuLocal { Name: String; Kind: String; Text: String; }
 
 // A move target is an arm node, or zero for a declaration that stays put.
 // Loop bodies never require a final return.

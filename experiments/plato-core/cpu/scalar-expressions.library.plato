@@ -21,8 +21,8 @@ library CpuScalarExpressions
 
     CpuParameter(tree: SyntaxTree, scope: CpuScope, name: String): CpuOperand
     {
-        var local = scope.Locals.CpuLocalKind(name);
-        if (local != "") return CpuLeaf(local, name.CpuIdentifier);
+        var local = scope.Locals.CpuLookupLocal(name);
+        if (local.Kind != "") return CpuLeaf(local.Kind, local.Text);
         foreach (Integer i in (scope.Children.Count - 2).Range)
         {
             var arg = NodeIndex(scope.Children.At(i));

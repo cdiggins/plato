@@ -71,6 +71,7 @@ library CpuProducts
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var calls = tree.BootCallIndex;
         if (tree.BootResolveNames(roots, calls, true).Count != 0) return empty;
+        var owners = tree.BootOwnership;
         var groups = tree.CpuReceiverGroups(roots);
         if (groups.Count == 0) return empty;
         var receivers = groups.CpuIndex;
@@ -86,6 +87,7 @@ library CpuProducts
         var projections = new List<CpuProjection>();
         foreach (Integer index in roots)
         {
+            if (tree.Nodes.At(index).Kind == "Type" && tree.BootCheckBuilders(index, owners).Expected != "") return empty;
             if (tree.Nodes.At(index).Kind == "Library")
             {
                 foreach (Integer child in tree.BootChildrenOf(index))
@@ -93,6 +95,7 @@ library CpuProducts
                     var method = NodeIndex(child);
                     if (!tree.CpuHostMethod(method))
                     {
+                        if (tree.BootCheckBuilders(child, owners).Expected != "") return empty;
                         if (tree.BootCheckValues(child, calls).Expected != "") return empty;
                         var projection = tree.CpuReadMethod(method, program);
                         if (projection.Receiver == "") return empty;

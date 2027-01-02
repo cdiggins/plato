@@ -1,0 +1,15 @@
+primitive Boolean {}
+primitive Integer {}
+library Intrinsics
+{
+    Add(x: Integer, y: Integer): Integer;
+    Subtract(x: Integer, y: Integer): Integer;
+    Multiply(x: Integer, y: Integer): Integer;
+}
+type Value = Missing | Single(X: Integer);
+type Span = Empty | Width(W: Integer) | Limits(A: Integer, B: Integer);
+library Measures
+{
+    Adjust(v: Value, offset: Integer): Integer => match (v) { Single(x) => x + offset; Missing => offset - 1; };
+    Size(s: Span): Integer => match (s) { Limits(lo, hi) => (hi - lo) * 2; Width(x) => x + x; Empty => 0; };
+}

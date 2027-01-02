@@ -119,6 +119,7 @@ def workloads():
                            ("generic-field-values", "Pick"), ("generic-field-parameters", "OnRight"),
                            ("generic-deep-fields", "Read"), ("generic-functions", "KeepNumber"),
                            ("applied-functions", "Deep"), ("tagged-sums", "Area"),
+                           ("tagged-strings", "Read"), ("tagged-math", "Size"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
@@ -274,6 +275,9 @@ def check_writer(writer, build, cli):
                            ' && GetHashCode(copy) == GetHashCode(m) && Read(copy) == s && Read(Blank()).empty()'
                            ' && IsText(Say(s)) && Read(Greeting()) == String(u"hello", 5)'
                            ' && Show(AsLabel(s)) == s && Show(Missing(Label{})) == String(u"none", 4); }()'),
+        "tagged-math": ("Adjust(Single(Value{}, 3), 4) == 7 && Adjust(Missing(Value{}), 4) == 3"
+                        " && Size(Empty(Span{})) == 0 && Size(Width(Span{}, 4)) == 8"
+                        " && Size(Limits(Span{}, 2, 5)) == 6"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
                         " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),
@@ -313,6 +317,8 @@ def check_rejections(writer, build):
                 for field, body in (("Integer", "p.Missing"), ("Integer", "other.X"), ("Integer", "p.X + 1"),
                                     ("Item", "p.X.X"), ("Unknown", "p.X"), ("Integer", "p.X.Y"))]
     examples.append("library Test { One(): Integer => 1; } library Test { Two(): Integer => 2; }")
+    examples.extend(f"type {builder}<T> {{ Item: T; }} type Holder {{ Value: {builder}<Integer>; }}"
+                    for builder in ("List", "Buffer"))
     examples.extend("type Pair { X: Integer; Y: Integer; } library Test { " + method + " }"
                     for method in ("Pair(x: Integer, y: Integer): Pair => new Pair(x, y);",
                                    "F(): Pair => Pair(X: 1, X: 2);", "F(): Pair => Pair(Y: 1, Z: 2);",

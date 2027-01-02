@@ -38,14 +38,20 @@ library CpuLocals
         return result.Freeze();
     }
 
+    CpuLocal(name: String, kind: String): CpuLocal
+        => new CpuLocal(name, kind, name.CpuIdentifier);
+
     CpuLocalKind(runs: Array<CpuLocalRun>, name: String): String
+        => runs.CpuLookupLocal(name).Kind;
+
+    CpuLookupLocal(runs: Array<CpuLocalRun>, name: String): CpuLocal
     {
         foreach (var run in runs)
         {
             if (run.Slots.Count == 0)
             {
                 foreach (var item in run.Items)
-                    if (item.Name == name) return item.Kind;
+                    if (item.Name == name) return item;
             }
             else
             {
@@ -53,11 +59,11 @@ library CpuLocals
                 while (run.Slots.At(pos) != 0)
                 {
                     var found = run.Items.At(run.Slots.At(pos) - 1);
-                    if (found.Name == name) return found.Kind;
+                    if (found.Name == name) return found;
                     pos = (pos + 1) % run.Slots.Count;
                 }
             }
         }
-        return "";
+        return new CpuLocal("", "", "");
     }
 }

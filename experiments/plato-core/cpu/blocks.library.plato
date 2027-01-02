@@ -18,7 +18,12 @@ library CpuBlocks
 
     CpuBind(scope: CpuScope, name: String, kind: String): CpuScope
     {
-        var locals = scope.Locals.CpuExtend(CpuLocal(name, kind));
+        return scope.CpuBind(CpuLocal(name, kind));
+    }
+
+    CpuBind(scope: CpuScope, local: CpuLocal): CpuScope
+    {
+        var locals = scope.Locals.CpuExtend(local);
         return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals, scope.Writes);
     }
 
