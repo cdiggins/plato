@@ -249,6 +249,8 @@ library BootValueChecks
                 var index = tree.BootIndexIssue(NodeIndex(method), NodeIndex(i), calls);
                 if (index.Problem.Expected != "") issues = issues.Add(index);
             }
+            else if (kind == "New")
+                issues = issues.AddRange(tree.BootConstructorIssues(NodeIndex(method), NodeIndex(i), calls));
             else if (kind == "ForEach")
             {
                 var problem = tree.BootIterationProblem(NodeIndex(method), NodeIndex(i));

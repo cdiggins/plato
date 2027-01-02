@@ -185,6 +185,13 @@ template<class T> struct p_List {
     }
 };
 
+// Buffer uses the sized constructor. A List capacity is only a hint.
+template<class T> p_List<T> p_ListWithCapacity(p_List<T> list, p_Integer capacity)
+{
+    if (capacity > 0) list.items.reserve(capacity);
+    return list;
+}
+
 // The argument supplies the element type only, including inside generic methods.
 template<class T> p_List<T> p_EmptyList(const p_Array<T>&) { return {}; }
 

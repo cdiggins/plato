@@ -1,0 +1,46 @@
+library BootConstructorCheckLaws
+{
+    BootConstructorExample(methods: String): String
+    {
+        var code = ["type Integer {} type String {} type Box<T> { Item:T; } type Wrap { Item:Integer; } ",
+            "unique type List<T> {} unique type Buffer<T> {} library L { ", methods, " }"].CoreCppJoin;
+        var bytes = code.ToBytes;
+        var error = bytes.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return error.Expected == "" ? "" : bytes.BootFileDiagnostic("c.plato".ToBytes, 0, code.Count, error).ToText;
+    }
+
+    Law_CoreConstructorTypes(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["A(s:String):Box<Integer> => Box<Integer>(s);", nl,
+            "B(x:Box<String>):Box<Box<Integer>> => new Box<Box<Integer>>(x);", nl,
+            "C(s:String):Wrap => new Wrap(s);"].CoreCppJoin;
+        return BootConstructorExample(methods) ==
+            ["c.plato:1: CHK101 in L.A: Cannot unify 'String' with 'Integer'", nl,
+            "c.plato:2: CHK101 in L.B: Cannot unify 'String' with 'Integer'", nl,
+            "c.plato:3: CHK101 in L.C: Cannot unify 'String' with 'Integer'", nl].CoreCppJoin;
+    }
+
+    Law_CoreConstructorArity(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["A(x:Integer):Box<Integer> => Box<Integer,String>(x);", nl,
+            "B(x:Integer):Box<Integer> => Box<Integer>(x,x);"].CoreCppJoin;
+        return BootConstructorExample(methods) ==
+            ["c.plato:1: CHK102 in L.A: Type argument count mismatch between 'Box<Integer,String>' and 'Box<$G0>'", nl,
+            "c.plato:1: CHK102 in L.A: Type argument count mismatch between 'Box<Integer,String>' and 'Box<Integer>'", nl,
+            "c.plato:2: CHK201 in L.B: No overload of 'Box' matches argument types (Integer, Integer)", nl].CoreCppJoin;
+    }
+
+    Law_CoreConstructorBuilders(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["A(s:String):List<Integer> => List<Integer>(s);", nl,
+            "B():Buffer<Integer> => new Buffer<Integer>();"].CoreCppJoin;
+        return BootConstructorExample(methods) ==
+            ["c.plato:1: CHK101 in L.A: Cannot unify 'String' with 'Integer'", nl,
+            "c.plato:2: CHK201 in L.B: No overload of 'Buffer' matches argument types ()", nl].CoreCppJoin
+            && BootConstructorExample("C(n:Integer):List<Integer> => List<Integer>(n); D(n:Integer):Buffer<Integer> => Buffer<Integer>(n);") == ""
+            && BootConstructorExample("E(x:Integer):Box<Box<Integer>> => new Box<Box<Integer>>(Box<Integer>(x));") == "";
+    }
+}

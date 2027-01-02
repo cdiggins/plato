@@ -1,0 +1,14 @@
+type BuildBox<T> { Item: T; }
+type BuildPair<A, B> { First: A; Second: B; }
+library ConstructorProbe
+{
+    BadItem(s: String): BuildBox<Integer> => BuildBox<Integer>(s);
+    BadFields(s: String): BuildPair<Boolean, Integer> => BuildPair<Boolean, Integer>(s, s);
+    BadNested(x: BuildBox<String>): BuildBox<BuildBox<Integer>> => BuildBox<BuildBox<Integer>>(x);
+    BadArity(x: Integer): BuildBox<Integer> => new BuildBox<Integer, Boolean>(x);
+    BadLocal(s: String): BuildBox<Integer>
+    {
+        var item = new BuildBox<Integer>(s);
+        return item;
+    }
+}

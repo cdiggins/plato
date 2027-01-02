@@ -1,0 +1,82 @@
+library BootConstructorChecks
+{
+    BootConstructorType(name: String, count: Integer): String
+    {
+        if (count == 0) return name;
+        var text = new List<String>().Add(name).Add("<");
+        foreach (var i in count.Range)
+        {
+            if (i > 0) text = text.Add(",");
+            text = text.Add("$G").Add(i.DecimalText);
+        }
+        return text.Add(">").Freeze().CoreCppJoin;
+    }
+
+    // The declaration determines constructor arity. List has an optional
+    // capacity and Buffer requires a length, even for opaque declarations.
+    BootConstruct(tree: SyntaxTree, site: NodeIndex, ids: Array<Integer>, parts: Buffer<String>, calls: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var name = tree.BootCaseName(ids.At(0));
+        var builder = tree.BootBuilderKind(ids.At(0));
+        var n = ids.Count - 1;
+        var valid = n == 1 || (name == "List" && n == 0);
+        if (!builder)
+        {
+            var owner = tree.BootProductDeclaration(name, calls);
+            if (owner < 0 || (owner > 0 && tree.Nodes.At(owner - 1).Kind == "Case"))
+                return tree.BootExpression(site.Value, ids, parts);
+            valid = n == tree.BootMembers(tree.BootChildrenOf(owner)).Count;
+        }
+        if (!valid)
+        {
+            var message = tree.BootCallMismatch(name, ids, -1, calls);
+            if (message == "") return tree.BootExpression(site.Value, ids, parts);
+            return Result.Err(tree.BootCallProblem(site.Value, message));
+        }
+        if (name == "List" && n == 1)
+            return Result.Ok(["p_ListWithCapacity(", parts.At(ids.At(0)), "(), ", parts.At(ids.At(1)), ")"].CoreCppJoin);
+        return Result.Ok([parts.At(ids.At(0)), "(", ids.BootArguments(1, -1, parts), ")"].CoreCppJoin);
+    }
+
+    // Bind fields to the explicit type arguments. Record constraints in
+    // reverse order, as required by the enclosing value walk.
+    BootConstructorIssues(tree: SyntaxTree, method: NodeIndex, site: NodeIndex, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var ids = tree.BootChildrenOf(site.Value);
+        var target = NodeIndex(ids.At(0));
+        var name = tree.BootCaseName(target.Value);
+        var issues = new List<BootValueIssue>();
+        if (tree.BootHasLabels(ids)) return issues.Freeze();
+        var builder = tree.BootBuilderKind(target.Value);
+        var owner = NodeIndex(builder ? -1 : tree.BootProductDeclaration(name, calls));
+        if (!builder && owner.Value < 0) return issues.Freeze();
+        var arity = builder ? 1 : tree.BootTypeArity(owner.NodeIn(tree).Anchor + 2);
+        var args = tree.BootChildrenOf(target.Value);
+        if (args.Count != arity)
+        {
+            var spelling = tree.BootGroundName(target.Value);
+            if (args.Count == 0 || spelling == "") return issues.Freeze();
+            return tree.BootUnification(method.Value, site.Value, spelling, name.BootConstructorType(arity), true).BootIssues(false);
+        }
+        if (builder)
+        {
+            if (ids.Count != 2) return issues.Freeze();
+            var value = ids.At(1);
+            var actual = tree.BootValueType(value, calls);
+            if (actual == "" || actual == "Integer") return issues.Freeze();
+            return tree.BootUnification(method.Value, value, actual, "Integer", false).BootIssues(false);
+        }
+        var fields = tree.BootMembers(tree.BootChildrenOf(owner.Value));
+        if (fields.Count != ids.Count - 1) return issues.Freeze();
+        var i = fields.Count;
+        while (i > 0)
+        {
+            var value = ids.At(i);
+            i = i - 1;
+            var field = tree.BootFieldArgument(owner, target, NodeIndex(fields.At(i) - 1));
+            if (field >= 0)
+                issues = issues.AddRange(tree.BootValueConstraint(method.Value, value, field, value, false, calls));
+        }
+        return issues.Freeze();
+    }
+}

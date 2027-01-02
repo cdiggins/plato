@@ -27,7 +27,8 @@ int main()
         assert(bytes[0] == 'a');
     }
     boot::Arena outer;
-    p_List<p_Integer> numbers;
+    auto numbers = p_ListWithCapacity(p_List<p_Integer>(), 16);
+    assert(p_Count(numbers) == 0);
     for (int i = 0; i < 1024; ++i) numbers = p_Add(numbers, i);
     const auto values = p_Freeze(numbers);
     assert(p_Count(numbers) == 0 && p_Count(values) == 1024);

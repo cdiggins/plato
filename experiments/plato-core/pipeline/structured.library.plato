@@ -49,10 +49,7 @@ library BootProgram
         if ((kind == "Call" || kind == "New") && BootHasLabels(tree, ids))
             return BootNamedCall(tree, sums, i, ids, parts, names, calls, concepts);
         if (kind == "New" && ids.Count > 0)
-        {
-            var record = BootNewRecord(tree, ids, parts);
-            if (record != "") return Result.Ok(record);
-        }
+            return tree.BootConstruct(NodeIndex(i), ids, parts, calls);
         if (kind == "Case") return Result.Ok(BootVariant(tree, i, ids, parts));
         if (kind == "Arm") return Result.Ok("");
         if (kind == "Match") return BootMatch(tree, sums, i, ids, parts);

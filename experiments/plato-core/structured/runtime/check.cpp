@@ -61,7 +61,14 @@ static void check_arrays()
 
 static void check_builders()
 {
+    for (int hint : {-1, 0, 2}) {
+        auto list = p_ListWithCapacity(p_List<int>(), hint);
+        assert(p_Count(list) == 0);
+        for (int i = 0; i < 3; ++i) list = p_Add(list, i);
+        assert(p_Freeze(list) == p_ArrayOf(0, 1, 2));
+    }
     p_Buffer<p_Character> chars(2);
+    assert(p_Count(chars) == 2);
     chars = p_Set(chars, 1, p_ToCharacter(65));
     assert(p_FromCharacters(p_Freeze(chars)) == p_String(u"\0A", 2));
     auto integers = p_Freeze(p_Add(p_Add(p_List<int>(), 1), 2));

@@ -143,19 +143,4 @@ library BootConstruction
         }
         return -1;
     }
-
-    BootNewRecord(tree: SyntaxTree, ids: Array<Integer>, parts: Buffer<String>): String
-    {
-        var typeId = ids.At(0);
-        var name = BootCaseName(tree, typeId);
-        if (name == "List" || name == "Buffer") return "";
-        var i = tree.Nodes.Count - 2;
-        while (i >= 0)
-        {
-            if (tree.Nodes.At(i).Kind == "Type" && BootSumName(tree, i) == name && (i == 0 || tree.Nodes.At(i - 1).Kind != "Case"))
-                return CoreCppJoin([parts.At(typeId), "(", BootArguments(ids, 1, -1, parts), ")"]);
-            i = tree.Nodes.At(i).First - 1;
-        }
-        return "";
-    }
 }
