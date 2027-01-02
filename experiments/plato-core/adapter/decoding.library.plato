@@ -32,6 +32,10 @@ library CoreDecoding
     // ScanSource has validated UTF-8 and found both quotes. Decode scalars
     // without widening individual bytes or normalizing the spelling.
     CoreQuotedUnits(source: Bytes, token: SyntaxToken): Result<Array<Integer>, SyntaxProblem>
+        => source.CoreLiteralUnits(token, true);
+
+    // The shipping CPU writer retains the source spelling of escapes.
+    CoreLiteralUnits(source: Bytes, token: SyntaxToken, decodeEscapes: Boolean): Result<Array<Integer>, SyntaxProblem>
     {
         var units = new List<Integer>();
         var i = token.Start + 1;
@@ -40,7 +44,7 @@ library CoreDecoding
             var lead = source.At(i);
             var value = lead;
             i = i + 1;
-            if (lead == 92)
+            if (decodeEscapes && lead == 92)
             {
                 value = CoreEscape(source.At(i));
                 if (value < 0)
