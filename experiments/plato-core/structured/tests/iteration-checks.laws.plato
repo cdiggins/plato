@@ -32,6 +32,15 @@ library BootIterationLaws
             && BootIterationExample("Array<Boolean>", "foreach (var item in xs) { }") == "";
     }
 
+    Law_CoreIterationInferredBinding(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var body = ["foreach (var x in xs) {", nl, " Boolean y = x; }"].CoreCppJoin;
+        return BootIterationExample("Array<Integer>", body) ==
+            ["loop.plato:2: CHK101 in L.Read: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin
+            && BootIterationExample("Array<Boolean>", body) == "";
+    }
+
     Law_CoreIterationCollection(): Boolean
     {
         var nl = FromCharacters([10.ToCharacter]);

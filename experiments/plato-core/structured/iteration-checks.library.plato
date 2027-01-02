@@ -1,10 +1,17 @@
 // A foreach element is a read-only binding for its loop body. A new
 // binding inside the body can hide it, including a lambda parameter.
+type BootElementLookup = OutsideIteration | UnknownIteration | IterationType(Reference: NodeIndex);
+
 library BootIterationChecks
 {
     BootElementName(tree: SyntaxTree, loop: NodeIndex): String
     {
         var element = NodeIndex(tree.BootChildrenOf(loop.Value).At(0)).NodeIn(tree);
+        return tree.BootElementIdentifier(element);
+    }
+
+    BootElementIdentifier(tree: SyntaxTree, element: SyntaxNode): String
+    {
         var token = element.AnchorToken.FollowingToken;
         while (token.TokenIn(tree).Start < element.End) token = token.FollowingToken;
         return token.TokenIn(tree).Text;
@@ -31,31 +38,100 @@ library BootIterationChecks
         return false;
     }
 
-    // The collection must be Array<T>. An explicit element type is an
-    // equality constraint on T, with its diagnostic at the foreach keyword.
-    BootIterationProblem(tree: SyntaxTree, method: NodeIndex, loop: NodeIndex): SyntaxProblem
+    // In postorder a loop's declared element type precedes its collection.
+    // The binder comes into scope only after the collection is evaluated.
+    BootIterationBinding(tree: SyntaxTree, declaration: NodeIndex, use: NodeIndex, name: String, calls: Array<Integer>): BootElementLookup
     {
-        var none = SyntaxProblem("", "", 0, 0);
-        var fields = tree.BootChildrenOf(loop.Value);
-        if (fields.Count != 3) return none;
-        var source = tree.BootUngroup(NodeIndex(fields.At(1)));
-        if (source.NodeIn(tree).Kind != "Name") return none;
-        var binding = tree.BootValueBinding(source.Value);
-        if (binding < 0 || tree.Nodes.At(binding).Kind != "TypeRef") return none;
-        if (tree.BootBuilderKind(binding))
+        var element = declaration.NodeIn(tree);
+        if (tree.BootElementIdentifier(element) != name) return BootElementLookup.OutsideIteration;
+        var i = use.Value + 1;
+        while (i < tree.Nodes.Count)
         {
-            var item = tree.BootFreshIndexType(method, source, "$Element");
-            var actual = tree.BootGroundName(binding);
-            if (item == "" || actual == "") return none;
-            return tree.BootUnification(method.Value, source.Value, actual, ["Array<", item, ">"].CoreCppJoin, false);
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Method") return BootElementLookup.OutsideIteration;
+            if (node.Kind == "ForEach" && node.First == element.First)
+            {
+                var start = tree.Nodes.At(i - 1).First;
+                if (use.Value < start) return BootElementLookup.OutsideIteration;
+                if (tree.BootCaseName(declaration.Value) != "var") return BootElementLookup.IterationType(declaration);
+                var source = tree.BootIndexedPayload(NodeIndex(start - 1), calls);
+                if (source < 0) return BootElementLookup.UnknownIteration;
+                var collection = tree.Nodes.At(source);
+                if (collection.First < source)
+                {
+                    if (collection.Kind == "TypeRef" && tree.BootCaseName(source) == "Array")
+                        return BootElementLookup.IterationType(NodeIndex(source - 1));
+                    if (collection.Kind == "Array") return BootElementLookup.IterationType(NodeIndex(tree.BootChildrenOf(source).At(0)));
+                }
+                return BootElementLookup.UnknownIteration;
+            }
+            i = i + 1;
         }
-        if (tree.BootCaseName(binding) != "Array" || tree.BootCaseName(fields.At(0)) == "var") return none;
-        var args = tree.BootChildrenOf(binding);
-        if (args.Count != 1) return none;
-        var expected = tree.BootGroundName(fields.At(0));
-        var element = tree.BootGroundName(args.At(0));
-        if (expected == "" || element == "" || expected == element) return none;
-        var issue = tree.BootUnification(method.Value, loop.Value, expected, element, false);
-        return loop.NodeIn(tree).ByteSpan.ProblemAt(issue.Expected, issue.Found);
+        return BootElementLookup.OutsideIteration;
+    }
+
+    BootCountAccepts(tree: SyntaxTree, calls: Array<Integer>, owner: String): Boolean
+    {
+        var pos = "Count".BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var id = calls.At(pos) - 1;
+            if (tree.Nodes.At(id).Kind == "Method" && tree.BootCaseName(id) == "Count")
+            {
+                var fields = tree.BootChildrenOf(id);
+                if (tree.BootResultIndex(fields) == 1 && tree.BootIndexAccepts(calls, owner, tree.BootCaseName(fields.At(0) - 1)))
+                    return true;
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return false;
+    }
+
+    // Emit synthetic call failures in reverse order for the method's postorder walk.
+    BootCollectionIssues(tree: SyntaxTree, method: NodeIndex, source: NodeIndex, shape: BootScalarShape, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var issues = new List<BootValueIssue>();
+        // A builder initializer is an ownership violation. Only an explicit
+        // type annotation supplies the declared collection constraint here.
+        var binding = source.NodeIn(tree).Kind == "Name" ? tree.BootValueBinding(source.Value) : -1;
+        var builder = binding >= 0 && tree.Nodes.At(binding).Kind == "TypeRef" && tree.BootBuilderKind(binding);
+        var actual = builder ? tree.BootGroundName(binding) : shape.Scalar;
+        if (actual == "") return issues.Freeze();
+        if (!builder && calls.Count > 0)
+        {
+            if (!tree.BootIndexExtension(calls, shape, "Integer"))
+            {
+                var at = BootOverloadMismatch("At", [actual, ", Integer"].CoreCppJoin);
+                issues = issues.Add(BootValueIssue(tree.BootConstraintProblem(source.Value, at), false));
+            }
+            if (!tree.BootCountAccepts(calls, actual))
+            {
+                var count = BootOverloadMismatch("Count", actual);
+                issues = issues.Add(BootValueIssue(tree.BootConstraintProblem(source.Value, count), false));
+            }
+        }
+        var item = tree.BootFreshIndexType(method, source, "$Element");
+        if (item == "") return issues.Freeze();
+        var problem = tree.BootUnification(method.Value, source.Value, actual, ["Array<", item, ">"].CoreCppJoin, false);
+        return issues.Add(BootValueIssue(problem, false)).Freeze();
+    }
+
+    BootIterationIssues(tree: SyntaxTree, method: NodeIndex, loop: NodeIndex, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var issues = new List<BootValueIssue>();
+        var fields = tree.BootChildrenOf(loop.Value);
+        if (fields.Count != 3) return issues.Freeze();
+        var source = tree.BootUngroup(NodeIndex(fields.At(1)));
+        var shape = tree.BootIndexSource(source.Value, calls);
+        if (shape.Depth == 0) return tree.BootCollectionIssues(method, source, shape, calls);
+        if (tree.BootCaseName(fields.At(0)) == "var") return issues.Freeze();
+        var expected = tree.BootArrayTerm(NodeIndex(fields.At(0)), calls);
+        var site = BootConstraintSite(method, loop, false);
+        foreach (var issue in tree.BootArrayIssues(site, expected, shape.BootArrayDepth(shape.Depth - 1)))
+        {
+            var problem = loop.NodeIn(tree).ByteSpan.ProblemAt(issue.Problem.Expected, issue.Problem.Found);
+            issues = issues.Add(BootValueIssue(problem, false));
+        }
+        return issues.Freeze();
     }
 }

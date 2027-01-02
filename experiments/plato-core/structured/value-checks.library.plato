@@ -52,7 +52,10 @@ library BootValueChecks
         // When resolving that call fails, the local is the diagnostic site.
         while (tree.Nodes.At(i).Kind == "Name")
         {
-            var binding = BootValueBinding(tree, i);
+            // A foreach element is the result of the synthetic At call.
+            var lookup = tree.BootLookupBinding(NodeIndex(i), tree.BootCaseName(i), new List<Integer>().Freeze());
+            if (match (lookup) { NoBinding => false; ValueBinding(refId) => false; ElementBinding(refId) => true; }) return site;
+            var binding = match (lookup) { NoBinding => -1; ValueBinding(refId) => refId.Value; ElementBinding(refId) => -1; };
             if (binding < 0) return -1;
             site = binding + 1;
             i = BootValueOrigin(tree, binding);
@@ -266,10 +269,7 @@ library BootValueChecks
             else if (kind == "New")
                 issues = issues.AddRange(tree.BootConstructorIssues(NodeIndex(method), NodeIndex(i), calls));
             else if (kind == "ForEach")
-            {
-                var problem = tree.BootIterationProblem(NodeIndex(method), NodeIndex(i));
-                if (problem.Expected != "") issues = issues.Add(BootValueIssue(problem, false));
-            }
+                issues = issues.AddRange(tree.BootIterationIssues(NodeIndex(method), NodeIndex(i), calls));
             else if (kind == "Call" && tree.Nodes.At(node.First).Kind == "Name")
                 issues = issues.AddRange(tree.BootInvocationErrors(NodeIndex(method), NodeIndex(i), calls));
             else if (kind == "Member")

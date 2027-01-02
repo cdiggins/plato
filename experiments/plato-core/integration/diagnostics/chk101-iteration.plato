@@ -1,0 +1,18 @@
+type IterationItem { Value: Integer; }
+type IterationBatch { Data: Array<Integer>; }
+
+library IterationProbe
+{
+    SampleItems(n: Integer): Array<Integer> => [n];
+    Literal(): Integer { foreach (Boolean x in [1, 2]) { } return 0; }
+    Alias(): Integer { var xs = [1, 2]; foreach (Boolean x in xs) { } return 0; }
+    Product(xs: Array<IterationItem>): Integer { foreach (Boolean x in xs) { } return 0; }
+    Calls(n: Integer): Integer { foreach (Boolean x in SampleItems(n)) { } return 0; }
+    Fields(b: IterationBatch): Integer { foreach (Boolean x in b.Data) { } return 0; }
+    Nested(xs: Array<Array<Integer>>): Integer { foreach (Array<Boolean> x in xs) { } return 0; }
+    Empty(): Integer { foreach (Boolean x in []) { } return 0; }
+    Plain(n: Integer): Integer { foreach (var x in n) { } return 0; }
+    Use(xs: Array<Integer>): Integer { foreach (var x in xs) { Boolean y = x; } return 0; }
+    Access(xs: Array<Integer>): Boolean { foreach (var x in xs) return x; return true; }
+    Valid(xs: Array<Integer>): Integer { foreach (var x in xs) return x; return 0; }
+}

@@ -1,5 +1,7 @@
 // Facts for one syntax expression. An empty name means that the type
 // depends on overload selection, substitution or contextual inference.
+type BootValueLookup = NoBinding | ValueBinding(Site: NodeIndex) | ElementBinding(Site: NodeIndex);
+
 library BootValueFacts
 {
     BootValueBinding(tree: SyntaxTree, use: Integer): Integer
@@ -11,31 +13,46 @@ library BootValueFacts
     }
 
     BootIndexedBinding(tree: SyntaxTree, use: Integer, name: String, calls: Array<Integer>): Integer
+        => match (tree.BootLookupBinding(NodeIndex(use), name, calls))
+        {
+            NoBinding => -1;
+            ValueBinding(site) => site.Value;
+            ElementBinding(site) => site.Value;
+        };
+
+    BootLookupBinding(tree: SyntaxTree, reference: NodeIndex, name: String, calls: Array<Integer>): BootValueLookup
     {
+        var use = reference.Value;
         var i = use - 1;
         while (i >= 0)
         {
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
-            if (kind == "Method" || kind == "Library" || kind == "Type") return -1;
+            if (kind == "Method" || kind == "Library" || kind == "Type") return BootValueLookup.NoBinding;
             if (kind == "Arm" || ((kind == "Name" || kind == "Group" || kind == "Member" || kind == "Call")
                 && tree.BootSubjectStart(node)))
             {
                 var bound = tree.BootPayloadBinding(NodeIndex(i), NodeIndex(use), name, calls);
                 var shadows = match (bound) { OutsideArm => false; HiddenByArm => true; BoundInArm(index) => true; };
-                if (shadows) return match (bound) { OutsideArm => -1; HiddenByArm => -1; BoundInArm(index) => index.Value; };
+                if (shadows) return match (bound) { OutsideArm => BootValueLookup.NoBinding; HiddenByArm => BootValueLookup.NoBinding; BoundInArm(index) => BootValueLookup.ValueBinding(index); };
             }
-            if (kind == "Parameter" && BootCaseName(tree, i) == name) return i - 1;
-            if (kind == "Local" && BootSumName(tree, i) == name) return i - 1;
+            if (kind == "TypeRef" && node.Anchor >= 2 && tree.Tokens.At(node.Anchor - 2).Text == "foreach")
+            {
+                var element = tree.BootIterationBinding(NodeIndex(i), NodeIndex(use), name, calls);
+                var hidden = match (element) { OutsideIteration => false; UnknownIteration => true; IterationType(refId) => true; };
+                if (hidden) return match (element) { OutsideIteration => BootValueLookup.NoBinding; UnknownIteration => BootValueLookup.NoBinding; IterationType(refId) => BootValueLookup.ElementBinding(refId); };
+            }
+            if (kind == "Parameter" && BootCaseName(tree, i) == name) return BootValueLookup.ValueBinding(NodeIndex(i - 1));
+            if (kind == "Local" && BootSumName(tree, i) == name) return BootValueLookup.ValueBinding(NodeIndex(i - 1));
             if ((kind == "TypedLocal" || kind == "ForInit") && BootBuilderName(tree, i) == name)
             {
                 var declared = tree.Nodes.At(i - 1).First - 1;
-                return BootCaseName(tree, declared) == "var" ? i - 1 : declared;
+                return BootValueLookup.ValueBinding(NodeIndex(BootCaseName(tree, declared) == "var" ? i - 1 : declared));
             }
             // A completed sibling block has already gone out of scope.
             i = node.First - 1;
         }
-        return -1;
+        return BootValueLookup.NoBinding;
     }
 
     BootNumericValue(name: String): Boolean => name == "Integer" || name == "Number";
