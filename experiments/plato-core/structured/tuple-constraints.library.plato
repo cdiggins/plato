@@ -30,6 +30,14 @@ library BootTupleConstraints
     BootTupleSource(tree: SyntaxTree, value: NodeIndex): Boolean
         => value.NodeIn(tree).Kind == "TypeRef" ? tree.BootTupleTarget(value.Value) : tree.BootTupleSyntax(value);
 
+    BootTupleConcrete(tree: SyntaxTree, name: String, calls: Array<Integer>): Boolean
+    {
+        if (name.BootOwnerScalar) return true;
+        if (name == "") return false;
+        var owner = tree.BootProductDeclaration(name, calls);
+        return owner >= 0 && tree.BootTypeArity(tree.Nodes.At(owner).Anchor + 2) == 0;
+    }
+
     // A parenthesized expression has one child. Only a declared TupleN
     // with known components can disqualify a structural conversion.
     BootTupleElements(tree: SyntaxTree, value: NodeIndex, calls: Array<Integer>): Array<String>
@@ -54,7 +62,7 @@ library BootTupleConstraints
         foreach (var i in count.Range)
         {
             var kind = tree.BootValueType(ids.At(start + i), calls);
-            if (!kind.BootOwnerScalar) return empty;
+            if (!tree.BootTupleConcrete(kind, calls)) return empty;
             types = types.Add(kind);
         }
         return types.Freeze();
@@ -95,7 +103,7 @@ library BootTupleConstraints
             if (typeId >= 0)
             {
                 var required = tree.BootDeclaredSimpleType(typeId);
-                if (required.BootOwnerScalar && required != types.At(i)
+                if (required != types.At(i) && tree.BootTupleConcrete(required, calls)
                     && !tree.BootDeclaredConversion(types.At(i), required, calls)) return types.BootTupleDisplay;
             }
         }

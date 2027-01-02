@@ -4,7 +4,8 @@ library BootConstructorCheckLaws
     {
         var code = ["type Integer {} type String {} type Box<T> { Item:T; } type Wrap { Item:Integer; } ",
             "type Array<T> {} type Pack<T> { Items:Array<T>; } type Pair<A,B> { X:A; Y:B; } ",
-            "type Flip<T,U> { Item:Pair<U,T>; } ",
+            "type Flip<T,U> { Item:Pair<U,T>; } type Tuple2<A,B> { Item0:A; Item1:B; } ",
+            "type RangeStart { Start:Wrap; Size:Integer; } ",
             "unique type List<T> {} unique type Buffer<T> {} library L { ", methods, " }"].CoreCppJoin;
         var bytes = code.ToBytes;
         var error = bytes.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
@@ -67,6 +68,27 @@ library BootConstructorCheckLaws
             "B(p:Pair<String,Integer>):Flip<Integer,String> => Flip<Integer,String>(p); ",
             "C(i:Integer,xs:Array<$T>):Pack<$T> => Pack<$T>(xs); ",
             "D():Pack<Array<Integer>> => Pack<Array<Integer>>([[1]]);"].CoreCppJoin;
+        return BootConstructorExample(methods) == "";
+    }
+
+    Law_CoreProductRequiresWrap(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["A(x:Integer):RangeStart => RangeStart(x,x);", nl,
+            "B(x:Integer):RangeStart => (x,x);"].CoreCppJoin;
+        return BootConstructorExample(methods) ==
+            ["c.plato:1: CHK201 in L.A: No overload of 'RangeStart' matches argument types (Integer, Integer)", nl,
+            "c.plato:2: CHK101 in L.B: Cannot unify 'Tuple2<Integer,Integer>' with 'RangeStart'", nl].CoreCppJoin;
+    }
+
+    Law_CoreProductConversions(): Boolean
+    {
+        var methods = ["Integer(x:Wrap):Integer => x.Item; ",
+            "A(x:Integer):RangeStart => RangeStart(Wrap(x),x); ",
+            "B(x:Integer):RangeStart => (Wrap(x),x); ",
+            "C(w:Wrap):RangeStart => RangeStart(w,w); ",
+            "D(w:Wrap):RangeStart => (w,w); ",
+            "E():Wrap => Wrap();"].CoreCppJoin;
         return BootConstructorExample(methods) == "";
     }
 }

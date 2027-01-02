@@ -84,11 +84,17 @@ library BootProgram
             {
                 var receiver = tag == "Member" ? target - 1 : -1;
                 var name = tag == "Member" ? BootSumName(tree, target) : BootCaseName(tree, target);
-                if (receiver >= 0 || BootRecordEntry(tree, names, name) == 0)
+                var entry = receiver >= 0 ? 0 : tree.BootRecordEntry(names, name);
+                if (entry == 0)
                 {
                     var resolution = BootResolveCall(tree, i, ids, receiver, name, false, calls, concepts, names);
                     var failure = resolution.ErrorOr(SyntaxProblem("", "", 0, 0));
                     if (failure.Expected != "") return Result.Err(failure);
+                }
+                else if (entry > 0)
+                {
+                    var mismatch = tree.BootProductMismatch(NodeIndex(entry - 1), ids, name, calls, names);
+                    if (mismatch != "") return Result.Err(tree.BootCallProblem(i, mismatch));
                 }
             }
         }

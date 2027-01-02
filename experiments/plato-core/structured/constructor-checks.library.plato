@@ -12,6 +12,20 @@ library BootConstructorChecks
         return text.Add(">").Freeze().CoreCppJoin;
     }
 
+    // An unqualified product call is an overload, unlike explicit new.
+    // A same-named conversion may also accept one argument.
+    BootProductMismatch(tree: SyntaxTree, owner: NodeIndex, ids: Array<Integer>, name: String,
+        calls: Array<Integer>, names: Array<Integer>): String
+    {
+        if (ids.Count == 1 || owner.NodeIn(tree).First == owner.Value || tree.BootTypeArity(owner.NodeIn(tree).Anchor + 2) > 0) return "";
+        var fields = tree.BootMembers(tree.BootChildrenOf(owner.Value));
+        if (fields.Count == 0 || tree.Nodes.At(fields.At(0)).Kind != "Parameter") return "";
+        if (tree.BootArgumentsFit(fields, ids, -1, calls, names)) return "";
+        if (ids.Count == 2 && tree.BootDeclaredConversion(tree.BootValueType(ids.At(1), calls), name, calls)) return "";
+        if (tree.BootValueBinding(ids.At(0)) >= 0) return "";
+        return tree.BootCallMismatch(name, ids, -1, calls);
+    }
+
     // The declaration determines constructor arity. List has an optional
     // capacity and Buffer requires a length, even for opaque declarations.
     BootConstruct(tree: SyntaxTree, site: NodeIndex, ids: Array<Integer>, parts: Buffer<String>, calls: Array<Integer>): Result<String, SyntaxProblem>
