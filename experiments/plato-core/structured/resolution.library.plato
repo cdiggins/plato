@@ -39,15 +39,22 @@ library BootResolution
     // Diagnostic text and byte positions are independent of file names.
     // A resolution pass may append further findings before formatting.
     BootResolutionProblems(tree: SyntaxTree, roots: Array<Integer>, closed: Boolean): Array<SyntaxProblem>
+        => tree.BootResolveNames(roots, tree.BootCallIndex, closed);
+
+    // The value checker can share the call index. Only the library body
+    // pass consumes unresolved expressions, in syntax order.
+    BootResolveNames(tree: SyntaxTree, roots: Array<Integer>, calls: Array<Integer>, closed: Boolean): Array<SyntaxProblem>
     {
         var index = tree.BootDeclarationIndex(roots);
         var problems = new List<SyntaxProblem>();
+        var none = new List<NodeIndex>().Freeze();
+        var missing = tree.BootUnboundReturns(roots, calls, tree.BootCaseIndex(tree.BootSumIds), closed);
         // SymbolFactory binds libraries before types in both passes. Results,
         // fields and payloads precede method inputs, bodies and ancestry.
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, true, closed));
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, true, closed));
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, false, closed));
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, false, closed));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, true, none));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, true, none));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, false, missing));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, false, none));
         var pass = 0;
         while (pass < 2)
         {

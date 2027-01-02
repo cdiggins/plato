@@ -53,8 +53,8 @@ library CpuProducts
         var empty = new List<CpuArtifact>().Freeze();
         if (tree.Problems.Count != 0 || tree.Nodes.Count == 0) return empty;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
-        if (tree.BootResolutionProblems(roots, true).Count != 0) return empty;
         var calls = tree.BootCallIndex;
+        if (tree.BootResolveNames(roots, calls, true).Count != 0) return empty;
         var groups = tree.CpuReceiverGroups(roots);
         if (groups.Count == 0) return empty;
         var receivers = groups.CpuIndex;

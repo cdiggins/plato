@@ -66,12 +66,9 @@ library BootTypeResolution
     }
 
     BootTypeProblems(tree: SyntaxTree, roots: Array<Integer>, slots: Array<Integer>,
-        libraries: Boolean, signatures: Boolean, closed: Boolean): Array<SyntaxProblem>
+        libraries: Boolean, signatures: Boolean, missing: Array<NodeIndex>): Array<SyntaxProblem>
     {
         var issues = new List<SyntaxProblem>();
-        var missing = libraries && !signatures
-            ? tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds), closed)
-            : new List<NodeIndex>().Freeze();
         var next = 0;
         var i = 0;
         while (i < roots.Count)
