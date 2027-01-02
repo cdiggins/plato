@@ -55,7 +55,8 @@ library BootFileErrors
         while (owner + 1 < files.Count && files.At(owner + 1).BootFileStart <= problem.Start) owner = owner + 1;
         var input = files.At(owner);
         var path = input.Path.ToText;
-        if (message == "unique type name" || message == "unique library name")
+        if (message == "unique type name" || message == "unique library name"
+            || message == "declared type" || message == "declared value")
         {
             var resolution = source.ParseSource.BootResolutionDiagnostics(files);
             if (resolution != "") return resolution.ToBytes;

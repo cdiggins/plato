@@ -2,8 +2,8 @@ library BootTupleLaws
 {
     Law_CoreBootTupleBounds(): Boolean
     {
-        var missing = "library F { P(): Point => (1, 2); }";
-        var excessive = "library F { P(): Point => (0,1,2,3,4,5,6,7,8,9,10); }";
+        var missing = "type Point { X: Integer; Y: Integer; } library F { P(): Point => (1, 2); }";
+        var excessive = "type Point { X: Integer; Y: Integer; } library F { P(): Point => (0,1,2,3,4,5,6,7,8,9,10); }";
         return BootRejectedSum(missing) == "declared tuple type"
             && BootRejectedSum(excessive) == "tuple with 2 to 10 fields";
     }

@@ -1,0 +1,57 @@
+// Name resolution precedes overload and sum-case checks. A declaration
+// can bind a name even if its arity or result type is unsuitable.
+library BootReturnResolution
+{
+    // Both the call and case indexes store one-based declaration IDs.
+    BootBindsName(tree: SyntaxTree, slots: Array<Integer>, name: String): Boolean
+    {
+        var pos = name.BootNameHash(slots.Count);
+        while (slots.At(pos) != 0)
+        {
+            var id = NodeIndex(slots.At(pos) - 1);
+            var kind = id.NodeIn(tree).Kind;
+            var key = kind == "Type" || kind == "Concept" ? tree.BootSumName(id.Value) : tree.BootCaseName(id.Value);
+            if (key == name) return true;
+            pos = (pos + 1) % slots.Count;
+        }
+        return false;
+    }
+
+    BootBoundReturn(tree: SyntaxTree, id: NodeIndex, roots: Array<Integer>, calls: Array<Integer>, factories: Array<Integer>): Boolean
+    {
+        if (tree.BootValueBinding(id.Value) >= 0) return true;
+        var name = tree.BootCaseName(id.Value);
+        if (name == "default" || name == "Self" || name.BootOwnerScalar) return true;
+        if (tree.BootBindsName(calls, name) || tree.BootBindsName(factories, name)) return true;
+        // Library names and primitive declarations are outside the call index.
+        foreach (Integer root in roots)
+            if (tree.BootSumName(root) == name) return true;
+        return false;
+    }
+
+    // Only inspect a complete expression body consisting of one identifier.
+    // Block returns and nested expressions have different scopes and errors.
+    BootUnboundReturns(tree: SyntaxTree, roots: Array<Integer>, calls: Array<Integer>, factories: Array<Integer>): Array<NodeIndex>
+    {
+        var missing = new List<NodeIndex>();
+        foreach (Integer root in roots)
+        {
+            if (NodeIndex(root).NodeIn(tree).Kind == "Library")
+            {
+                foreach (Integer method in tree.BootChildrenOf(root))
+                {
+                    if (NodeIndex(method).NodeIn(tree).Kind == "Method")
+                    {
+                        var id = NodeIndex(method - 1);
+                        while (id.NodeIn(tree).Kind == "Group" && id.NodeIn(tree).First < id.Value
+                            && NodeIndex(id.Value - 1).NodeIn(tree).First == id.NodeIn(tree).First)
+                            id = NodeIndex(id.Value - 1);
+                        if (id.NodeIn(tree).Kind == "Name" && !tree.BootBoundReturn(id, roots, calls, factories))
+                            missing = missing.Add(id);
+                    }
+                }
+            }
+        }
+        return missing.Freeze();
+    }
+}

@@ -1,0 +1,25 @@
+// Runtime names are available to partial bootstrap inputs without a copy
+// of foundation. Type parameters belong to their enclosing declaration.
+library BootTypeLookup
+{
+    BootKnownType(tree: SyntaxTree, id: NodeIndex, slots: Array<Integer>): Boolean
+    {
+        var name = tree.BootCaseName(id.Value);
+        if (name == "$" || name == "Self" || name == "var" || name == "(" || name.BootOwnerScalar
+            || name == "Array" || name == "List" || name == "Buffer" || name == "Result" || name == "Type") return true;
+        var slot = name.BootNameHash(slots.Count);
+        while (slots.At(slot) != 0)
+        {
+            if (tree.BootSumName(slots.At(slot) - 1) == name) return true;
+            slot = (slot + 1) % slots.Count;
+        }
+        if (name.Count == 9 && name.BootFunctionShape(tree.BootChildrenOf(id.Value).Count)) return true;
+        return tree.BootTypeParameter(tree.BootObligationOwner(id.Value), name);
+    }
+
+    BootMissingType(tree: SyntaxTree, id: NodeIndex): SyntaxProblem
+    {
+        var token = id.NodeIn(tree).AnchorToken.TokenIn(tree);
+        return token.ByteSpan.ProblemAt("declared type", token.Text);
+    }
+}

@@ -87,8 +87,8 @@ library BootProgram
     {
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
-        var duplicates = tree.BootDuplicateDeclarations(roots);
-        if (duplicates.Count > 0) return Result.Err(duplicates.At(0).BootDuplicateProblem(tree));
+        var index = tree.BootDeclarationIndex(roots);
+        if (index.Duplicates.Count > 0) return Result.Err(index.Duplicates.At(0).BootDuplicateProblem(tree));
         var sealError = BootCheckSeals(tree);
         if (sealError.Expected != "") return Result.Err(sealError);
         var sums = BootSumIds(tree);
@@ -98,6 +98,9 @@ library BootProgram
         var owners = BootOwnership(tree);
         var calls = BootCallIndex(tree);
         var factories = BootCaseIndex(tree, sums);
+        var missing = tree.BootUnboundReturns(roots, calls, factories);
+        if (missing.Count > 0)
+            return Result.Err(missing.At(0).NodeIn(tree).ByteSpan.ProblemAt("declared value", tree.BootCaseName(missing.At(0).Value)));
         var declarations = new List<String>();
         var memberships = new List<String>();
         var contracts = new List<String>();
@@ -111,6 +114,8 @@ library BootProgram
         while (i < tree.Nodes.Count)
         {
             var kind = tree.Nodes.At(i).Kind;
+            if (kind == "TypeRef" && !tree.BootKnownType(NodeIndex(i), index.Slots))
+                return Result.Err(tree.BootMissingType(NodeIndex(i)));
             if (kind != "Library" && kind != "File")
             {
                 var ids = BootChildrenOf(tree, i);

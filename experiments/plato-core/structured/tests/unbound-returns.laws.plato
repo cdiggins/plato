@@ -1,0 +1,29 @@
+library BootReturnResolutionLaws
+{
+    BootMissingReturns(source: String): String
+    {
+        var tree = source.ToBytes.ParseSource;
+        if (tree.Problems.Count != 0) return "parse";
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var missing = tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds));
+        var names = new List<String>();
+        foreach (var id in missing) names = names.Add(tree.BootCaseName(id.Value)).Add(" ");
+        return names.Freeze().CoreCppJoin;
+    }
+
+    Law_CoreBootUnboundBareReturns(): Boolean
+        => "library A { F(y: Integer): Integer => y; G(x: Integer): Integer => (((y))); H(): Integer => Mystery; }".BootMissingReturns == "y Mystery ";
+
+    Law_CoreBootUnboundSpecialNames(): Boolean
+        => "library A { F(): Integer => self; G(): Integer => this; H(): Integer => default; I(): Integer => Self; J(self: Integer): Integer => self; }".BootMissingReturns == "self this ";
+
+    Law_CoreBootUnboundForwardNames(): Boolean
+        => "library A { F(): Integer => Alpha; G(): Integer => Helper; H(): Integer => Source; } library Source { Alpha(): Integer => 1; Helper(x: Integer): Integer => x; }".BootMissingReturns == "";
+
+    Law_CoreBootUnboundTypeNames(): Boolean
+        => "type Pair { X: Integer; } type Axis = Top | Bottom; library A { F(): Integer => X; G(): Integer => Pair; H(): Axis => Top; I(): Integer => Integer; }".BootMissingReturns == "";
+
+    Law_CoreBootUnboundNestedReturns(): Boolean
+        => "library A { F(x: Integer): Integer => Mystery(x); G(): Integer { var a = 1; return a; } }".BootMissingReturns == "";
+}
+

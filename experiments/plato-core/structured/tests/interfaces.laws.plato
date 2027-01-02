@@ -7,8 +7,8 @@ library BootInterfaceLaws
     }
 
     Law_CoreBootUnknownBounds(): Boolean
-        => BootCompile("type Bad implements Missing { X: Integer; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
-            && BootCompile("interface I inherits Missing { }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
+        => BootCompile("type Bad implements Missing { X: Integer; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared type"
+            && BootCompile("interface I inherits Missing { }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared type"
             && BootCompile("type Box<T> where T: Integer { X: T; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
             && BootCompile("interface I { } library A { F(x: $T): $T where $T: Integer => x; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface";
 }

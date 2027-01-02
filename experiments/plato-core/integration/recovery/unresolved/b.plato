@@ -1,0 +1,4 @@
+library MissingBody {
+    Fetch(x: Array<UnknownItem>): Integer => missing;
+    Local(): Integer { UnknownLocal n = 1; return 2; }
+}

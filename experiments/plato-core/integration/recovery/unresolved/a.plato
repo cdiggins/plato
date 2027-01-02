@@ -1,0 +1,7 @@
+type Container<T> { Value: T; }
+type BrokenFields { Left: MissingField; Right: OtherMissing; }
+library MissingSignature {
+    Read(x: MissingInput): MissingOutput => x;
+    Use(x: Container<T>): Integer =>
+        (((unknown)));
+}

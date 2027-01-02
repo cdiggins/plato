@@ -1,0 +1,101 @@
+library BootResolutionTypeLaws
+{
+    Law_CoreBootResolutionTypeOrdering(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type Pack<T> { X: T; }", nl,
+            "type BadFields { A: MissingField; B: OtherMissing; }", nl,
+            "library UnknownChecks {", nl,
+            "    F(x: MissingInput): MissingOutput => x;", nl,
+            "    G(x: MissingInput): Boolean => true;", nl,
+            "    H(x: Pack<T>): Integer => 0;", nl,
+            "    I(x: Array<Bad>): Integer => 0;", nl,
+            "    L(): Integer { UnknownLocal n = 1; return 2; }", nl,
+            "}", nl]).ToBytes;
+        var expected = CoreCppJoin([
+            "Halted after 8 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE a.plato:4: Could not find type MissingOutput", nl,
+            "RESOLVE a.plato:2: Could not find type MissingField", nl,
+            "RESOLVE a.plato:2: Could not find type OtherMissing", nl,
+            "RESOLVE a.plato:4: Could not find type MissingInput", nl,
+            "RESOLVE a.plato:5: Could not find type MissingInput", nl,
+            "RESOLVE a.plato:6: Could not find type T; a type variable in a signature is spelled $T", nl,
+            "RESOLVE a.plato:7: Could not find type Bad", nl,
+            "RESOLVE a.plato:8: Could not find type UnknownLocal", nl,
+            "Compilation was not completed", nl]);
+        var error = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return error.Expected == "declared type" && source.BootFileDiagnostic("a.plato".ToBytes, 0, source.Count, error) == expected.ToBytes;
+    }
+
+    Law_CoreBootResolutionTypeShapes(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type CustomItem<K> { Content: K; }", nl,
+            "type MissingFields { X: OuterMissing<InnerMissing>; Other: CustomItem<ItemMissing>; }", nl,
+            "type PairMissing<Q> = Named(F: LostField) | Empty;", nl,
+            "interface Need { Call(v: UnknownArg): UnknownResult; }", nl,
+            "library Example {", nl,
+            "    ReturnK(): K => default;", nl,
+            "    UnknownParams(input: LostParam, y: CustomItem<LostWrapped>): OtherMissing => input;", nl,
+            "    Local(): Integer { MissingData m = 0; return 1; }", nl,
+            "    Create(): Integer { var p = new MissingRecord(); return 2; }", nl,
+            "    Param(x: CustomItem<K>): Integer => 0;", nl,
+            "}", nl]).ToBytes;
+        var expected = CoreCppJoin([
+            "Halted after 12 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE shapes.plato:6: Could not find type K", nl,
+            "RESOLVE shapes.plato:7: Could not find type OtherMissing", nl,
+            "RESOLVE shapes.plato:2: Could not find type OuterMissing", nl,
+            "RESOLVE shapes.plato:2: Could not find type ItemMissing", nl,
+            "RESOLVE shapes.plato:3: Could not find type LostField", nl,
+            "RESOLVE shapes.plato:4: Could not find type UnknownResult", nl,
+            "RESOLVE shapes.plato:7: Could not find type LostParam", nl,
+            "RESOLVE shapes.plato:7: Could not find type LostWrapped", nl,
+            "RESOLVE shapes.plato:8: Could not find type MissingData", nl,
+            "RESOLVE shapes.plato:9: Could not find type MissingRecord", nl,
+            "RESOLVE shapes.plato:10: Could not find type K; a type variable in a signature is spelled $K", nl,
+            "RESOLVE shapes.plato:4: Could not find type UnknownArg", nl,
+            "Compilation was not completed", nl]);
+        var error = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return error.Expected == "declared type" && source.BootFileDiagnostic("shapes.plato".ToBytes, 0, source.Count, error) == expected.ToBytes;
+    }
+
+    Law_CoreBootResolutionTypeBounds(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type Bad implements Missing { X: Integer; }", nl,
+            "interface IExtra inherits Missing { }", nl,
+            "library Extra {", nl,
+            "    F(a: Integer): Integer => new F(a: a);", nl,
+            "    G(b: $T): $T where $T: MissingBound => b;", nl,
+            "}", nl]).ToBytes;
+        var expected = CoreCppJoin([
+            "Halted after 4 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE bounds.plato:4: Could not find type F", nl,
+            "RESOLVE bounds.plato:5: Could not find type MissingBound", nl,
+            "RESOLVE bounds.plato:1: Could not find type Missing", nl,
+            "RESOLVE bounds.plato:2: Could not find type Missing", nl,
+            "Compilation was not completed", nl]);
+        var error = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return error.Expected == "declared type" && source.BootFileDiagnostic("bounds.plato".ToBytes, 0, source.Count, error) == expected.ToBytes;
+    }
+
+    Law_CoreBootResolutionTypeKnown(): Boolean
+    {
+        var text = CoreCppJoin(["type Box<V> { Item: V; } library Known { ",
+            "Generic(x: Box<$T>): Box<$T> => x; ",
+            "Builtin(x: Array<Integer>, y: Function1<Integer, Boolean>, b: Bytes): Bytes => b; ",
+            "External(x: Result<Integer, String>): Result<Integer, String> => x; ",
+            "Forward(x: Later): Later => x; } type Later { B: Boolean; }"]);
+        return text.ToBytes.BootCompile.ValueOr("").Count > 0;
+    }
+
+    Law_CoreBootResolutionTypeLocal(): Boolean
+    {
+        var source = "library L { F(): Integer { LocalMissing n = 1; return 2; } }";
+        return source.ToBytes.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0)).Found == "LocalMissing";
+    }
+}

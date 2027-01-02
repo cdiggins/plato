@@ -1,8 +1,10 @@
+type BootDeclarationNames { Slots: Array<Integer>; Duplicates: Array<NodeIndex>; }
+
 // Libraries and types occupy separate namespaces. Interfaces, primitives,
 // products and sums share the type namespace regardless of generic arity.
 library BootResolution
 {
-    BootDuplicateDeclarations(tree: SyntaxTree, roots: Array<Integer>): Array<NodeIndex>
+    BootDeclarationIndex(tree: SyntaxTree, roots: Array<Integer>): BootDeclarationNames
     {
         var slots = new Buffer<Integer>(2 * roots.Count + 1);
         var duplicates = new List<NodeIndex>();
@@ -24,7 +26,7 @@ library BootResolution
             }
             i = i + 1;
         }
-        return duplicates.Freeze();
+        return BootDeclarationNames(slots.Freeze(), duplicates.Freeze());
     }
 
     BootDuplicateProblem(id: NodeIndex, tree: SyntaxTree): SyntaxProblem
@@ -34,46 +36,82 @@ library BootResolution
         return name.ByteSpan.ProblemAt(node.Kind == "Library" ? "unique library name" : "unique type name", name.Text);
     }
 
-    // SymbolFactory binds libraries first. Keep source order within each
-    // namespace, and locate the declaration keyword in its original file.
-    BootResolutionDiagnostics(tree: SyntaxTree, files: Array<BootDiagnosticFile>): String
+    // Diagnostic text and byte positions are independent of file names.
+    // A resolution pass may append further findings before formatting.
+    BootResolutionProblems(tree: SyntaxTree, roots: Array<Integer>): Array<SyntaxProblem>
     {
-        if (tree.Problems.Count > 0) return "";
-        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
-        var duplicates = tree.BootDuplicateDeclarations(roots);
-        if (duplicates.Count == 0) return "";
+        var index = tree.BootDeclarationIndex(roots);
+        var problems = new List<SyntaxProblem>();
+        // SymbolFactory binds libraries before types in both passes. Results,
+        // fields and payloads precede method inputs, bodies and ancestry.
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, true));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, true));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, false));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, false));
+        var pass = 0;
+        while (pass < 2)
+        {
+            var i = 0;
+            while (i < index.Duplicates.Count)
+            {
+                var id = index.Duplicates.At(i);
+                var node = id.NodeIn(tree);
+                if ((node.Kind == "Library") == (pass == 0))
+                {
+                    var name = tree.BootSumName(id.Value);
+                    var text = CoreCppJoin(["Duplicate type or library definition: ", name, "."]);
+                    problems = problems.Add(node.ByteSpan.ProblemAt(text, name));
+                }
+                i = i + 1;
+            }
+            pass = pass + 1;
+        }
+        return problems.Freeze();
+    }
+
+    BootFormatResolution(source: Bytes, files: Array<BootDiagnosticFile>, problems: Array<SyntaxProblem>): String
+    {
         var nl = FromCharacters([10.ToCharacter]);
-        var libraries = new List<String>();
-        var types = new List<String>();
+        var lines = new List<String>();
         var file = 0;
         var cursor = files.At(0).BootFileStart;
         var line = 1;
         var i = 0;
-        while (i < duplicates.Count)
+        while (i < problems.Count)
         {
-            var id = duplicates.At(i);
-            var node = id.NodeIn(tree);
-            while (file + 1 < files.Count && files.At(file + 1).BootFileStart <= node.Start)
+            var issue = problems.At(i);
+            if (issue.Start < cursor)
+            {
+                while (file > 0 && files.At(file).BootFileStart > issue.Start) file = file - 1;
+                cursor = files.At(file).BootFileStart;
+                line = 1;
+            }
+            while (file + 1 < files.Count && files.At(file + 1).BootFileStart <= issue.Start)
             {
                 file = file + 1;
                 cursor = files.At(file).BootFileStart;
                 line = 1;
             }
-            if (node.Start >= files.At(file).BootFileStart && node.End <= files.At(file).BootFileLimit)
+            var input = files.At(file);
+            if (issue.Start >= input.BootFileStart && issue.End <= input.BootFileLimit)
             {
-                line = line + tree.Source.BootLineBreaks(cursor, node.Start);
-                cursor = node.Start;
-                var text = CoreCppJoin(["RESOLVE ", files.At(file).Path.ToText, ":", line.DecimalText,
-                    ": Duplicate type or library definition: ", tree.BootSumName(id.Value), ".", nl]);
-                if (node.Kind == "Library") libraries = libraries.Add(text);
-                else types = types.Add(text);
+                line = line + source.BootLineBreaks(cursor, issue.Start);
+                cursor = issue.Start;
+                lines = lines.Add(CoreCppJoin(["RESOLVE ", input.Path.ToText, ":", line.DecimalText, ": ", issue.Expected, nl]));
             }
             i = i + 1;
         }
-        var count = libraries.Count + types.Count;
-        if (count == 0) return "";
-        return CoreCppJoin(["Halted after ", count.DecimalText,
+        var rendered = lines.Freeze();
+        if (rendered.Count == 0) return "";
+        return CoreCppJoin(["Halted after ", rendered.Count.DecimalText,
             " symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
-            CoreCppJoin(libraries.Freeze()), CoreCppJoin(types.Freeze()), "Compilation was not completed", nl]);
+            CoreCppJoin(rendered), "Compilation was not completed", nl]);
+    }
+
+    BootResolutionDiagnostics(tree: SyntaxTree, files: Array<BootDiagnosticFile>): String
+    {
+        if (tree.Problems.Count > 0) return "";
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        return tree.Source.BootFormatResolution(files, tree.BootResolutionProblems(roots));
     }
 }

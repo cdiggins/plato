@@ -1,0 +1,141 @@
+// Replay runs on failed compilations only. Unknown outer names suppress
+// their arguments, just as SymbolFactory.ResolveType returns on failure.
+library BootTypeResolution
+{
+    BootGenericHint(tree: SyntaxTree, roots: Array<Integer>, owner: Integer, name: String): String
+    {
+        var i = 0;
+        while (i < roots.Count && roots.At(i) <= owner)
+        {
+            var id = roots.At(i);
+            if (tree.Nodes.At(id).Kind != "Library" && tree.BootTypeParameter(id, name))
+                return CoreCppJoin(["; a type variable in a signature is spelled $", name]);
+            i = i + 1;
+        }
+        return "";
+    }
+
+    BootReferenceProblems(tree: SyntaxTree, roots: Array<Integer>, slots: Array<Integer>,
+        id: NodeIndex, owner: Integer): Array<SyntaxProblem>
+    {
+        var issues = new List<SyntaxProblem>();
+        if (!tree.BootKnownType(id, slots))
+        {
+            var missing = tree.BootMissingType(id);
+            var hint = tree.BootGenericHint(roots, owner, missing.Found);
+            var text = CoreCppJoin(["Could not find type ", missing.Found, hint]);
+            issues = issues.Add(SyntaxProblem(text, missing.Found, missing.Start, missing.End));
+        }
+        else if (id.NodeIn(tree).First != id.Value)
+        {
+            var args = tree.BootChildrenOf(id.Value);
+            var i = 0;
+            while (i < args.Count)
+            {
+                issues = issues.AddRange(tree.BootReferenceProblems(roots, slots, NodeIndex(args.At(i)), owner));
+                i = i + 1;
+            }
+        }
+        return issues.Freeze();
+    }
+
+    // Collect maximal type references in postorder, then visit them in
+    // source order. A known outer type resolves its own nested arguments.
+    BootBodyTypeProblems(tree: SyntaxTree, roots: Array<Integer>, slots: Array<Integer>, body: Integer): Array<SyntaxProblem>
+    {
+        var ids = new List<NodeIndex>();
+        var i = body;
+        while (i >= tree.Nodes.At(body).First)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "TypeRef")
+            {
+                ids = ids.Add(NodeIndex(i));
+                i = node.First;
+            }
+            i = i - 1;
+        }
+        var errors = new List<SyntaxProblem>();
+        i = ids.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            errors = errors.AddRange(tree.BootReferenceProblems(roots, slots, ids.At(i), tree.Nodes.Count));
+        }
+        return errors.Freeze();
+    }
+
+    BootTypeProblems(tree: SyntaxTree, roots: Array<Integer>, slots: Array<Integer>,
+        libraries: Boolean, signatures: Boolean): Array<SyntaxProblem>
+    {
+        var issues = new List<SyntaxProblem>();
+        var missing = libraries && !signatures
+            ? tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds))
+            : new List<NodeIndex>().Freeze();
+        var next = 0;
+        var i = 0;
+        while (i < roots.Count)
+        {
+            var root = roots.At(i);
+            if ((tree.Nodes.At(root).Kind == "Library") == libraries)
+            {
+                // Only already-bound type parameters can suggest a $ spelling.
+                var bound = signatures ? (libraries ? -1 : root) : tree.Nodes.Count;
+                var members = tree.BootChildrenOf(root);
+                var j = 0;
+                while (j < members.Count)
+                {
+                    var id = members.At(j);
+                    var node = tree.Nodes.At(id);
+                    if (node.Kind == "Method" || (signatures && node.Kind == "Case"))
+                    {
+                        var fields = tree.BootChildrenOf(id);
+                        var n = tree.BootResultIndex(fields);
+                        if (node.Kind == "Method" && signatures)
+                            issues = issues.AddRange(tree.BootReferenceProblems(roots, slots, NodeIndex(fields.At(n)), bound));
+                        else
+                        {
+                            var k = 0;
+                            while (k < n)
+                            {
+                                issues = issues.AddRange(tree.BootReferenceProblems(roots, slots, NodeIndex(fields.At(k) - 1), bound));
+                                k = k + 1;
+                            }
+                            if (node.Kind == "Method")
+                            {
+                                var end = fields.Count;
+                                if (tree.Nodes.At(id - 1).Kind != "TypeRef")
+                                {
+                                    issues = issues.AddRange(tree.BootBodyTypeProblems(roots, slots, id - 1));
+                                    if (next < missing.Count && missing.At(next).Value < id)
+                                    {
+                                        var reference = missing.At(next);
+                                        var name = tree.BootCaseName(reference.Value);
+                                        var span = reference.NodeIn(tree).ByteSpan;
+                                        issues = issues.Add(span.ProblemAt(CoreCppJoin(["Could not find symbol ", name]), name));
+                                        issues = issues.Add(span.ProblemAt("Unexpected missing body", name));
+                                        next = next + 1;
+                                    }
+                                    end = end - 1;
+                                }
+                                k = n + 1;
+                                while (k < end)
+                                {
+                                    issues = issues.AddRange(tree.BootReferenceProblems(roots, slots, NodeIndex(fields.At(k)), bound));
+                                    k = k + 1;
+                                }
+                            }
+                        }
+                    }
+                    else if (node.Kind == "Parameter" && signatures)
+                        issues = issues.AddRange(tree.BootReferenceProblems(roots, slots, NodeIndex(id - 1), bound));
+                    else if (node.Kind == "TypeRef" && (tree.Tokens.At(node.Anchor - 1).Text == ":") == signatures)
+                        issues = issues.AddRange(tree.BootReferenceProblems(roots, slots, NodeIndex(id), bound));
+                    j = j + 1;
+                }
+            }
+            i = i + 1;
+        }
+        return issues.Freeze();
+    }
+}
