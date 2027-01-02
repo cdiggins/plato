@@ -243,13 +243,14 @@ when the original local is reassigned. Nested `while` and `do/while` loops suppo
 scalar updates, branch-local declarations and
 [early returns](integration/cpu/early-return/methods.plato).
 Scoped `for` loops take a scalar initializer, a Boolean guard and an
-optional assignment step. A `foreach` loop can iterate a scalar array
+optional assignment step. A `foreach` loop can iterate an array of scalars or records
 expression or an integer range. The writer checks that `Range` uses the
 identity mapping before replacing it with a counter. Field updates
 remain unsupported. Block formatting targets Windows.
 Array literals and computed match subjects receive temporary names in
-emission order, after inlining and branch selection. Scalar array
-parameters support subscripts, `At` and `Count`. Local string
+emission order, after inlining and branch selection. Parameters holding
+arrays of [records](integration/cpu/array-records/methods.plato) or scalars
+support subscripts, `At` and `Count`. Local string
 bindings can borrow an element directly. A function returning that element
 produces a value, even when the writer later inlines the function.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order

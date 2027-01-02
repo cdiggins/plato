@@ -8,9 +8,7 @@ library CpuArrays
         if (node.Kind != "TypeRef" || node.First == id.Value || tree.CpuWord(id) != "Array") return "";
         var child = NodeIndex(id.Value - 1);
         if (child.NodeIn(tree).First != node.First) return "";
-        if (child.Value == node.First) return tree.CpuSimpleScalar(child);
-        var nested = tree.CpuArrayElement(child);
-        return nested == "" ? "" : nested.CpuArrayType;
+        return child.Value == node.First ? tree.CpuSimpleScalar(child) : "";
     }
 
     // Only Count(Array<$T>) and At(Array<$T>, Integer) are supplied here.
@@ -33,7 +31,8 @@ library CpuArrays
         foreach (Integer i in (scope.Children.Count - 2).Range)
         {
             var arg = NodeIndex(scope.Children.At(i));
-            if (tree.CpuWord(arg) == name) return tree.CpuArrayElement(NodeIndex(arg.Value - 1));
+            if (tree.CpuWord(arg) == name)
+                return tree.CpuValueType(NodeIndex(arg.Value - 1), scope.Methods.Receivers).CpuArrayItem;
         }
         return "";
     }

@@ -9,7 +9,8 @@ library CpuArrayLiterals
         if (cpp.CpuArrayKind) return cpp;
         foreach (var item in ["Integer", "Number", "Boolean", "Character", "String"])
             if (item.CpuScalarType == cpp) return item;
-        return "";
+        // Named record elements retain their validated layout name.
+        return cpp;
     }
 
     CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, expected: String): CpuOperand
@@ -32,7 +33,12 @@ library CpuArrayLiterals
             itemKind = seed.Kind;
             index = index + 1;
         }
-        if (itemKind.CpuScalarType == "" && !itemKind.CpuArrayKind) return invalid;
+        if (itemKind.CpuScalarType == "" && !itemKind.CpuArrayKind)
+        {
+            var receivers = scope.Methods.Receivers;
+            var indexOfItem = receivers.CpuGroup(itemKind);
+            if (indexOfItem < 0 || receivers.Groups.At(indexOfItem).Arguments.Count != 0) return invalid;
+        }
         var element = itemKind.CpuStorageType;
         var kind = itemKind.CpuArrayType;
         var size = ids.Count.DecimalText;

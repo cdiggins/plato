@@ -178,6 +178,9 @@ def check_writer(writer, build, cli, fixtures=()):
         "foreach-range": "Sum(4) == 6 && Sum(-1) == 0 && Inclusive(4) == 10 && Triangles(4) == 6",
         "foreach-literals": ("Sum(2) == 6 && Local(3) == 6 && ViaCall(4) == 9 && Last(0).size() == 1"
                              " && Choose(true) == 4 && Choose(false) == 9 && SumGrid(4) == 10 && Empty(8) == 8"),
+        "array-records": ("[] { auto xs = PairItems(Pair{1, 2}, Pair{3, 4});"
+                          " return First(xs).Y == 2 && GetX(xs, 1) == 3 && Sum(xs) == 6"
+                          " && Sum(make_array_empty<Pair>()) == 0; }()"),
         "foreach-array": ("Sum(make_array(2, 3, 5)) == 10 && Sum(make_array_empty<int32_t>()) == 0"
                           " && Last(make_array(1.5, 2.5), 0.0) == 2.5 && LastFlag(make_array(false, true))"
                           " && LastLabel(make_array(String(), String(u\"ab\", 2)), String()).size() == 2"

@@ -52,6 +52,8 @@ library CpuForEachLoops
             read = items.CpuArrayAt(index.Text);
         }
         var local = element.CpuArrayKind ? element : element.CpuParameterType;
+        if (!element.CpuArrayKind && element.CpuScalarType == "")
+            local = ["const ", element, "&"].CoreCppJoin;
         var text = [indent, "{", nl, setup,
             inner, "int32_t ", count.Text, " = ", bound.Text, ";", nl,
             inner, "int32_t ", index.Text, " = 0;", nl,

@@ -6,8 +6,14 @@ library CpuMethods
         if (node.Kind != "TypeRef") return "";
         if (node.First != id.Value)
         {
-            var element = tree.CpuArrayElement(id);
-            if (element != "") return element.CpuArrayType;
+            if (tree.CpuWord(id) == "Array")
+            {
+                var child = NodeIndex(id.Value - 1);
+                if (child.NodeIn(tree).First != node.First) return "";
+                var element = tree.CpuValueType(child, receivers);
+                if (element == "" || (!element.CpuArrayKind && child.NodeIn(tree).First != child.Value)) return "";
+                return element.CpuArrayType;
+            }
             var use = receivers.Applications.CpuApplicationIndex(id);
             if (use < 0) return "";
             var layout = receivers.Layouts.At(use);
@@ -51,8 +57,7 @@ library CpuMethods
         {
             var arg = NodeIndex(ids.At(i));
             var typeId = NodeIndex(arg.Value - 1);
-            var element = tree.CpuArrayElement(typeId);
-            var kind = element == "" ? tree.CpuFormalKind(typeId, receivers) : element.CpuArrayType;
+            var kind = tree.CpuFormalKind(typeId, receivers);
             if (i == 0 && concrete != "") kind = concrete;
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
             if (i == 0)
@@ -60,7 +65,7 @@ library CpuMethods
                 receiver = concrete == "" ? tree.CpuWord(typeId) : concrete;
                 // The runtime owns these names. A concrete overload can
                 // conflict with the generic intrinsic during resolution.
-                if (element != "" && (tree.CpuWord(method) == "At" || tree.CpuWord(method) == "Count"))
+                if (kind.CpuArrayKind && (tree.CpuWord(method) == "At" || tree.CpuWord(method) == "Count"))
                     return invalid;
             }
             else signature = signature.Add(", ");

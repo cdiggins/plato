@@ -1,0 +1,25 @@
+primitive Integer {}
+primitive Boolean {}
+primitive Array<T> {}
+library Intrinsics
+{
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+    Not(a: Boolean): Boolean;
+    LessThan(a: Integer, b: Integer): Boolean => !(b <= a);
+    Count(xs: Array<$T>): Integer;
+    At(xs: Array<$T>, n: Integer): $T;
+}
+type Pair { X: Integer; Y: Integer; }
+library Reads
+{
+    First(xs: Array<Pair>): Pair => xs[0];
+    GetX(xs: Array<Pair>, i: Integer): Integer => xs[i].X;
+    PairItems(a: Pair, b: Pair): Array<Pair> => [a, b];
+    Sum(xs: Array<Pair>): Integer
+    {
+        var total = 0;
+        foreach (var p in xs) total = total + p.Y;
+        return total;
+    }
+}
