@@ -10,7 +10,7 @@ library CpuMethods
         if (index < 0) return "";
         var item = receivers.Groups.At(index);
         if (item.Fields.Count == 0) return "";
-        if (node.First != id.Value) return tree.CpuInstance(id, item).Name;
+        if (node.First != id.Value) return tree.CpuInstanceName(tree.BootChildrenOf(id.Value), item);
         return item.Parameters.Count == 0 ? name : "";
     }
 

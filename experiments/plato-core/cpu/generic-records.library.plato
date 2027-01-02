@@ -24,20 +24,23 @@ library CpuGenericRecords
 
     // Resolve a closed use from its type nodes. Only the spelling of the
     // resulting specialization is shared with the output file.
-    CpuInstance(tree: SyntaxTree, id: NodeIndex, record: CpuRecord): CpuRecord
+    CpuInstanceName(tree: SyntaxTree, args: Array<Integer>, record: CpuRecord): String
     {
-        var invalid = CpuPlainRecord("", new List<CpuField>().Freeze());
-        var args = tree.BootChildrenOf(id.Value);
-        if (args.Count != record.Parameters.Count || args.Count == 0) return invalid;
+        if (args.Count != record.Parameters.Count || args.Count == 0) return "";
         var parts = new List<String>().Add(record.Name).Add("<");
         foreach (var i in args.Count.Range)
         {
             var arg = NodeIndex(args.At(i));
             var scalar = tree.CpuWord(arg).CpuScalarType;
-            if (scalar == "" || arg.NodeIn(tree).First != arg.Value) return invalid;
+            if (scalar == "" || arg.NodeIn(tree).First != arg.Value) return "";
             if (i > 0) parts = parts.Add(", ");
             parts = parts.Add(scalar);
         }
+        return parts.Add(">").Freeze().CoreCppJoin;
+    }
+
+    CpuInstanceFields(tree: SyntaxTree, args: Array<Integer>, record: CpuRecord): Array<CpuField>
+    {
         var fields = new List<CpuField>();
         foreach (var field in record.Fields)
         {
@@ -45,35 +48,47 @@ library CpuGenericRecords
             var kind = slot < 0 ? field.TypeName : tree.CpuWord(NodeIndex(args.At(slot)));
             fields = fields.Add(CpuField(field.Name, kind));
         }
-        return CpuPlainRecord(parts.Add(">").Freeze().CoreCppJoin, fields.Freeze());
+        return fields.Freeze();
+    }
+
+    CpuTypeApplications(tree: SyntaxTree): Array<NodeIndex>
+    {
+        var uses = new List<NodeIndex>();
+        foreach (var i in tree.Nodes.Count.Range)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "TypeRef" && node.First < i) uses = uses.Add(NodeIndex(i));
+        }
+        return uses.Freeze();
     }
 
     // Only index instantiated layouts for checking. Their definitions
     // come from the template, and their methods retain declaration order.
     CpuWithInstances(tree: SyntaxTree, declarations: CpuReceivers): CpuReceivers
     {
+        var uses = tree.CpuTypeApplications;
+        if (uses.Count == 0) return declarations;
         var groups = new List<CpuRecord>().AddRange(declarations.Groups);
-        var slots = new Buffer<String>(2 * tree.Nodes.Count + 1);
-        foreach (var i in tree.Nodes.Count.Range)
+        // Each occupied slot points one past the layout in groups. Build
+        // the fields once even if several signatures use the same layout.
+        var slots = new Buffer<Integer>(2 * uses.Count + 1);
+        foreach (var id in uses)
         {
-            var node = tree.Nodes.At(i);
-            if (node.Kind == "TypeRef" && node.First < i)
+            var group = declarations.CpuGroup(tree.CpuWord(id));
+            if (group >= 0)
             {
-                var id = NodeIndex(i);
-                var group = declarations.CpuGroup(tree.CpuWord(id));
-                if (group >= 0)
+                var record = declarations.Groups.At(group);
+                var args = tree.BootChildrenOf(id.Value);
+                var name = tree.CpuInstanceName(args, record);
+                if (name != "")
                 {
-                    var item = tree.CpuInstance(id, declarations.Groups.At(group));
-                    if (item.Name != "")
+                    var pos = name.BootNameHash(slots.Count);
+                    while (slots.At(pos) != 0 && groups.At(slots.At(pos) - 1).Name != name)
+                        pos = (pos + 1) % slots.Count;
+                    if (slots.At(pos) == 0)
                     {
-                        var pos = item.Name.BootNameHash(slots.Count);
-                        while (slots.At(pos) != "" && slots.At(pos) != item.Name)
-                            pos = (pos + 1) % slots.Count;
-                        if (slots.At(pos) == "")
-                        {
-                            slots = slots.Set(pos, item.Name);
-                            groups = groups.Add(item);
-                        }
+                        groups = groups.Add(CpuPlainRecord(name, tree.CpuInstanceFields(args, record)));
+                        slots = slots.Set(pos, groups.Count);
                     }
                 }
             }
