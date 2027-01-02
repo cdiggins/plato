@@ -22,6 +22,11 @@ library BootNestedNameLaws
         => "x + Mystery(y)".BootNestedNames(true) == "y Mystery Mystery Mystery "
             && "Mystery(y)".BootNestedNames(true) == "y Mystery Mystery Mystery Mystery ";
 
+    Law_CoreBootUnboundNestedProperty(): Boolean
+        => "x.Missing + 2".BootNestedNames(true) == "Missing Missing Missing "
+            && "x.Missing(1) + 2".BootNestedNames(true) == "Missing Missing Missing "
+            && "x.Left.Right(2)".BootNestedNames(true) == "Left Left Left Right Right Right Right ";
+
     Law_CoreBootUnboundNestedGroups(): Boolean
         => "(((y)))".BootNestedNames(true) == "y y "
             && "(x + ((y)))".BootNestedNames(true) == "y ";
@@ -46,7 +51,7 @@ library BootNestedNameLaws
     Law_CoreBootLambdaBlock(): Boolean
         => "Pair(x, n => { var b = other; return b + n; })".BootNestedNames(true) == "other "
             && "Pair(x, n => { var z = x; return Pair(x, m => z + m + n + lost); })".BootNestedNames(true) == "lost "
-            && "Pair(x, n => { foreach (var i in x.Range) return n + i; return i; })".BootNestedNames(true) == "i ";
+            && "Pair(x, n => { foreach (var i in [x]) return n + i; return i; })".BootNestedNames(true) == "i ";
 
     Law_CoreBootLambdaMessages(): Boolean
     {

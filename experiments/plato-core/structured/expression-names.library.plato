@@ -63,8 +63,9 @@ library BootNestedResolution
                     && !tree.BootScopeBinds(body, id) && !tree.BootBoundReturn(id, roots, calls, factories))
                     pending = pending.Add(id);
             }
-            else if (item.Kind == "Call" && tree.BootUnboundCall(id, roots, calls, factories)
-                && !tree.BootScopeBinds(body, id))
+            else if ((item.Kind == "Call" || (item.Kind == "Member"
+                && tree.BootCallToken(id).FollowingToken.TokenIn(tree).Text != "("))
+                && tree.BootUnboundCall(id, roots, calls, factories) && !tree.BootScopeBinds(body, id))
                 pending = pending.Add(id);
             i = i - 1;
         }

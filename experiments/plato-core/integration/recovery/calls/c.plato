@@ -1,6 +1,8 @@
 type ScopedChoice = ScopedItem(Value: Integer) | ScopedEmpty;
 library ScopeErrors {
     ApplyScoped(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);
+    Property(x: Integer): Integer => x.UnknownProjection + 100;
+    Chain(x: Integer): Integer => x.UnknownReceiver.OtherMissing(1);
     NestedScoped(x: Integer): Integer =>
         ApplyScoped(x, n => ApplyScoped(n, m => n + m + x + MissingInsideLambda));
     ReadScoped(s: ScopedChoice): Integer => match (s) {
