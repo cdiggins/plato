@@ -1,0 +1,57 @@
+// Compare the return selected for a call with its enclosing use.
+library BootOverloadLaws
+{
+    // Treat a parse failure as an error so positive laws cannot pass vacuously.
+    OverloadIssue(body: String): String
+    {
+        var prefix = "type A { X: Integer; } type B { Y: Integer; } library TestOver { ";
+        var source = CoreCppJoin([prefix, body, " }"]);
+        return source.ToBytes.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    // The selected Boolean result is an incompatible return or argument.
+    Law_CoreBootOverloadScalar(): Boolean
+    {
+        var methods = "Pick(x: Integer): Boolean => true; Pick(x: Number): Integer => 1; ";
+        var expected = "CHK101: Cannot unify 'Boolean' with 'Integer'";
+        return CoreCppJoin([methods, "Run(n: Integer): Integer => n.Pick;"]).OverloadIssue == expected
+            && CoreCppJoin([methods, "Run(): Integer => Pick(Pick(1.0));"]).OverloadIssue == expected
+            && CoreCppJoin([methods, "Run(): Boolean => Pick(Pick(1.0));"]).OverloadIssue == ""
+            && CoreCppJoin([methods, "Use(x: Integer): Integer => x; Run(): Integer => Use(Pick(1));"]).OverloadIssue
+                == "CHK201: No overload of 'Use' matches argument types (Boolean)";
+    }
+
+    // Two products with the same shape remain distinct types.
+    Law_CoreBootOverloadProduct(): Boolean
+    {
+        var methods = "Flip(a: A): B => B(a.X); Flip(b: B): A => A(b.Y); ";
+        return CoreCppJoin([methods, "Run(a: A): A => a.Flip();"]).OverloadIssue == "CHK101: Cannot unify 'B' with 'A'"
+            && CoreCppJoin([methods, "Run(): A => Flip(Flip(A(1)));"]).OverloadIssue == "";
+    }
+
+    // Named arguments determine positions before matching types.
+    Law_CoreBootOverloadLabels(): Boolean
+    {
+        var methods = "F(x: Integer, y: Boolean): Boolean => y; F(x: Boolean, y: Integer): Integer => y; ";
+        return CoreCppJoin([methods, "Run(): Integer => F(y: true, x: 2);"]).OverloadIssue
+                == "CHK101: Cannot unify 'Boolean' with 'Integer'"
+            && CoreCppJoin([methods, "Run(i: Integer): Boolean => i.F(y: true);"]).OverloadIssue == "";
+    }
+
+    // A conversion is less specific than an exact argument.
+    Law_CoreBootOverloadCost(): Boolean
+    {
+        var methods = "A(x: Boolean): A => A(1); F(x: A, y: A): Integer => x.X; F(x: A, y: Boolean): Boolean => y; ";
+        return CoreCppJoin([methods, "Run(): Integer => F(true, true);"]).OverloadIssue
+                == "CHK101: Cannot unify 'Boolean' with 'Integer'"
+            && CoreCppJoin([methods, "Run(): Boolean => F(true, true);"]).OverloadIssue == "";
+    }
+
+    // Preserve contextual and callable arguments, even when overloads disagree.
+    Law_CoreBootOverloadDeferred(): Boolean
+    {
+        var methods = "F(x: Number): Integer => 1; F(x: Integer): Boolean => true; ";
+        return CoreCppJoin([methods, "Run(): Integer => F(default);"]).BootResultExample == ""
+            && CoreCppJoin([methods, "Run(F: Function1<Integer, Integer>): Integer => F(1);"]).BootResultExample == "";
+    }
+}

@@ -1,0 +1,49 @@
+type OverRed { X: Integer; }
+type OverBlue { X: Integer; }
+type OverKey { X: Integer; }
+library OverTests {
+    OverKey(x: Boolean): OverKey => OverKey(1);
+    ChooseOver(x: Number): Integer => 4;
+    ChooseOver(x: Integer): Boolean => true;
+    NameOver(v: OverRed): Boolean => true;
+    NameOver(v: OverBlue): Integer => 0;
+    SwitchOver(v: OverBlue): OverRed => OverRed(v.X);
+    SwitchOver(v: OverRed): OverBlue => OverBlue(v.X);
+    ColorOver(v: OverKey): Boolean => true;
+    ColorOver(v: Number): Integer => 0;
+    OverPreference(v: OverKey): Boolean => true;
+    OverPreference(v: Boolean): Integer => 42;
+    OverPair(x: Integer, b: Boolean): Boolean => true;
+    OverPair(x: Boolean, b: Integer): Integer => b;
+    OverCost(x: OverKey, y: OverKey): Integer => 0;
+    OverCost(x: OverKey, y: Boolean): Boolean => true;
+    ExpectInteger(x: Integer): Integer => x;
+    BadLiteral(): Integer => ChooseOver(1);
+    BadNumber(): Boolean => ChooseOver(1.0);
+    BadParam(n: Integer): Integer => ChooseOver(n);
+    BadCall(n: Integer): Integer => n.ChooseOver();
+    BadBare(n: Integer): Integer => n.ChooseOver;
+    BadNested(): Integer => ChooseOver(ChooseOver(1.0));
+    BadLocal(): Integer { var a = 1; return ChooseOver(a); }
+    BadNominal(x: OverRed): Integer => NameOver(x);
+    BadConstruction(): Boolean => NameOver(OverBlue(1));
+    BadNominalNext(x: OverBlue): Integer => NameOver(SwitchOver(x));
+    BadNominalReturn(x: OverBlue): OverBlue => SwitchOver(x);
+    BadConversion(): Integer => ColorOver(true);
+    BadPreference(): Boolean => OverPreference(true);
+    BadCost(): Integer => OverCost(true, true);
+    BadPair(): Integer => OverPair(1, true);
+    BadLabel(): Integer => OverPair(b: true, x: 1);
+    BadReceiver(n: Integer): Integer => n.OverPair(b: true);
+    BadArgument(): Integer => ExpectInteger(ChooseOver(1));
+    BadGuard(): Integer { if (ChooseOver(1.0)) return 0; return 1; }
+    BadTyped(): Boolean { Integer n = ChooseOver(1); return false; }
+    GoodNumber(): Integer => ChooseOver(1.0);
+    GoodOver(n: Integer): Boolean => n.ChooseOver;
+    GoodNominal(x: OverBlue): Boolean => NameOver(SwitchOver(x));
+    GoodConversion(): Boolean => ColorOver(true);
+    GoodPreference(): Integer => OverPreference(true);
+    GoodCost(): Boolean => OverCost(true, true);
+    GoodLabel(): Boolean => OverPair(b: true, x: 1);
+    GoodArgument(): Integer => ExpectInteger(ChooseOver(1.0));
+}

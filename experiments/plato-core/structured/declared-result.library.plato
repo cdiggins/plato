@@ -124,6 +124,7 @@ library BootDeclaredResults
         var arity = member ? ids.Count : ids.Count - 1;
         var pos = BootNameHash(name, calls.Count);
         var result = "";
+        var competing = false;
         while (calls.At(pos) != 0)
         {
             var fn = calls.At(pos) - 1;
@@ -156,7 +157,7 @@ library BootDeclaredResults
                         value = tree.BootSpecializeResult(value, NodeIndex(fn), fields, ids, member ? target - 1 : -1, calls);
                         if (value == "" || tree.BootInterfaceResult(value, calls)) return "";
                     }
-                    if (result != "" && result != value) return "";
+                    if (result != "" && result != value) competing = true;
                     result = value;
                 }
             }
@@ -164,6 +165,8 @@ library BootDeclaredResults
         }
         // A callable parameter shadows any function with the same name.
         if (result != "" && !member && BootValueBinding(tree, target) >= 0) return "";
+        if (competing)
+            return element ? "" : tree.BootOverloadResult(name, ids, NodeIndex(member ? target - 1 : -1), calls);
         return result;
     }
 }

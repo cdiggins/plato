@@ -1,0 +1,110 @@
+// Resolve competing return names only for closed scalar and product
+// parameters. Open types need substitution by the full solver.
+library BootOverloadResults
+{
+    // The shared call index contains type declarations as well as methods.
+    BootConcreteValue(tree: SyntaxTree, name: String, calls: Array<Integer>): Boolean
+    {
+        if (name.BootOwnerScalar) return true;
+        if (name == "" || name == "Self") return false;
+        var pos = name.BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var decl = NodeIndex(calls.At(pos) - 1);
+            var node = decl.NodeIn(tree);
+            if (node.Kind == "Type" && tree.BootSumName(decl.Value) == name)
+                return node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "<";
+            pos = (pos + 1) % calls.Count;
+        }
+        return false;
+    }
+
+    // Infer each argument once even if it is itself an overloaded call.
+    // The receiver is argument zero. A negative index means a free call.
+    BootOverloadInputs(tree: SyntaxTree, ids: Array<Integer>, receiver: NodeIndex, calls: Array<Integer>): Array<String>
+    {
+        var n = ids.Count - (receiver.Value < 0 ? 1 : 0);
+        var types = new List<String>();
+        var i = 0;
+        while (i < n)
+        {
+            var actual = tree.BootValueType(ids.BootArgumentAt(receiver.Value, i), calls);
+            if (!tree.BootConcreteValue(actual, calls)) return new List<String>().Freeze();
+            types = types.Add(actual);
+            i = i + 1;
+        }
+        return types.Freeze();
+    }
+
+    // Closed parameters match exactly or by a declared conversion.
+    // An impossible cost excludes a candidate. Negative means undecidable.
+    BootOverloadCost(tree: SyntaxTree, fields: Array<Integer>, ids: Array<Integer>, receiver: NodeIndex,
+        order: Array<Integer>, actual: Array<String>, calls: Array<Integer>): Integer
+    {
+        var n = actual.Count;
+        if (fields.Count > n + 2) return -1;
+        var cost = 0;
+        var i = 0;
+        while (i < n)
+        {
+            var formal = tree.BootDeclaredSimpleType(fields.At(i) - 1);
+            if (!tree.BootConcreteValue(formal, calls)) return -1;
+            var j = i;
+            if (order.Count > 0)
+            {
+                j = 0;
+                while (j < n && ids.BootArgumentAt(receiver.Value, j) != order.At(i + 1)) j = j + 1;
+                if (j == n) return -1;
+            }
+            if (actual.At(j) != formal)
+            {
+                if (!tree.BootValueConversion(actual.At(j), formal, calls)) return n + 1;
+                cost = cost + 1;
+            }
+            i = i + 1;
+        }
+        return cost;
+    }
+
+    // The lowest conversion count wins. A tie with disagreeing results
+    // belongs to the call diagnostic, never to the enclosing expression.
+    BootOverloadResult(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: NodeIndex, calls: Array<Integer>): String
+    {
+        var actual = tree.BootOverloadInputs(ids, receiver, calls);
+        var n = actual.Count;
+        if (n == 0) return "";
+        var named = tree.BootHasLabels(ids);
+        var empty = new List<Integer>().Freeze();
+        var best = n + 1;
+        var result = "";
+        var pos = name.BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var fn = NodeIndex(calls.At(pos) - 1);
+            var kind = fn.NodeIn(tree).Kind;
+            if (kind == "Type" && tree.BootSumName(fn.Value) == name) return "";
+            if (kind == "Method" && tree.BootCaseName(fn.Value) == name)
+            {
+                var fields = tree.BootChildrenOf(fn.Value);
+                if (tree.BootResultIndex(fields) == n)
+                {
+                    var order = named ? tree.BootNamedCandidate(fn.Value, ids, receiver.Value) : empty;
+                    if (!named || order.Count > 0)
+                    {
+                        var cost = tree.BootOverloadCost(fields, ids, receiver, order, actual, calls);
+                        if (cost < 0) return "";
+                        if (cost <= n && cost <= best)
+                        {
+                            var value = tree.BootDeclaredSimpleType(fields.At(n));
+                            if (!tree.BootConcreteValue(value, calls)) return "";
+                            result = cost == best && result != value ? "" : value;
+                            best = cost;
+                        }
+                    }
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return result;
+    }
+}

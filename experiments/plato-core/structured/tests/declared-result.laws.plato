@@ -18,7 +18,7 @@ library BootDeclaredResultLaws
 
     Law_CoreBootDeclaredOverload(): Boolean
         => BootResultExample("Flag(x: Integer): Boolean => true; Flag(): Integer => 1; Test(): Boolean => Flag();") == "Integer"
-            && BootResultExample("F(x: Integer): Boolean => true; F(x: Number): Integer => 1; Test(i: Integer): Boolean => F(i);") == ""
+            && BootResultExample("F(x: Integer): Boolean => true; F(x: Number): Integer => 1; Test(i: Integer): Boolean => F(i);") == "Boolean"
             && BootResultExample("F(x: Integer): Boolean => true; F(x: Number): Boolean => true; Test(i: Integer): Boolean => F(i);") == "Boolean";
 
     Law_CoreBootDeclaredNominal(): Boolean
