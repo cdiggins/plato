@@ -22,4 +22,9 @@ library BootIndirectLiteralLaws
             == ["Could not find function ((AstIdentifier=Lost)((AstIdentifier=x),(AstConstant:Integer 12),",
                 "(AstConstant:Integer 2147483648),(AstConstant:Number 1),(AstConstant:Number 1E-05),",
                 "(AstIdentifier=Negative)((AstConstant:Number 1.25))))"].CoreCppJoin;
+
+    Law_CoreBootTargetBinaryArguments(): Boolean
+        => "(x + 2) * 3, x <= 2, x != 0, x > 4 && x < 9, true || false, (x - 1)".BootLiteralIssue
+            == ["Could not find function ((AstIdentifier=Lost)((AstIdentifier=x),",
+                "(AstBinaryOp),(AstBinaryOp),(AstBinaryOp),(AstBinaryOp),(AstBinaryOp),((AstBinaryOp))))"].CoreCppJoin;
 }

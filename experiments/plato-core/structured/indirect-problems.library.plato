@@ -75,6 +75,8 @@ library BootIndirectProblems
         var node = value.NodeIn(tree);
         if (node.Kind == "Name") return tree.BootCaseName(value.Value).BootAstIdentifier;
         if (node.Kind == "Literal") return tree.BootAstConstant(value);
+        // AstBinaryOp inherits AstNode.ToString, even for short-circuit operators.
+        if (node.Kind == "Binary") return "(AstBinaryOp)";
         if (node.Kind == "Prefix")
         {
             var op = tree.BootCaseName(value.Value).BootOperatorName(true);
