@@ -74,6 +74,9 @@ library BootBounds
         {
             var field = ids.At(j);
             var id = field - 1;
+            // Only the last binding of a repeated name is visible in the
+            // body. Earlier parameters retain their types and positions.
+            var hidden = j + 1 < result && tree.BootFindCase(ids, j + 1, result, tree.BootCaseName(field)) >= 0;
             if (j > 0) args = args.Add(", ");
             if (BootConceptId(tree, concepts, id) >= 0)
             {
@@ -85,7 +88,8 @@ library BootBounds
                     if (matches.Count > 0) matches = matches.Add(" && ");
                     matches = matches.Add("BootImplements<").Add(name).Add(", ").Add(parts.At(id)).Add(">");
                 }
-                args = args.Add("const ").Add(name).Add("& ").Add(BootName(BootCaseName(tree, field)));
+                args = args.Add("const ").Add(name).Add("&");
+                if (!hidden) args = args.Add(" ").Add(BootName(BootCaseName(tree, field)));
             }
             else if (BootGenericCallback(tree, id))
             {
@@ -95,7 +99,14 @@ library BootBounds
                 if (matches.Count > 0) matches = matches.Add(" && ");
                 matches = matches.Add("std::is_invocable_r_v<").Add(parts.At(id - 1)).Add(", ")
                     .Add(BootInvocation(tree, id, parts)).Add(">");
-                args = args.Add("const ").Add(callback).Add("& ").Add(BootName(BootCaseName(tree, field)));
+                args = args.Add("const ").Add(callback).Add("&");
+                if (!hidden) args = args.Add(" ").Add(BootName(BootCaseName(tree, field)));
+            }
+            else if (hidden)
+            {
+                var text = parts.At(field);
+                var suffix = tree.BootCaseName(field).BootName;
+                args = args.Add(text.Substring(0, text.Count - suffix.Count - 1));
             }
             else args = args.Add(parts.At(field));
             j = j + 1;

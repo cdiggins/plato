@@ -18,7 +18,16 @@ library BootCallbacks
     }
 
     BootCallbackName(tree: SyntaxTree, id: Integer): String
-        => CoreCppJoin(["f_", BootCaseName(tree, id + 1)]);
+    {
+        var name = tree.BootCaseName(id + 1);
+        var earlier = tree.Nodes.At(id).First - 1;
+        while (earlier >= 0 && tree.Nodes.At(earlier).Kind == "Parameter")
+        {
+            if (tree.BootCaseName(earlier) == name) return CoreCppJoin(["callback_", id.DecimalText]);
+            earlier = tree.Nodes.At(earlier).First - 1;
+        }
+        return CoreCppJoin(["f_", name]);
+    }
 
     BootInvocation(tree: SyntaxTree, id: Integer, parts: Buffer<String>): String
     {

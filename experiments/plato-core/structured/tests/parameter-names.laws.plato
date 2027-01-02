@@ -1,0 +1,13 @@
+library BootParameterNamesLaws
+{
+    Law_CoreBootResolutionHiddenParameters(): Boolean
+    {
+        var source = "library P { Select(x: Integer, x: Boolean): Boolean => x; Ignore(_: Integer, _: Boolean): Integer => 0; }";
+        var output = source.ToBytes.BootCompile.ValueOr("");
+        var nl = FromCharacters([10.ToCharacter]);
+        var select = "p_Boolean p_Select(const p_Integer&, const p_Boolean& p_x)";
+        var ignore = "p_Integer p_Ignore(const p_Integer&, const p_Boolean& p__)";
+        return output == CoreCppJoin([select, ";", nl, ignore, ";", nl,
+            select, " { return p_x; }", nl, ignore, " { return 0; }", nl]);
+    }
+}

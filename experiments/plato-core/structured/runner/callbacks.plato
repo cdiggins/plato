@@ -13,6 +13,8 @@ library CallbackExamples
     AsResult(f: Function0<Result<$T, Boolean>>): Result<$T, Boolean> => f();
     Answer(): Result<Integer, Boolean> => Result.Ok(42);
     PlusOne(x: Integer): Integer => x + 1;
+    LastValue(x: Integer, x: Boolean): Boolean => x;
+    LastCallback(x: $T, f: Function1<$T, $T>, f: Function1<$T, $T>): $T => f(x);
     Law_CallbackNested(): Boolean
         => HeadOf([3], x => [x > 2]) && Keep([7], xs => xs)[0] == 7
             && Unpack(() => CallbackPair(true, [11])) == 11 && AsResult(() => Answer()).ValueOr(0) == 42;
@@ -20,5 +22,6 @@ library CallbackExamples
         => Project([1, 2], x => x > 1)[1] && Project([1, 2], PlusOne)[0] == 2
             && Pairwise([2], [3.0], (x, y) => x.ToNumber + y)[0] == 5.0
             && Same(1, x => x + 1) == 2 && Test(3, x => x > 1) && Evaluate(() => 4) == 4
+            && LastValue(3, true) && LastCallback(5, x => x + 1, x => x + 2) == 7
             && Law_CallbackNested();
 }
