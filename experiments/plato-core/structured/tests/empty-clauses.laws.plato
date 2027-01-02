@@ -1,0 +1,28 @@
+library BootEmptyClauseLaws
+{
+    Law_CoreBootEmptyClauses(): Boolean
+    {
+        var decl = "primitive Integer {} interface I {} type A { Value: Integer; } ";
+        var empty = "primitive Integer {} interface I inherits {} type A where implements { Value: Integer; } ";
+        var method = "library L { Demo(x: Integer): Integer => A(x).Value; }";
+        var bounded = "library L { Demo(x: Integer): Integer where => A(x).Value; }";
+        var expected = CoreCppJoin([decl, method]).ToBytes.BootCompileClosed.ValueOr("");
+        return expected != "" && CoreCppJoin([empty, bounded]).ToBytes.BootCompileClosed.ValueOr("") == expected;
+    }
+
+    Law_CoreBootEmptySeal(): Boolean
+    {
+        var body = " { Value: Integer; } library L { Demo(): Integer => A(9).Value; }";
+        var decl = "primitive Integer {} type A";
+        var expected = CoreCppJoin([decl, body]).ToBytes.BootCompileClosed.ValueOr("");
+        var forbidden = CoreCppJoin([decl, " sealed by Build", body]).ToBytes.BootCompileClosed;
+        return expected != "" && CoreCppJoin([decl, " sealed by", body]).ToBytes.BootCompileClosed.ValueOr("") == expected
+            && forbidden.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "named factory returning the sealed type";
+    }
+
+    Law_CoreBootEmptyClauseSeparators(): Boolean
+        => "type A where , {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A implements , {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A sealed by , {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A sealed {}".ToBytes.ParseSource.Problems.Count > 0;
+}

@@ -25,7 +25,7 @@ library BootOverloadResults
             var decl = NodeIndex(calls.At(pos) - 1);
             var node = decl.NodeIn(tree);
             if (node.Kind == "Type" && tree.BootSumName(decl.Value) == name)
-                return node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "<";
+                return !tree.BootHasTypeParameters(node.AnchorToken.FollowingToken.FollowingToken);
             pos = (pos + 1) % calls.Count;
         }
         return false;

@@ -1,0 +1,25 @@
+library BootEmptyAngleLaws
+{
+    Law_CoreBootEmptyAngles(): Boolean
+    {
+        var normal = "primitive Integer {} interface I {} type A implements I { Value: Integer; } ";
+        var angles = "primitive Integer {} interface I<> {} type A<> implements I<> { Value: Integer<>; } ";
+        var plain = "library L { Make(x: Integer): A => new A(x); Demo(): Integer => Make(9).Value; }";
+        var explicit = "library L { Make(x: Integer<>): A<> => A<>(x); Demo(): Integer => Make(9).Value; }";
+        var expected = CoreCppJoin([normal, plain]).ToBytes.BootCompileClosed.ValueOr("");
+        return expected != "" && CoreCppJoin([angles, explicit]).ToBytes.BootCompileClosed.ValueOr("") == expected;
+    }
+
+    Law_CoreBootEmptyAnglesSum(): Boolean
+    {
+        var plain = "type Way = Up | Down; library L { F(): Way => Way.Up; }";
+        var angles = "type Way<> = Up | Down; library L { F(): Way<> => Way.Up; }";
+        var expected = plain.ToBytes.BootCompileClosed.ValueOr("");
+        return expected != "" && angles.ToBytes.BootCompileClosed.ValueOr("") == expected;
+    }
+
+    Law_CoreBootEmptyAngleNegatives(): Boolean
+        => "type A<,> {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A { V: Box<,>; }".ToBytes.ParseSource.Problems.Count > 0
+            && "type Box {} type A { V: Box<>[]; }".ToBytes.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "named type or collection";
+}

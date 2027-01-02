@@ -58,7 +58,7 @@ library BootDeclaredResults
     BootFieldArgument(tree: SyntaxTree, declaration: NodeIndex, reference: NodeIndex, field: NodeIndex): Integer
     {
         var start = declaration.NodeIn(tree).Anchor + 2;
-        if (tree.Tokens.At(start).Text != "<") return field.Value;
+        if (!tree.BootHasTypeParameters(TokenIndex(start))) return field.Value;
         var simple = tree.BootDeclaredSimpleType(field.Value);
         if (simple == "") return -1;
         var args = tree.BootChildrenOf(reference.Value);

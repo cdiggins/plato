@@ -54,9 +54,13 @@ library BootChildren
         return end == pos ? 0 : (end - pos - 1) / 2;
     }
 
+    // Empty angle brackets consume tokens but introduce no template.
+    BootHasTypeParameters(tree: SyntaxTree, first: TokenIndex): Boolean
+        => first.TokenIn(tree).Text == "<" && first.FollowingToken.TokenIn(tree).Text != ">";
+
     BootTypeParameters(tree: SyntaxTree, pos: Integer, declare: Boolean): String
     {
-        if (tree.Tokens.At(pos).Text != "<") return "";
+        if (!tree.BootHasTypeParameters(TokenIndex(pos))) return "";
         var items = new List<String>().Add(declare ? "template<" : "<");
         var i = pos + 1;
         while (tree.Tokens.At(i).Text != ">")

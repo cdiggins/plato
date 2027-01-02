@@ -182,7 +182,7 @@ library BootProgram
                         var prefix = BootTypeParameters(tree, tree.Nodes.At(i).Anchor + 2, true);
                         declarations = declarations.Add(prefix).Add("struct ").Add(BootRecordName(tree, names, BootSumName(tree, i))).Add(";").Add(nl);
                     }
-                    if (BootHeaderCount(tree, ids) > 0 && tree.Tokens.At(tree.Nodes.At(i).Anchor + 2).Text != "<")
+                    if (BootHeaderCount(tree, ids) > 0 && !tree.BootHasTypeParameters(TokenIndex(tree.Nodes.At(i).Anchor + 2)))
                         assertions = assertions.Add(BootTypeChecks(tree, ids, parts, BootRecordName(tree, names, BootSumName(tree, i)))).Add(nl);
                 }
                 if (kind == "Concept")

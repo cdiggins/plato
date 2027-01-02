@@ -7,7 +7,8 @@ library BootSealed
         var t = tree.Nodes.At(id).Anchor + 2;
         while (tree.Tokens.At(t).Text != "{" && tree.Tokens.At(t).Text != "=")
         {
-            if (tree.Tokens.At(t).Text == "sealed") return t + 2;
+            if (tree.Tokens.At(t).Text == "sealed" && tree.Tokens.At(t + 1).Text == "by")
+                return tree.Tokens.At(t + 2).Kind == "name" ? t + 2 : -1;
             t = t + 1;
         }
         return -1;

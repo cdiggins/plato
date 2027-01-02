@@ -130,18 +130,23 @@ library SyntaxGrammar
         => x == "library" || x == "type" || x == "primitive" || x == "unique"
             || x == "interface" || x == "concept";
 
+    // A where list ends at its body or the next clause. Clause words
+    // remain legal as parameter names when followed by a colon.
+    EndsBounds(ts: Array<SyntaxToken>, pos: Integer): Boolean
+    {
+        var next = ts.At(pos).Text;
+        return next == "{" || next == "=" || next == ";" || next == "=>"
+            || ((next == "implements" || next == "inherits" || next == "sealed") && ts.At(pos + 1).Text != ":");
+    }
+
     DeclarationRules(r: String, ts: Array<SyntaxToken>, pos: Integer): Array<String>
     {
         var x = ts.At(pos).Text;
-        // TypeEnd probes the same list endings as the full parser. A clause
-        // keyword can also be a bound variable when followed by a colon.
         if (x == "," && (r == "@moreTypes" || r == "@moreNames" || r == "@moreBounds"))
         {
             var next = ts.At(pos + 1).Text;
             if (next == ">" || next == "{" || next == "=") return [","];
-            if (r == "@moreBounds" && (next == ";" || next == "=>"
-                || ((next == "implements" || next == "inherits" || next == "sealed")
-                    && ts.At(pos + 2).Text != ":"))) return [","];
+            if (r == "@moreBounds" && ts.EndsBounds(pos + 1)) return [","];
         }
         if (r == "@file") return ["@decl", "@file"];
         if (r == "@decl")
@@ -154,13 +159,32 @@ library SyntaxGrammar
         }
         if (r == "@product" && (x == "type" || x == "primitive"))
             return [x, "#name", "@generic", "@where", "@implements", "@sealed", "@shape", "Type"];
-        if (r == "@generic") return x == "<" ? ["<", "@names", ">"] : [""];
+        if (r == "@generic" || r == "@arguments")
+        {
+            if (x != "<") return [""];
+            if (ts.At(pos + 1).Text == ">") return ["<", ">"];
+            return ["<", r == "@generic" ? "@names" : "@types", ">"];
+        }
         if (r == "@names") return ["#name", "@moreNames"];
         if (r == "@moreNames") return x == "," ? [",", "@names"] : [""];
-        if (r == "@inherits") return x == "inherits" ? ["inherits", "@types"] : [""];
-        if (r == "@implements") return x == "implements" ? ["implements", "@types"] : [""];
-        if (r == "@sealed") return x == "sealed" ? ["sealed", "by", "@names"] : [""];
-        if (r == "@where") return x == "where" ? ["where", "@bound"] : [""];
+        if ((r == "@inherits" && x == "inherits") || (r == "@implements" && x == "implements"))
+        {
+            var body = ts.At(pos + 1).Text;
+            return body == "{" || body == "=" ? [x] : [x, "@types"];
+        }
+        if (r == "@inherits" || r == "@implements") return [""];
+        if (r == "@sealed")
+        {
+            if (x != "sealed") return [""];
+            if (ts.At(pos + 1).Text == "by" && (ts.At(pos + 2).Text == "{" || ts.At(pos + 2).Text == "="))
+                return ["sealed", "by"];
+            return ["sealed", "by", "@names"];
+        }
+        if (r == "@where")
+        {
+            if (x != "where") return [""];
+            return ts.EndsBounds(pos + 1) ? ["where"] : ["where", "@bound"];
+        }
         if (r == "@bound") return ["@simple", ":", "@type", "@moreBounds"];
         if (r == "@moreBounds") return x == "," ? [",", "@bound"] : [""];
         if (r == "@shape") return x == "=" ? ["=", "@case", ";"] : ["{", "@fields", "}"];
@@ -176,7 +200,6 @@ library SyntaxGrammar
         if (r == "@type") return ["@base", "@arguments", "@ranks", "TypeRef"];
         if (r == "@simple") return x == "$" ? ["$", "#name"] : ["#name"];
         if (r == "@base") return x == "(" ? ["(", "@types", ")"] : ["@simple"];
-        if (r == "@arguments") return x == "<" ? ["<", "@types", ">"] : [""];
         if (r == "@types") return ["@type", "@moreTypes"];
         if (r == "@moreTypes") return x == "," ? [",", "@types"] : [""];
         if (r == "@ranks") return x == "[" ? ["[", "@dimensions", "]", "@ranks"] : [""];

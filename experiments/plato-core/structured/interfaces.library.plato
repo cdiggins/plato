@@ -188,12 +188,14 @@ library BootInterfaces
             while (tree.Tokens.At(t).End < end.End) t = t + 1;
             if (tree.Tokens.At(t + 1).Text == ",") t = t + 1;
             var next = tree.Tokens.At(t + 1);
+            if (next.Text == "implements") next = tree.Tokens.At(t + 2);
             if (next.Text != "{" && next.Text != "=" && next.Text != "sealed")
                 return Result.Err(SyntaxProblem("record or sum body", next.Text, next.Start, next.End));
-            if (tree.Tokens.At(node.Anchor + 2).Text == "<")
+            if (tree.BootHasTypeParameters(TokenIndex(node.Anchor + 2)))
                 bounds = BootTypeChecks(tree, ids, parts, name);
         }
-        var hasHeader = header > 0 || tree.Tokens.At(BootTypeBody(tree, node.Anchor + 2)).Text == "sealed";
+        var clause = tree.Tokens.At(BootTypeBody(tree, node.Anchor + 2)).Text;
+        var hasHeader = clause == "where" || clause == "implements" || clause == "sealed";
         var members = BootMembers(tree, ids);
         if (i > 0 && tree.Nodes.At(i - 1).Kind == "Case") return BootSum(tree, i, members, parts, bounds, hasHeader, name);
         return BootRecord(tree, i, members, parts, bounds, hasHeader, name);

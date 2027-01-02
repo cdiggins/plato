@@ -15,12 +15,13 @@ library BootDeclarations
         if (token.Kind == "name")
         {
             if (ids.Count == 0 && token.End == node.End) return Result.Ok(name);
-            if (ids.Count > 0 && tree.Tokens.At(node.Anchor + 1).Text == "<")
+            if (tree.Tokens.At(node.Anchor + 1).Text == "<")
             {
                 var close = node.Anchor + 2;
                 while (tree.Tokens.At(close).End < node.End) close = close + 1;
                 if (tree.Tokens.At(close).Text == ">")
                 {
+                    if (ids.Count == 0) return Result.Ok(name);
                     if (BootFunctionShape(token.Text, ids.Count))
                         return Result.Ok(BootFunctionType(ids, parts));
                     return Result.Ok(CoreCppJoin([name, "<", BootArguments(ids, 0, -1, parts), ">"]));

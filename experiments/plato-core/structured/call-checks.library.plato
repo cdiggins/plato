@@ -25,7 +25,9 @@ library BootCallChecks
         if (name == "" || name == "$" || name == "Self" || names.Count == 0) return false;
         var entry = BootRecordEntry(tree, names, name);
         if (entry == 0) return false;
-        var next = tree.Tokens.At(tree.Nodes.At(entry.Abs - 1).Anchor + 2).Text;
+        var start = tree.Nodes.At(entry.Abs - 1).Anchor + 2;
+        if (tree.BootHasTypeParameters(TokenIndex(start))) return false;
+        var next = tree.Tokens.At(tree.BootTypeBody(start)).Text;
         return next == "{" || next == ":" || next == "implements";
     }
 
