@@ -95,3 +95,23 @@ and tuple diagnostic fixtures, and passed 447 differential laws. Reusing
 argument bindings yielded a 5.46x parser run against generated C# after
 an earlier 4.87x run. These timings vary with host load. The general
 shipping comparison still needs equivalent constraint solving and emission.
+
+## Checker and CPU fixture coverage
+
+The checker comparison at 65ae52b90 replays programs extracted from NUnit
+against the Release CLI. The native host at 94eb5b3ea matched 159 of 160
+programs, including ordered diagnostics. The comparison excludes CLI timing
+and SymbolFactory stack frames. The remaining ConstructionChecker program
+contains `GoodVariable(x: $T): Box<$T> => Box<$T>(x);`. Shipping stops
+during library classification (compiler-530), before checking constructors.
+The native checker rejected a later generic `new` expression instead.
+Run `semantic-matrix.py` with `--all` to include that failure.
+
+The native CPU writer through fba81244e matched 1,320 files across 55
+programs. The tagged sum example at ac9b4e6ed also matched and ran.
+The generic method work exposed a C++ name collision for
+`type Sample { Result: Integer; }`. The getter now uses a value name
+distinct from the runtime Result alias (ea9c1ded1).
+These examples cover a subset of shipping code generation. Generic
+function bodies, general inference and arbitrary sum layouts still need
+coverage before either remaining criterion can be checked.
