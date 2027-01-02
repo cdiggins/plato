@@ -4,7 +4,8 @@ library CpuFunctionTemplates
     CpuFormalKind(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
     {
         var kind = tree.CpuValueType(id, receivers);
-        if (kind != "" || id.NodeIn(tree).First != id.Value) return kind;
+        if (kind != "") return kind;
+        if (id.NodeIn(tree).First != id.Value) return tree.CpuCallbackKind(id, receivers);
         var variable = tree.BootVariable(id);
         return variable == "" ? "" : ["$", variable].CoreCppJoin;
     }
@@ -14,11 +15,12 @@ library CpuFunctionTemplates
     // C++ names follow first use in the formal parameter list.
     CpuTemplateName(slot: Integer): String => ["TV", slot.DecimalText].CoreCppJoin;
 
-    CpuFunctionPrefix(variables: Array<String>): String
+    CpuFunctionPrefix(variables: Array<String>, callbacks: Integer): String
     {
-        if (variables.Count == 0) return "";
+        if (variables.Count == 0 && callbacks == 0) return "";
         var names = new List<String>();
         foreach (var i in variables.Count.Range) names = names.Add(i.CpuTemplateName);
+        foreach (var i in callbacks.Range) names = names.Add(i.CpuCallbackName);
         return ["template<", names.Freeze().CpuTypeList("class "), "> "].CoreCppJoin;
     }
 

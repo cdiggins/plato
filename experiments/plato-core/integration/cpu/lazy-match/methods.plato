@@ -1,0 +1,15 @@
+primitive Boolean {}
+primitive Integer {}
+type Size = Empty | Width(W: Integer) | Limits(A: Integer, B: Integer);
+type Item = Missing | Here(Value: Integer);
+library Measures
+{
+    Make(n: Integer): Size { return Size.Width(n); }
+    Box(n: Integer): Item { return Item.Here(n); }
+    Inner(v: Item): Integer => match (v) { Missing => 0; Here(x) => match (Make(x)) { Empty => 2; Width(w) => w; Limits(a,b) => b; }; };
+    Outer(n: Integer): Integer => match (Box(n)) { Missing => 0; Here(x) => match (Make(x)) { Empty => 2; Width(w) => w; Limits(a,b) => b; }; };
+    Early(s: Size): Integer => match (s) { Width(x) => x; Limits(a,b) => b; Empty => match (Box(5)) { Missing => 0; Here(y) => y; }; };
+    Reordered(s: Size): Integer => match (s) { Limits(a,b) => match (Box(b)) { Missing => 0; Here(y) => y; }; Width(x) => x; Empty => match (Box(5)) { Missing => 0; Here(y) => y; }; };
+    Big(s: Size): Integer => match (s) { Width(x) => match (Box(x)) { Missing => 0; Here(y) => y; }; Limits(a,b) => b; Empty => 1; };
+}
+

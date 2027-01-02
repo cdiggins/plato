@@ -22,12 +22,12 @@ def build_writer(bootstrap, build):
     result = subprocess.check_output([bootstrap, "--structured", *sources], timeout=90)
     (build / "cpu.cpp").write_bytes(result)
     (build / "boot.hpp").write_bytes(runtime_header())
-    return compile_cpp(build, "emit", [HERE / "cpu/main.cpp"], optimize=True)
+    return compile_cpp(build, "emit", [HERE / "cpu/main.cpp"], defines=["PLATO_SELF_HOSTED"], optimize=True)
 
 
-def command(writer, source, folder, trials=0):
+def command(writer, sources, folder, trials=0):
     headers = sorted(p for p in PRELUDE.glob("*.hpp") if p != CONFIG)
-    return [writer, source, folder, CONFIG, str(trials), *headers]
+    return [writer, str(5 + len(sources)), folder, CONFIG, str(trials), *sources, *headers]
 
 
 class RejectedProgram(ValueError):
@@ -40,11 +40,9 @@ def emit(writer, sources, output):
         raise ValueError(f"Output directory contains files: {output}")
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)
-        source = stage / "source.plato"
-        source.write_bytes(b"\n".join(path.read_bytes() for path in sources))
         generated = stage / "out"
         generated.mkdir()
-        run = subprocess.run(command(writer, source, generated), timeout=90)
+        run = subprocess.run(command(writer, sources, generated), timeout=90)
         if run.returncode == 1:
             raise RejectedProgram("Unsupported program in the cpu64i32 writer")
         run.check_returncode()
@@ -145,7 +143,7 @@ def time_writer(writer, folder, trials):
         actual.mkdir()
         expected.mkdir()
         cs, cpp = paired_times(["dotnet", managed, "--shipping", source, expected, str(trials)],
-                               command(writer, source, actual, trials), trials)
+                               command(writer, [source], actual, trials), trials)
         files = compare_files(expected, actual)
         ratios[label] = cs / cpp
         print(f"{label}, {files} identical files, {trials} trials, median shipping C# {cs:.4f} ms, "
@@ -156,7 +154,7 @@ def time_writer(writer, folder, trials):
 def check_writer(writer, build, cli):
     # Use the same modules as the native writer. Foundation already includes
     # the ASCII, UTF-8 and decimal helpers and the CLI reads whole folders.
-    modules = build / "modules"
+    modules = build / "writer-sources"
     modules.mkdir()
     foundation = ROOT / "stdlib/foundation"
     for index, path in enumerate(writer_sources()):
@@ -218,6 +216,15 @@ def check_writer(writer, build, cli):
                         " && Mix(3) == 5 && Compose(2) == 10 && Three(2) == 6"),
         "user-record": ("Single(3) == 3 && After(4) == 1 && Sum(Pair{3, 4}) == 7"
                         " && Doubles(2) == 4 && Reverse(Pair{5, 6}) == 6"),
+        "closures": ("Double(6) == 12 && Capture(4, 3) == 7 && Plus(2, 3) == 5"
+                     " && Run(7) == 14 && Shift(1, 3) == 4"),
+        "callbacks": ("[] { auto inc = [](int x) { return x + 1; };"
+                      " return Apply(1, inc) == 2 && Compose(3, inc, [](int n) { return n == 4; })"
+                      " && Combine(7, 3, [](int x, int y) { return x - y; }) == 4"
+                      " && Supply(2, [] { return 5; }) == 7 && Forward(3, inc) == 4"
+                      " && Twice(5, inc) == 7 && Start(inc, 9) == 10"
+                      " && With(4, inc, true) == 5 && Choose(6, inc) == 7"
+                      " && Test(7, [](int n) { return n == 7; }); }()"),
         "user-overload": "Run(2.5) == 5.0 && Go(3) == 6",
         "user-chain": "G(2) == 9",
         "user-deep": "D6(2) == 128",
@@ -281,6 +288,8 @@ def check_writer(writer, build, cli):
                            " && Peek(Box<int32_t>{7}) == 7 && Duplicate(Box<bool>{true}).Value"
                            " && Select(true, 1, 3) == 3 && Select(false, 1, 3) == 1 && Via(0, 2) == 2"
                            " && Concrete(Box<int32_t>{8}, false) == 8"),
+        "ties": ("Plain(9) == 1 && Named(9) == 1 && Member(9) == 3 && Same(9) == 5"
+                 " && Left(4) == 1 && Right(4) == 2 && Via(Box<int32_t>{0}) == 11 && Via2(Box<int32_t>{0}) == 13"),
         "ranking": ("Good(7) == 7 && GoodKeep(6) == 6 && Member(3) == 3 && Named(5) == 5"
                     " && Other(2) && Repeat(9) == 9 && !Distinct(8) && Cheaper(4) && Later(1) == 1"
                     ' && Inferred(1, String(u"hi", 2)) == String(u"hi", 2)'),
@@ -313,12 +322,17 @@ def check_writer(writer, build, cli):
                         " && Evaluate(Width(Size{}, 8)) == 9 && AddOne(Limits(Size{}, 1, 5)) == 6"
                         " && Choose(Width(Size{}, 3), true) == 3 && Block(Limits(Size{}, 2, 5)) == 2"),
         "computed-match": ("Read(4) == 4 && Both(6) == 12 && Blocks(5) == 5"),
+        "lazy-match": ("Inner(Missing(Item{})) == 0 && Inner(Here(Item{}, 4)) == 4"
+                       " && Outer(9) == 9 && Big(Width(Size{}, 5)) == 5 && Big(Empty(Size{})) == 1"
+                       " && Early(Empty(Size{})) == 5 && Reordered(Limits(Size{}, 1, 7)) == 7"),
+        "known-match": ("Outer(4) == 4 && Early(3) == 3 && Middle(8) == 8 && Pair(5) == 7"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
                         " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),
         "pair": "First(Pair{7, 3}) == 7",
+        "modules": "Read(Item{17}) == 17",
         "rebinding": ("[] { Sample x{4}; return Replace(x, Sample{7}).X == 7 && x.X == 4"
                       " && Rename(String(), String(u\"ok\", 2)).size() == 2 && Reset(9) == 1"
                       " && Choose(4, true) == 1 && Choose(4, false) == 3"
@@ -372,7 +386,7 @@ def check_rejections(writer, build):
                     for method in ("G(x: Integer): Integer => x.NotHere;", "G(x: Integer): Integer => F(x, x);",
                                    "G(x: Integer): Integer => F(y: x);", "G(x: Boolean): Integer => F(x);",
                                    "G(x: Integer): Boolean => F(x);",
-                                   "F(y: Integer): Integer => y; G(x: Integer): Integer => F(x);"))
+                                   "F(y: Integer): Boolean => true; G(x: Integer): Integer => F(x);"))
     examples.extend("library Test { Run(x: Integer): Integer { " + body + " } }"
                     for body in ("var a = x; a = true; return a;", "z = x; return x;", "x = true; return x;",
                                  "var a = x; a = missing; return a;", "var a = x; a = 2;",

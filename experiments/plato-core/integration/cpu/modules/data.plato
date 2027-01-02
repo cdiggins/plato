@@ -1,0 +1,4 @@
+module Example.Data;
+
+primitive Integer {}
+type Item { Value: Integer; }

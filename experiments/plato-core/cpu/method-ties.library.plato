@@ -1,0 +1,64 @@
+library CpuMethodTies
+{
+    // Matching in both directions admits renaming template variables, but
+    // never equates a general overload with one of its specializations.
+    CpuSameParameters(tree: SyntaxTree, first: Array<Integer>, second: Array<Integer>, receivers: CpuReceivers, eraseCallbacks: Boolean): Boolean
+    {
+        var n = tree.CpuMethodArity(first);
+        if (n != tree.CpuMethodArity(second)) return false;
+        var forward = CpuInitialBindings();
+        var reverse = CpuInitialBindings();
+        foreach (var i in n.Range)
+        {
+            var x = tree.CpuFormalKind(NodeIndex(first.At(i) - 1), receivers);
+            var y = tree.CpuFormalKind(NodeIndex(second.At(i) - 1), receivers);
+            // C++ uses one unconstrained template parameter for a callback,
+            // irrespective of its arity and result. Source calls keep both.
+            if (!eraseCallbacks || !x.CpuIsCallback || !y.CpuIsCallback)
+            {
+                forward = receivers.CpuBindPattern(x, y, forward);
+                reverse = receivers.CpuBindPattern(y, x, reverse);
+                if (!forward.Valid || !reverse.Valid) return false;
+            }
+        }
+        return true;
+    }
+
+    // The method index visits overloads in declaration order. The first
+    // owns the emitted C++ signature. Keep later methods in the index for
+    // labeled calls, whose inlined bodies can be different.
+    CpuAlreadyEmitted(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope): Boolean
+    {
+        var name = tree.CpuWord(method);
+        var slots = program.Slots;
+        var pos = name.BootNameHash(slots.Count);
+        while (slots.At(pos) != 0 && slots.At(pos) != method.Value + 1)
+        {
+            var earlier = NodeIndex(slots.At(pos) - 1);
+            if (tree.CpuWord(earlier) == name && tree.CpuSameParameters(tree.BootChildrenOf(earlier.Value),
+                tree.BootChildrenOf(method.Value), program.Receivers, true)) return true;
+            pos = (pos + 1) % slots.Count;
+        }
+        return false;
+    }
+
+    CpuLabelsFit(tree: SyntaxTree, fields: Array<Integer>, order: Array<Integer>): Boolean
+    {
+        var i = 1;
+        while (i < order.Count)
+        {
+            var label = tree.BootCallLabel(order.At(i));
+            if (label != "" && label != tree.CpuWord(NodeIndex(fields.At(i - 1)))) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    // A retained call could expose ambiguous C++ templates. Accept ties
+    // only when the selected body can be substituted directly.
+    CpuSimpleWinner(tree: SyntaxTree, method: NodeIndex): Boolean
+    {
+        var kind = tree.Nodes.At(method.Value - 1).Kind;
+        return kind == "Name" || kind == "Literal";
+    }
+}

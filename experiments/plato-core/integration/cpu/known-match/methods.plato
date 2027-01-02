@@ -1,0 +1,19 @@
+primitive Boolean {}
+primitive Integer {}
+type Size = Empty | Width(W: Integer) | Limits(A: Integer, B: Integer);
+type Item = Missing | Here(Value: Integer);
+library Intrinsics
+{
+    Add(x: Integer, y: Integer): Integer;
+    Subtract(x: Integer, y: Integer): Integer;
+    Multiply(x: Integer, y: Integer): Integer;
+}
+library Measures
+{
+    Make(n: Integer): Size { return Size.Width(n); }
+    Box(n: Integer): Item { return Item.Here(n); }
+    Outer(n: Integer): Integer => match (Item.Here(n)) { Missing => 0; Here(x) => match (Make(x)) { Empty => 2; Width(w) => w; Limits(a,b) => b; }; };
+    Early(n: Integer): Integer => match (Size.Empty) { Empty => match (Box(n)) { Missing => 0; Here(y) => y; }; Width(w) => w; Limits(x,y) => x; };
+    Middle(n: Integer): Integer => match (Size.Width(n)) { Empty => 0; Width(w) => match (Box(w)) { Missing => 2; Here(y) => y; }; Limits(x,y) => y; };
+    Pair(n: Integer): Integer => match (Size.Limits(2,n)) { Empty => 0; Width(w) => w; Limits(a,b) => match (Box(a + b)) { Missing => 0; Here(x) => x; }; };
+}

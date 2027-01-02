@@ -47,23 +47,34 @@ library CpuReceiverIndex
         return -1;
     }
 
+    // Methods on the generic declaration precede its specializations.
+    // Even one concrete argument puts a receiver in the second group.
+    CpuClosedReceiver(tree: SyntaxTree, reference: NodeIndex): Boolean
+    {
+        if (reference.NodeIn(tree).First == reference.Value) return false;
+        foreach (var arg in tree.BootChildrenOf(reference.Value))
+            if (tree.BootVariable(NodeIndex(arg)) == "") return true;
+        return false;
+    }
+
     // Prepend methods in reverse order. Each one-based chain then
     // enumerates one group in source order, ending at zero.
     CpuOrderedFunctions(receivers: CpuReceivers, projections: Array<CpuProjection>): Array<CpuGetter>
     {
-        var heads = new Buffer<Integer>(receivers.Groups.Count);
+        var heads = new Buffer<Integer>(2 * receivers.Groups.Count);
         var next = new Buffer<Integer>(projections.Count);
         var n = projections.Count;
         while (n > 0)
         {
             var group = receivers.CpuGroup(projections.At(n - 1).Receiver);
             if (group < 0) return new List<CpuGetter>().Freeze();
-            next = next.Set(n - 1, heads.At(group));
-            heads = heads.Set(group, n);
+            var slot = 2 * group + (projections.At(n - 1).ClosedReceiver ? 1 : 0);
+            next = next.Set(n - 1, heads.At(slot));
+            heads = heads.Set(slot, n);
             n = n - 1;
         }
         var getters = new List<CpuGetter>();
-        foreach (var i in receivers.Groups.Count.Range)
+        foreach (var i in heads.Count.Range)
         {
             var cursor = heads.At(i);
             while (cursor != 0)

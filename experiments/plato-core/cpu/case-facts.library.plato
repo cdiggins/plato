@@ -1,0 +1,59 @@
+// A payload binding substitutes the selected case for a stable value.
+// The colon keeps these facts separate from source-level binding names.
+library CpuCaseFacts
+{
+    CpuBindCase(scope: CpuScope, owner: String, tag: String): CpuScope
+        => scope.CpuBind(new CpuLocal([":", owner].CoreCppJoin, "Case", tag));
+
+    CpuSelectedCase(scope: CpuScope, owner: String): String
+        => scope.Locals.CpuLookupLocal([":", owner].CoreCppJoin).Text;
+
+    CpuLocalCase(tree: SyntaxTree, expression: NodeIndex, value: CpuOperand, name: String, scope: CpuScope): CpuScope
+    {
+        var group = scope.Methods.Receivers.CpuGroup(value.Kind);
+        if (group < 0 || scope.Methods.Receivers.Groups.At(group).Cases.Count == 0) return scope;
+        foreach (var target in scope.Writes)
+            if (target == name) return scope;
+        var id = tree.BootUngroup(expression);
+        var tag = id.NodeIn(tree).Kind == "Name" ? scope.CpuSelectedCase(value.Text)
+            : tree.CpuKnownCase(id, scope.Methods.Receivers);
+        return tag == "" ? scope : scope.CpuBindCase(name, tag);
+    }
+
+    // Elaboration places an arm's computed subjects inside a block. When
+    // the tag is already known, refinement retains only the selected block.
+    CpuSelectedReturn(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, owner: String, known: String,
+        scope: CpuScope, indent: String): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var skipped = new List<String>();
+        foreach (var tag in record.Cases)
+        {
+            var arm = tree.BootFindCase(ids, 1, ids.Count, tag.Name);
+            if (arm < 0 || tree.BootBinderCount(arm) != tag.Fields.Count) return invalid;
+            if (tag.Name == known)
+            {
+                var frame = tree.CpuArmScope(NodeIndex(arm), tag, owner, scope);
+                var value = NodeIndex(arm - 1);
+                var next = [indent, "    "].CoreCppJoin;
+                var plan = tree.CpuPrepareSubjects(value, frame, next);
+                var block = plan.Prefix != "";
+                var item = tree.CpuReturnStatement(value, plan.Frame, block ? next : indent, plan.Lazy);
+                var nl = CpuBlockNewline();
+                var text = block ? [indent, "{", nl, plan.Prefix, item.Text, indent, "}", nl].CoreCppJoin : item.Text;
+                var marks = new List<NodeIndex>().AddRange(plan.Expanded).AddRange(item.Expanded);
+                return CpuOperand(item.Kind, skipped.Add(text).Freeze().CoreCppJoin, item.Cost, marks.Freeze());
+            }
+            // Elaboration numbers the temporaries before refinement can
+            // discard this arm. Reserve its slots without emitting a read.
+            var cursor = tree.Nodes.At(arm).First;
+            while (cursor < arm)
+            {
+                if (tree.Nodes.At(cursor).Kind == "Match" && tree.CpuComputedSubject(tree.CpuMatchSubject(NodeIndex(cursor)), scope.Methods.Receivers))
+                    skipped = skipped.Add("@!");
+                cursor = cursor + 1;
+            }
+        }
+        return invalid;
+    }
+}

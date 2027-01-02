@@ -1,0 +1,18 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Function0<R> { }
+primitive Function1<A,R> { }
+primitive Function2<A,B,R> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+}
+library Higher {
+    Apply(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);
+    Double(x: Integer): Integer => Apply(x, n => n + n);
+    Capture(x: Integer, bias: Integer): Integer => Apply(x, n => n + bias);
+    Sum(x: Integer, y: Integer, f: Function2<Integer, Integer, Integer>): Integer => f(x, y);
+    Plus(x: Integer, y: Integer): Integer => Sum(x, y, (a, b) => a + b);
+    Choose(x: Integer, f: Function1<Integer, Integer>): Integer { return f(x); }
+    Run(x: Integer): Integer => Choose(x, n => n + x);
+    Shift(x: Integer, y: Integer): Integer => x.Apply(n => n + y);
+}

@@ -4,7 +4,7 @@ library CpuArrayLiteralLaws
     {
         var q = FromCharacters([34.ToCharacter]);
         var source = ["@+ ", q, "@-@+", q, " @= @+ @- @- @+ @-"].CoreCppJoin;
-        return CpuLeaf("Integer", source).CpuNumberArrays.Text ==
+        return CpuLeaf("Integer", source).CpuNumberTemporaries(0).Text ==
             ["0 ", q, "@-@+", q, " 0 1 1 0 2 2"].CoreCppJoin;
     }
 

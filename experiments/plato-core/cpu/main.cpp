@@ -4,6 +4,7 @@
 #include "cpu.cpp"
 #undef PLATO_BOOT_ARENA
 #include "../benchmark/paired.hpp"
+#include "../pipeline/source.hpp"
 #include <utility>
 #include <filesystem>
 #include <fstream>
@@ -11,15 +12,20 @@
 
 int main(int argc, char** argv)
 {
-    if (argc < 5) return 2;
-    std::ifstream source(argv[1], std::ios::binary);
+    if (argc < 6) return 2;
+    const int first_header = std::stoi(argv[1]);
+    if (first_header < 6 || first_header > argc) return 2;
+    std::string bytes;
+    for (int i = 5; i < first_header; ++i) {
+        if (i > 5) bytes += '\n';
+        if (!append_source(bytes, argv[i])) return 2;
+    }
     std::ifstream config(argv[3]);
-    if (!source || !config) return 2;
-    const std::string bytes(std::istreambuf_iterator<char>{source}, {});
+    if (!config) return 2;
     const std::string defaults(std::istreambuf_iterator<char>{config}, {});
     using File = std::pair<std::string, std::string>;
     std::vector<File> headers;
-    for (int i = 5; i < argc; ++i) {
+    for (int i = first_header; i < argc; ++i) {
         std::ifstream stream(argv[i]);
         if (!stream) return 2;
         headers.emplace_back(std::filesystem::path(argv[i]).filename().string(),

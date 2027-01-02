@@ -22,10 +22,10 @@ library CpuProducts
                 var children = tree.BootChildrenOf(index);
                 if (tree.CpuWord(id) == "primitive")
                 {
-                    var arity = name == "Array" ? 1 : (name == "Function1" ? 2 : 0);
-                    var pos = node.Anchor + 2;
-                    if ((arity == 0 && name.CpuScalarType == "") || children.Count != 0
-                        || tree.BootTypeArity(pos) != arity) return new List<CpuRecord>().Freeze();
+                    var arity = tree.BootTypeArity(node.Anchor + 2);
+                    var known = arity == 0 ? name.CpuScalarType != ""
+                        : (name == "Array" && arity == 1) || name.BootFunctionShape(arity);
+                    if (!known || children.Count != 0) return new List<CpuRecord>().Freeze();
                     groups = groups.Add(CpuPlainRecord(name, empty));
                 }
                 else
@@ -97,7 +97,7 @@ library CpuProducts
                         if (tree.BootCheckValues(child, calls).Expected != "") return empty;
                         var projection = tree.CpuReadMethod(method, program);
                         if (projection.Receiver == "") return empty;
-                        projections = projections.Add(projection);
+                        if (!tree.CpuAlreadyEmitted(method, program)) projections = projections.Add(projection);
                     }
                 }
             }

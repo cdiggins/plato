@@ -1,6 +1,6 @@
 // Each strict match with a computed subject binds that value before
 // the statement. The temporary belongs only to this evaluation frame.
-type CpuSubjects { Frame: CpuScope; Prefix: String; Expanded: Array<NodeIndex>; }
+type CpuSubjects { Frame: CpuScope; Prefix: String; Expanded: Array<NodeIndex>; Lazy: Boolean; }
 
 library CpuMatchSubjects
 {
@@ -73,25 +73,12 @@ library CpuMatchSubjects
     CpuMatchSubject(tree: SyntaxTree, id: NodeIndex): NodeIndex
         => tree.BootUngroup(NodeIndex(tree.BootChildrenOf(id.Value).At(0)));
 
-    CpuSubjectNumber(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): Integer
-    {
-        var body = scope.Children.At(scope.Children.Count - 1);
-        var n = 0;
-        var i = tree.Nodes.At(body).First;
-        while (i < id.Value)
-        {
-            if (tree.Nodes.At(i).Kind == "Match" && tree.CpuComputedSubject(tree.CpuMatchSubject(NodeIndex(i)), scope.Methods.Receivers))
-                n = n + 1;
-            i = i + 1;
-        }
-        return n;
-    }
-
     CpuPrepareSubjects(tree: SyntaxTree, root: NodeIndex, scope: CpuScope, indent: String): CpuSubjects
     {
         var i = root.NodeIn(tree).First;
         while (i <= root.Value && tree.Nodes.At(i).Kind != "Match") i = i + 1;
-        if (i > root.Value) return CpuSubjects(scope, "", new List<NodeIndex>().Freeze());
+        if (i > root.Value) return CpuSubjects(scope, "", new List<NodeIndex>().Freeze(), false);
+        var lazy = false;
         var frame = scope;
         var parts = new List<String>();
         var expanded = new List<NodeIndex>();
@@ -101,12 +88,16 @@ library CpuMatchSubjects
             {
                 var id = NodeIndex(i);
                 var subject = tree.CpuMatchSubject(id);
-                if (tree.CpuComputedSubject(subject, scope.Methods.Receivers) && tree.CpuStrictMatch(id, root))
+                var computed = tree.CpuComputedSubject(subject, scope.Methods.Receivers);
+                if (computed && !tree.CpuStrictMatch(id, root)) lazy = true;
+                else if (computed)
                 {
                     var value = tree.CpuExpression(subject, frame);
                     if (value.Kind != "")
                     {
-                        var name = ["_scrut", tree.CpuSubjectNumber(id, scope).DecimalText].CoreCppJoin;
+                        var body = scope.Children.At(scope.Children.Count - 1);
+                        var offset = subject.Value - tree.Nodes.At(body).First;
+                        var name = ["_scrut@s", offset.DecimalText].CoreCppJoin;
                         var storage = value.Kind;
                         if (value.Cost == 0 && tree.CpuParameter(scope, value.Text).Kind == value.Kind)
                             storage = ["const ", value.Kind, "&"].CoreCppJoin;
@@ -118,14 +109,14 @@ library CpuMatchSubjects
             }
             i = i + 1;
         }
-        return CpuSubjects(frame, parts.Freeze().CoreCppJoin, expanded.Freeze());
+        return CpuSubjects(frame, parts.Freeze().CoreCppJoin, expanded.Freeze(), lazy);
     }
 
     CpuExpressionBody(tree: SyntaxTree, body: NodeIndex, scope: CpuScope): CpuOperand
     {
         var plan = tree.CpuPrepareSubjects(body, scope, "    ");
-        if (plan.Prefix == "") return tree.CpuExpression(body, scope);
-        var value = tree.CpuReturnStatement(body, plan.Frame, "    ");
+        if (plan.Prefix == "" && !plan.Lazy) return tree.CpuExpression(body, scope);
+        var value = tree.CpuReturnStatement(body, plan.Frame, "    ", plan.Lazy);
         var nl = CpuBlockNewline();
         var text = [nl, "{", nl, plan.Prefix, value.Text, "}"].CoreCppJoin;
         var marks = new List<NodeIndex>().AddRange(plan.Expanded).AddRange(value.Expanded);

@@ -1,0 +1,26 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item: T; }
+library Ties
+{
+    First(n: Integer, a: $T, b: Integer): Integer => 1;
+    First(n: Integer, a: Integer, b: $U): Integer => 2;
+    Second(n: Integer, a: Integer, b: $U): Integer => 3;
+    Second(n: Integer, a: $T, b: Integer): Integer => 4;
+    Named(n: Integer): Integer => First(b: n, a: n, n: n);
+    Plain(n: Integer): Integer => First(n, n, n);
+    Member(n: Integer): Integer => n.Second(n,n);
+    F(x: Integer): Integer => 1;
+    F(y: Integer): Integer => 2;
+    Left(x: Integer): Integer => F(x:x);
+    Right(x: Integer): Integer => F(y:x);
+    Tag(x: Box<$T>): Integer => 11;
+    Tag(x: Box<Integer>): Integer => 12;
+    Tag2(x: Box<Integer>): Integer => 13;
+    Tag2(x: Box<$T>): Integer => 14;
+    Via(x: Box<Integer>): Integer => Tag(x);
+    Via2(x: Box<Integer>): Integer => Tag2(x);
+    Identity(n: Integer, a: $T): Integer => 5;
+    Identity(n: Integer, b: $U): Integer => 6;
+    Same(n: Integer): Integer => Identity(n,n);
+}

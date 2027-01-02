@@ -85,7 +85,7 @@ library CpuBlocks
                 var plan = tree.CpuPrepareSubjects(expression, scope, indent);
                 parts = parts.Add(plan.Prefix);
                 marks = marks.AddRange(plan.Expanded);
-                var value = last ? tree.CpuReturnStatement(expression, plan.Frame, indent) : tree.CpuExpression(expression, plan.Frame);
+                var value = last ? tree.CpuReturnStatement(expression, plan.Frame, indent, plan.Lazy) : tree.CpuExpression(expression, plan.Frame);
                 if (value.Kind == "") return invalid;
                 marks = marks.AddRange(value.Expanded);
                 if (last)
@@ -107,7 +107,7 @@ library CpuBlocks
                     if (local == "") return invalid;
                     parts = parts.Add(indent).Add(local).Add(" ").Add(emitted);
                     parts = parts.Add(" = ").Add(value.Text).Add(";").Add(nl);
-                    scope = scope.CpuBind(name, value.Kind);
+                    scope = tree.CpuLocalCase(expression, value, emitted, scope.CpuBind(name, value.Kind));
                 }
             }
         }

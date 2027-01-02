@@ -1,0 +1,21 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Function0<R> { }
+primitive Function1<A,R> { }
+primitive Function2<A,B,R> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+}
+library Higher {
+    Apply(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);
+    Compose(x: Integer, f: Function1<Integer, Integer>, g: Function1<Integer, Boolean>): Boolean => g(f(x));
+    Combine(x: Integer, y: Integer, f: Function2<Integer, Integer, Integer>): Integer => f(x, y);
+    Supply(x: Integer, f: Function0<Integer>): Integer => x + f();
+    Forward(x: Integer, f: Function1<Integer, Integer>): Integer => Apply(x, f);
+    Twice(x: Integer, f: Function1<Integer, Integer>): Integer => f(f(x));
+    Start(f: Function1<Integer, Integer>, x: Integer): Integer => f(x);
+    With(x: Integer, f: Function1<Integer, Integer>, y: $T): Integer => f(x);
+    Choose(x: Integer, f: Function1<Integer, Integer>): Integer { return f(x); }
+    Apply(y: Integer, g: Function1<Integer, Boolean>): Boolean => g(y);
+    Test(x: Integer, check: Function1<Integer, Boolean>): Boolean => Apply(x, check);
+}

@@ -1,0 +1,10 @@
+library CpuLazyMatchLaws
+{
+    Law_CpuTemporaryOrder(): Boolean
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        var text = ["@s12 @s2 ", q, "@s7", q, " @s12 @+ @= @- @s2"].CoreCppJoin;
+        var result = CpuLeaf("Integer", text).CpuNumberTemporaries(13);
+        return result.Text == ["0 1 ", q, "@s7", q, " 0 0 0 0 1"].CoreCppJoin;
+    }
+}

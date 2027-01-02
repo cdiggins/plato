@@ -1,0 +1,78 @@
+// A computed match in a returned branch must evaluate its subject in
+// that branch. Reuse the return statement path for each selected arm.
+library CpuLazyMatch
+{
+    CpuLazyReturn(tree: SyntaxTree, value: NodeIndex, scope: CpuScope, indent: String): CpuOperand
+    {
+        var plan = tree.CpuPrepareSubjects(value, scope, indent);
+        var item = tree.CpuReturnStatement(value, plan.Frame, indent, plan.Lazy);
+        var marks = new List<NodeIndex>().AddRange(plan.Expanded).AddRange(item.Expanded);
+        return CpuOperand(item.Kind, [plan.Prefix, item.Text].CoreCppJoin, item.Cost, marks.Freeze());
+    }
+
+    CpuReturningChoice(test: CpuOperand, yes: CpuOperand, no: CpuOperand, indent: String): CpuOperand
+    {
+        if (test.Kind != "Boolean" || yes.Kind == "" || yes.Kind != no.Kind) return CpuLeaf("", "");
+        var nl = CpuBlockNewline();
+        var text = [indent, "if (", test.Text, ")", nl, indent, "{", nl, yes.Text, indent, "}", nl,
+            indent, "else", nl, indent, "{", nl, no.Text, indent, "}", nl].CoreCppJoin;
+        return CpuOperand(yes.Kind, text, 0, [test, yes, no].CpuExpansions);
+    }
+
+    CpuLazyConditional(tree: SyntaxTree, value: NodeIndex, scope: CpuScope, indent: String): CpuOperand
+    {
+        var ids = tree.BootChildrenOf(value.Value);
+        var test = tree.CpuExpression(NodeIndex(ids.At(0)), scope);
+        if (test.Text == "true" || test.Text == "false") return CpuLeaf("", "");
+        var next = [indent, "    "].CoreCppJoin;
+        var yes = tree.CpuLazyReturn(NodeIndex(ids.At(1)), scope, next);
+        var no = tree.CpuLazyReturn(NodeIndex(ids.At(2)), scope, next);
+        return test.CpuReturningChoice(yes, no, indent);
+    }
+
+    // After the last arm that needs a binding, the rest can remain one
+    // expression. Cases are tested in declaration order.
+    CpuLastLazyCase(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, receivers: CpuReceivers): Integer
+    {
+        var i = record.Cases.Count - 1;
+        while (i >= 0)
+        {
+            var arm = tree.BootFindCase(ids, 1, ids.Count, record.Cases.At(i).Name);
+            if (arm < 0) return i;
+            var cursor = tree.Nodes.At(arm).First;
+            while (cursor < arm)
+            {
+                if (tree.Nodes.At(cursor).Kind == "Match" && tree.CpuComputedSubject(tree.CpuMatchSubject(NodeIndex(cursor)), receivers))
+                    return i;
+                cursor = cursor + 1;
+            }
+            i = i - 1;
+        }
+        return -1;
+    }
+
+    // A lowered match is a chain of conditional tests in declaration
+    // order. The last case needs no test.
+    CpuLazyCases(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, input: CpuOperand, i: Integer, last: Integer,
+        scope: CpuScope, indent: String): CpuOperand
+    {
+        if (i > last)
+        {
+            var tail = tree.CpuRenderArms(ids, record, input, i, "", scope, "").Value;
+            var text = [indent, "return ", tail.Text, ";", CpuBlockNewline()].CoreCppJoin;
+            return CpuLeaf(tail.Kind, text);
+        }
+        var owner = input.Text;
+        var tag = record.Cases.At(i);
+        var arm = tree.BootFindCase(ids, 1, ids.Count, tag.Name);
+        if (arm < 0 || tree.BootBinderCount(arm) != tag.Fields.Count) return CpuLeaf("", "");
+        var frame = tree.CpuArmScope(NodeIndex(arm), tag, owner, scope);
+        var value = NodeIndex(arm - 1);
+        if (i + 1 == record.Cases.Count) return tree.CpuLazyReturn(value, frame, indent);
+        var next = [indent, "    "].CoreCppJoin;
+        var test = CpuLeaf("Boolean", ["(", owner, ".Kind == ", record.CpuTag(tag), ")"].CoreCppJoin);
+        var yes = tree.CpuLazyReturn(value, frame, next);
+        var no = tree.CpuLazyCases(ids, record, input, i + 1, last, scope, next);
+        return test.CpuReturningChoice(yes, no, indent);
+    }
+}

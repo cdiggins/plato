@@ -1,0 +1,18 @@
+library CpuKnownMatchLaws
+{
+    Law_CpuSkippedCaseNumbering(): Boolean
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        var text = ["@s1", q, "@!", q, "@!@s2 @s1"].CoreCppJoin;
+        return CpuLeaf("Integer", text).CpuNumberTemporaries(3).Text == ["0", q, "@!", q, "2 0"].CoreCppJoin;
+    }
+
+    Law_CpuCaseArmArithmetic(): Boolean
+    {
+        var source = ["primitive Integer {} type Item = Empty | Value(X: Integer); ",
+            "library Intrinsics { Add(a: Integer, b: Integer): Integer; } ",
+            "library L { F(v: Item): Integer => match (v) { Empty => 0; ",
+            "Value(x) => x + (match (v) { Empty => 0; Value(y) => y; }); }; }"].CoreCppJoin;
+        return source.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Example.Methods
+    uses Example.Data;
+
+library Methods
+{
+    Read(item: Item): Integer => item.Value;
+}

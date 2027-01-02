@@ -85,13 +85,17 @@ library CpuArrayLiterals
     // Inlining can copy an allocation or remove a whole branch. Assign
     // names only after both operations. Outside quoted tokens, @+ opens
     // a literal, @= uses its pointer and @- closes it on the final read.
-    CpuNumberArrays(body: CpuOperand): CpuOperand
+    // @s followed by a subject offset reuses the first number assigned
+    // to that expression. Render order can differ from syntax order.
+    CpuNumberTemporaries(body: CpuOperand, count: Integer): CpuOperand
     {
         var text = body.Text;
         var i = 0;
         while (i < text.Count && text.At(i).ToInteger != 64) i = i + 1;
         if (i == text.Count) return body;
         var source = text.ToBytes;
+        var subjects = new Buffer<Integer>(count);
+        var next = 0;
         var parents = new List<Integer>();
         var active = -1;
         var parts = new List<String>();
@@ -105,15 +109,38 @@ library CpuArrayLiterals
             {
                 if (i + 1 >= source.Count) return CpuLeaf("", "");
                 var mark = text.Substring(i, 2);
-                if (mark == "@+")
-                {
-                    parents = parents.Add(active);
-                    active = parents.Count - 1;
-                }
-                else if (active < 0 || (mark != "@-" && mark != "@=")) return CpuLeaf("", "");
-                parts = parts.Add(text.Substring(start, i - start)).Add(active.DecimalText);
-                if (mark == "@-") active = parents.At(active);
+                parts = parts.Add(text.Substring(start, i - start));
                 i = i + 2;
+                // A folded case can discard a numbered subject.
+                if (mark == "@!") next = next + 1;
+                else if (mark == "@s")
+                {
+                    var index = 0;
+                    var first = i;
+                    while (i < source.Count && source.At(i) >= 48 && source.At(i) <= 57)
+                    {
+                        index = index * 10 + source.At(i) - 48;
+                        i = i + 1;
+                    }
+                    if (first == i || index < 0 || index >= count) return CpuLeaf("", "");
+                    if (subjects.At(index) == 0)
+                    {
+                        next = next + 1;
+                        subjects = subjects.Set(index, next);
+                    }
+                    parts = parts.Add((subjects.At(index) - 1).DecimalText);
+                }
+                else
+                {
+                    if (mark == "@+")
+                    {
+                        parents = parents.Add(active);
+                        active = parents.Count - 1;
+                    }
+                    else if (active < 0 || (mark != "@-" && mark != "@=")) return CpuLeaf("", "");
+                    parts = parts.Add(active.DecimalText);
+                    if (mark == "@-") active = parents.At(active);
+                }
                 start = i;
             }
         }

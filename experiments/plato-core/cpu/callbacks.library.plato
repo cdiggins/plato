@@ -1,0 +1,51 @@
+library CpuCallbacks
+{
+    CpuCallbackName(slot: Integer): String => ["F", slot.DecimalText].CoreCppJoin;
+
+    // Callback kinds retain every argument and the result, even though
+    // the emitted C++ signature erases the entire type to a template slot.
+    CpuIsCallback(kind: String): Boolean => kind.Count > 0 && kind.At(0) == "(".At(0);
+
+    CpuCallbackKind(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
+    {
+        var name = tree.CpuWord(id);
+        if (name.Count != 9 || receivers.CpuGroup(name) < 0) return "";
+        var parts = tree.BootChildrenOf(id.Value);
+        if (!name.BootFunctionShape(parts.Count)) return "";
+        var kinds = new List<String>();
+        foreach (var part in parts)
+        {
+            var kind = tree.CpuValueType(NodeIndex(part), receivers);
+            if (kind == "") return "";
+            kinds = kinds.Add(kind);
+        }
+        return ["(", kinds.Freeze().CpuTypeList(""), ")"].CoreCppJoin;
+    }
+
+    CpuInvoke(tree: SyntaxTree, name: String, values: Array<CpuOperand>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var target = tree.CpuParameter(scope, name);
+        if (!target.Kind.CpuIsCallback) return invalid;
+        foreach (var i in (scope.Children.Count - 2).Range)
+        {
+            var field = NodeIndex(scope.Children.At(i));
+            if (tree.CpuWord(field) == name)
+            {
+                var types = tree.BootChildrenOf(field.Value - 1);
+                if (types.Count != values.Count + 1) return invalid;
+                var args = new List<String>();
+                foreach (var j in values.Count.Range)
+                {
+                    var expected = tree.CpuValueType(NodeIndex(types.At(j)), scope.Methods.Receivers);
+                    if (values.At(j).Kind != expected) return invalid;
+                    args = args.Add(values.At(j).Text);
+                }
+                var result = tree.CpuValueType(NodeIndex(types.At(values.Count)), scope.Methods.Receivers);
+                var text = ["(", target.Text, ")(", args.Freeze().CpuTypeList(""), ")"].CoreCppJoin;
+                return CpuOperand(result, text, CpuExpensive(), values.CpuExpansions);
+            }
+        }
+        return invalid;
+    }
+}
