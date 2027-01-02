@@ -231,6 +231,10 @@ def check_writer(writer, build, cli, fixtures=()):
                       " && Twice(5, inc) == 7 && Start(inc, 9) == 10"
                       " && With(4, inc, true) == 5 && Choose(6, inc) == 7"
                       " && Test(7, [](int n) { return n == 7; }); }()"),
+        "interfaces": ("Read(Small{2}) == 2 && Probe(Small{4}) == 4 && Size(Small{5}) == 5"
+                       " && Read(Wide{3}) == 3 && Other(Wide{6}) == 6"
+                       " && Sum(Point{2, 3}) == 5 && Position(Point{3, 4}) == 7"
+                       " && Total(Pair{4, 8}) == 12 && X(Pair{4, 8}) == 8 && Y(Point{3, 9}) == 9"),
         "user-overload": "Run(2.5) == 5.0 && Go(3) == 6",
         "user-chain": "G(2) == 9",
         "user-deep": "D6(2) == 128",
@@ -328,6 +332,9 @@ def check_writer(writer, build, cli, fixtures=()):
                         " && Evaluate(Width(Size{}, 8)) == 9 && AddOne(Limits(Size{}, 1, 5)) == 6"
                         " && Choose(Width(Size{}, 3), true) == 3 && Block(Limits(Size{}, 2, 5)) == 2"),
         "computed-match": ("Read(4) == 4 && Both(6) == 12 && Blocks(5) == 5"),
+        "match-bindings": ("Simple(NullSmall(Small{}), 1) == 0 && Simple(HasSmall(Small{}, 3), 4) == 4"
+                           " && Known(7) == 7 && GenericLocal(12) == 12 && Fresh(Box<Box<int32_t>>{{11}}) == 11"),
+        "match-without-boolean": ("Fresh(Box<Box<int32_t>>{{14}}) == 14"),
         "lazy-match": ("Inner(Missing(Item{})) == 0 && Inner(Here(Item{}, 4)) == 4"
                        " && Outer(9) == 9 && Big(Width(Size{}, 5)) == 5 && Big(Empty(Size{})) == 1"
                        " && Early(Empty(Size{})) == 5 && Reordered(Limits(Size{}, 1, 7)) == 7"),
@@ -337,6 +344,11 @@ def check_writer(writer, build, cli, fixtures=()):
                          " && Convert(Width(Size{}, 2)) == Maybe<int32_t>::make_Some(3)"
                          " && Convert(Empty(Size{})) == Maybe<int32_t>::make_None()"),
         "boxed-factories": ("Read(Box<int32_t>{4}) == 4 && Nested(Box<int32_t>{6}) == 6 && Deep(Pair<bool, Box<int32_t>>{false, Box<int32_t>{8}}) == 8"),
+        "option-templates": ("GetOrElse(Wrap(3.0), 1.0) == 3.0 && GetOrElse(KeepSome(Empty(0.0)), 8.0) == 8.0"),
+        "match-templates": ("Read(Packet<int32_t>::make_Absent(), 4) == 4"
+                            " && Has(Packet<int32_t>::make_Stored(Box<int32_t>{6}))"
+                            " && Show(Choice<int32_t, bool>::make_Right(true), false)"
+                            " && FromBox(Box<Packet<int32_t>>{Packet<int32_t>::make_Stored(Box<int32_t>{8})}, 0) == 8"),
         "inferred-sums": ("Read(3) == 3 && Pick(4) && Last(8) == 7"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
@@ -487,6 +499,13 @@ def check_rejections(writer, build):
     examples.extend(iteration + "return xs[0]; } " + overload + " }" for overload in (
         "At(xs: Array<Integer>, i: Integer): Integer => 42;",
         "Count(xs: Array<Integer>): Integer => 42;"))
+    examples.extend("interface IMeasure { Size(x: Self): Integer; } " + body for body in (
+        "type Missing implements IMeasure { Width: Integer; }",
+        "type Wrong implements IMeasure { Size: Boolean; }",
+        "type Good implements IMeasure { Size: Integer; Secret: Integer; } "
+        "library Measures { Reveal(x: IMeasure): Integer => x.Secret; }",
+        "type Good implements IMeasure { Size: Integer; } type Bad { Size: Integer; } "
+        "library Measures { Read(x: IMeasure): Integer => x.Size; Try(x: Bad): Integer => Read(x); }"))
     examples.extend("type Box<T> { Item: T; } type Point { X: Integer; } library Test { " + method + " }"
                     for method in ("F(p: Box<Point>): Integer => p.Item.Y;",
                                    "F(p: Box<Point>): Box<Integer> => p;",

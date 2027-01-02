@@ -71,7 +71,7 @@ library CpuSumExpressions
     {
         var body = NodeIndex(scope.Children.At(scope.Children.Count - 1));
         var root = tree.BootUngroup(body).Value == id.Value;
-        var result = tree.CpuRenderMatch(id, scope, root ? "    " : "", false, expected);
+        var result = tree.CpuRenderMatch(id, scope, root ? "    " : "", false, expected, CpuEmptySequence());
         if (!result.IsStatement) return result.Value;
         var nl = CpuBlockNewline();
         return CpuOperand(result.Value.Kind, [nl, "{", nl, result.Value.Text, "}"].CoreCppJoin, 0, result.Value.Expanded);
@@ -79,11 +79,17 @@ library CpuSumExpressions
 
     CpuReturnStatement(tree: SyntaxTree, value: NodeIndex, scope: CpuScope, indent: String, lazy: Boolean): CpuOperand
     {
+        return tree.CpuReturnSequence(value, scope, indent, lazy, CpuEmptySequence());
+    }
+
+    CpuReturnSequence(tree: SyntaxTree, value: NodeIndex, scope: CpuScope, indent: String, lazy: Boolean,
+        sequence: CpuSequence): CpuOperand
+    {
         var inner = tree.BootUngroup(value);
         if (lazy && inner.NodeIn(tree).Kind == "Conditional") return tree.CpuLazyConditional(inner, scope, indent);
         var expected = tree.CpuResultKind(scope);
         var result = inner.NodeIn(tree).Kind == "Match"
-            ? tree.CpuRenderMatch(inner, scope, indent, lazy, expected)
+            ? tree.CpuRenderMatch(inner, scope, indent, lazy, expected, sequence)
             : CpuMatchRendering(tree.CpuExpression(value, scope, value, expected), false);
         var item = result.Value;
         if (result.IsStatement || item.Kind == "") return item;
@@ -93,7 +99,8 @@ library CpuSumExpressions
 
     // Nonempty indentation marks a return site. A switch already contains
     // its own returns, while a conditional still needs the outer return.
-    CpuRenderMatch(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, indent: String, lazy: Boolean, expected: String): CpuMatchRendering
+    CpuRenderMatch(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, indent: String, lazy: Boolean, expected: String,
+        sequence: CpuSequence): CpuMatchRendering
     {
         var invalid = CpuMatchRendering(CpuLeaf("", ""), false);
         if (scope.Values.Count > 0) return invalid;
@@ -102,16 +109,18 @@ library CpuSumExpressions
         var computed = tree.CpuComputedSubject(subject, scope.Methods.Receivers);
         var input = computed ? tree.CpuParameter(scope, subject.CpuSubjectName) : tree.CpuStableSubject(subject, scope);
         var known = computed ? tree.CpuKnownCase(subject, scope.Methods.Receivers) : scope.CpuSelectedCase(input.Text);
+        // Without Boolean the shipping optimizer cannot replace tag tests.
+        if (known != "" && scope.Methods.Receivers.CpuGroup("Boolean") < 0) known = "";
         var group = scope.Methods.Receivers.CpuGroup(input.Kind);
         if (group < 0) return invalid;
         var record = scope.Methods.Receivers.Groups.At(group);
         if (record.Cases.Count < 2 || ids.Count != record.Cases.Count + 1) return invalid;
-        if (lazy)
+        if (lazy || sequence.CpuMovesInto(ids))
         {
             if (known != "")
-                return CpuMatchRendering(tree.CpuSelectedReturn(ids, record, input.Text, known, scope, indent), true);
-            var last = tree.CpuLastLazyCase(ids, record, scope.Methods.Receivers);
-            var branch = tree.CpuLazyCases(ids, record, input, 0, last, scope, indent);
+                return CpuMatchRendering(tree.CpuSelectedReturn(ids, record, input.Text, known, scope, indent, sequence), true);
+            var last = tree.CpuLastLazyCase(ids, record, scope.Methods.Receivers, sequence);
+            var branch = tree.CpuLazyCases(ids, record, input, 0, last, scope, indent, sequence);
             return CpuMatchRendering(branch, true);
         }
         var member = !computed && subject.NodeIn(tree).Kind == "Member";
@@ -147,7 +156,7 @@ library CpuSumExpressions
         {
             var choice = new List<String>();
             foreach (var i in (items.Count - 1).Range)
-                choice = choice.Add("((").Add(input.Text).Add(".Kind == ").Add(record.CpuTag(record.Cases.At(start + i)))
+                choice = choice.Add("((").Add(input.Text).Add(".Kind == ").Add(record.CpuMatchTag(record.Cases.At(start + i), scope))
                     .Add(") ? ").Add(items.At(i).Text).Add(" : ");
             choice = choice.Add(items.At(items.Count - 1).Text);
             foreach (var i in (items.Count - 1).Range) choice = choice.Add(")");
@@ -158,7 +167,7 @@ library CpuSumExpressions
         foreach (var i in items.Count.Range)
         {
             if (i == items.Count - 1) parts = parts.Add(indent).Add("    default");
-            else parts = parts.Add(indent).Add("    case ").Add(record.CpuTag(record.Cases.At(start + i)));
+            else parts = parts.Add(indent).Add("    case ").Add(record.CpuMatchTag(record.Cases.At(start + i), scope));
             parts = parts.Add(": return ").Add(items.At(i).Text).Add(";").Add(nl);
         }
         return CpuMatchRendering(CpuOperand(result, parts.Add(indent).Add("}").Add(nl).Freeze().CoreCppJoin, 0, items.CpuExpansions), true);

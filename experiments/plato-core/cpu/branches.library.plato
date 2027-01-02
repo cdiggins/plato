@@ -2,17 +2,22 @@
 // a dynamic guard. Constant guards keep only the selected statement.
 library CpuBranches
 {
-    CpuArm(tree: SyntaxTree, arm: Integer, scope: CpuScope, indent: String, dynamic: Boolean,
-        sequence: CpuSequence): CpuOperand
+    CpuArmStatements(tree: SyntaxTree, arm: Integer, sequence: CpuSequence): Array<Integer>
     {
         var children = new List<Integer>();
         foreach (var i in sequence.Moves.Count.Range)
             if (sequence.Moves.At(i) == arm) children = children.Add(sequence.Statements.At(i));
         var block = NodeIndex(arm).NodeIn(tree).Kind == "Block";
-        var braces = dynamic || block || children.Count > 0;
         if (block) children = children.AddRange(tree.BootChildrenOf(arm));
         else children = children.Add(arm);
-        var ids = children.Freeze();
+        return children.Freeze();
+    }
+
+    CpuArm(tree: SyntaxTree, arm: Integer, scope: CpuScope, indent: String, dynamic: Boolean,
+        sequence: CpuSequence): CpuOperand
+    {
+        var ids = tree.CpuArmStatements(arm, sequence);
+        var braces = dynamic || NodeIndex(arm).NodeIn(tree).Kind == "Block" || ids.Count > 1;
         if (braces) return tree.CpuBraced(ids, scope, indent, sequence.Returning);
         return tree.CpuStatements(ids, scope, indent, sequence.Returning);
     }

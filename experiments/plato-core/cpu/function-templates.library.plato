@@ -36,8 +36,9 @@ library CpuFunctionTemplates
 
     // A repeated variable must have the same kind at each argument site.
     // Keep the actual result kind for downstream projections and checks.
-    CpuMatchMethod(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>, receivers: CpuReceivers): CpuMethodMatch
+    CpuMatchMethod(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>, program: CpuMethodsInScope): CpuMethodMatch
     {
+        var receivers = program.Receivers;
         var invalid = CpuMethodMatch("", 0, false);
         if (tree.CpuMethodArity(fields) != args.Count) return invalid;
         var bindings = CpuInitialBindings();
@@ -46,6 +47,12 @@ library CpuFunctionTemplates
         {
             var id = NodeIndex(fields.At(i) - 1);
             var formal = tree.CpuFormalKind(id, receivers);
+            if (i == 0 && formal == "" && program.Contracts.Count > 0
+                && program.Contracts.CpuImplements(tree.CpuWord(id), args.At(i).Kind))
+            {
+                formal = args.At(i).Kind;
+                cost = cost + 1;
+            }
             if (id.NodeIn(tree).First == id.Value && !formal.CpuVariableKind)
             {
                 if (formal != args.At(i).Kind) return invalid;

@@ -31,7 +31,7 @@ library CpuMethods
 
     // A zero-argument function has no receiver type. Reserve "()" for
     // this group since it cannot be spelled as a Plato type name.
-    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope): CpuProjection
+    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope, concrete: String): CpuProjection
     {
         var receivers = program.Receivers;
         var invalid = CpuProjection("", false, CpuGetter("", "", false, false));
@@ -53,10 +53,11 @@ library CpuMethods
             var typeId = NodeIndex(arg.Value - 1);
             var element = tree.CpuArrayElement(typeId);
             var kind = element == "" ? tree.CpuFormalKind(typeId, receivers) : element.CpuArrayType;
+            if (i == 0 && concrete != "") kind = concrete;
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
             if (i == 0)
             {
-                receiver = tree.CpuWord(typeId);
+                receiver = concrete == "" ? tree.CpuWord(typeId) : concrete;
                 // The runtime owns these names. A concrete overload can
                 // conflict with the generic intrinsic during resolution.
                 if (element != "" && (tree.CpuWord(method) == "At" || tree.CpuWord(method) == "Count"))
@@ -88,7 +89,7 @@ library CpuMethods
             else if (bindings.Variables.CpuVariableIndex(variable) < 0) return invalid;
         }
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
-        var body = tree.CpuMethodBody(method, ids, program, bindings);
+        var body = tree.CpuMethodBody(method, ids, program, bindings, concrete);
         if (body.Kind != result) return invalid;
         var root = NodeIndex(method.Value - 1);
         var block = root.NodeIn(tree).Kind == "Block"
@@ -100,7 +101,7 @@ library CpuMethods
         var output = plain ? result.CpuStorageType : receivers.CpuBoundKind(result, bindings).CpuStorageType;
         if (output == "") return invalid;
         var text = [bindings.Variables.CpuFunctionPrefix(callbacks), output, " ", name, "(", signature.Freeze().CoreCppJoin, ")"].CoreCppJoin;
-        var closed = n > 0 && tree.CpuClosedReceiver(NodeIndex(ids.At(0) - 1));
+        var closed = concrete != "" || (n > 0 && tree.CpuClosedReceiver(NodeIndex(ids.At(0) - 1)));
         return CpuProjection(receiver, closed, CpuGetter(text, body.Text, block, generic));
     }
 }

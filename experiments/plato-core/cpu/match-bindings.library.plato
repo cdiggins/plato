@@ -1,0 +1,54 @@
+library CpuMatchBindings
+{
+    CpuEmptySequence(): CpuSequence
+    {
+        var none = new List<Integer>().Freeze();
+        return CpuSequence(none, none, true);
+    }
+
+    // Only move a local that supplies the subject of a nested match.
+    // The tag check and payload can then share one evaluation.
+    CpuMatchDestination(tree: SyntaxTree, root: NodeIndex, name: String): Integer
+    {
+        var target = 0;
+        foreach (var id in tree.BootChildrenOf(root.Value))
+        {
+            if (tree.CpuMentions(NodeIndex(id), name))
+            {
+                if (target != 0 || tree.Nodes.At(id).Kind != "Arm" || tree.Nodes.At(id - 1).Kind != "Match") return 0;
+                var subject = tree.CpuMatchSubject(NodeIndex(id - 1));
+                if (subject.NodeIn(tree).Kind != "Name" || tree.CpuWord(subject) != name) return 0;
+                target = id;
+            }
+        }
+        return target;
+    }
+
+    CpuSafeArmBinding(tree: SyntaxTree, local: NodeIndex, arm: NodeIndex): Boolean
+    {
+        if (tree.BootArmBinds(arm, tree.BootBuilderName(local.Value))) return false;
+        var cursor = local.NodeIn(tree).First;
+        while (cursor < local.Value)
+        {
+            var kind = tree.Nodes.At(cursor).Kind;
+            if (kind == "Lambda" || (kind == "Name" && tree.BootArmBinds(arm, tree.CpuWord(NodeIndex(cursor))))) return false;
+            cursor = cursor + 1;
+        }
+        return true;
+    }
+
+    CpuMovesInto(sequence: CpuSequence, ids: Array<Integer>): Boolean
+    {
+        foreach (var move in sequence.Moves)
+            if (move > 0)
+                foreach (var id in ids)
+                    if (move == id) return true;
+        return false;
+    }
+
+    CpuLazyArm(tree: SyntaxTree, arm: Integer, frame: CpuScope, indent: String, sequence: CpuSequence): CpuOperand
+    {
+        if (sequence.CpuMovesInto([arm])) return tree.CpuStatements(tree.CpuArmStatements(arm, sequence), frame, indent, true);
+        return tree.CpuLazyReturn(NodeIndex(arm - 1), frame, indent);
+    }
+}

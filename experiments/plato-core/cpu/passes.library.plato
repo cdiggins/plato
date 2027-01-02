@@ -13,7 +13,7 @@ library CpuInlinePasses
     // A call can be expanded at multiple sites in one pass. Later
     // passes must leave that same overload as a call. Replay only
     // bodies that expanded a call, keeping the syntax tree immutable.
-    CpuMethodBody(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, program: CpuMethodsInScope, bindings: CpuBindings): CpuOperand
+    CpuMethodBody(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, program: CpuMethodsInScope, bindings: CpuBindings, concrete: String): CpuOperand
     {
         var earlier = [CpuExpansion(method, 0)];
         var round = 1;
@@ -23,6 +23,7 @@ library CpuInlinePasses
         while (true)
         {
             var scope = CpuScope(ids, program, values, CpuPass(earlier, round, 1), new List<CpuLocalRun>().Freeze(), writes, bindings);
+            if (concrete != "") scope = scope.CpuBind(tree.CpuWord(NodeIndex(ids.At(0))), concrete);
             var value = body.NodeIn(tree).Kind == "Block" ? tree.CpuBlock(body, scope) : tree.CpuExpressionBody(body, scope);
             if (value.Expanded.Count == 0 || round == 8) return value.CpuNumberTemporaries(body.Value - body.NodeIn(tree).First + 1);
             var next = new List<CpuExpansion>().AddRange(earlier);

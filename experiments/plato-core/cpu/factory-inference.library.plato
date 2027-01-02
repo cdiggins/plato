@@ -15,7 +15,7 @@ library CpuFactoryInference
         if (original.CpuGroup(value.Kind) >= 0) return scope;
         var groups = new List<CpuRecord>().AddRange(original.Groups).AddRange(value.Inferred);
         var receivers = groups.Freeze().CpuLayoutIndex(original.Applications, original.Layouts).CpuFieldLayouts(original.Groups.Count);
-        var extended = CpuMethodsInScope(receivers, methods.Hosts, methods.Slots);
+        var extended = CpuMethodsInScope(receivers, methods.Hosts, methods.Slots, methods.Contracts);
         return CpuScope(scope.Children, extended, scope.Values, scope.Inlining, scope.Locals, scope.Writes, scope.Bindings);
     }
 

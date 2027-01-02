@@ -1,0 +1,21 @@
+primitive Boolean {}
+primitive Number {}
+type Option<T> = None | Some(Value: T);
+
+library Options {
+    GetOrElse(o: Option<$T>, fallback: $T): $T =>
+        match (o) {
+            None => fallback;
+            Some(v) => v;
+        };
+
+    Wrap(x: Number): Option<Number> => Option.Some(x);
+
+    Empty(x: Number): Option<Number> => Option.None;
+
+    KeepSome(o: Option<Number>): Option<Number> =>
+        match (o) {
+            None => Option.None;
+            Some(v) => o;
+        };
+}

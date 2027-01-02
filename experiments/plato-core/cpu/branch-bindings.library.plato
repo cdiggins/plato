@@ -1,5 +1,5 @@
 // Match the statement case of TirSinkBindings. Only move a computed
-// local when all its uses are confined to one arm of a single if.
+// local when all its uses are confined to one arm of a single if or returned match.
 library CpuBranchBindings
 {
     CpuMentions(tree: SyntaxTree, id: NodeIndex, name: String): Boolean
@@ -31,7 +31,8 @@ library CpuBranchBindings
         if (scope.Writes.Count > 0) return new List<Integer>().Freeze();
         var hasBranch = false;
         foreach (var id in statements)
-            if (NodeIndex(id).NodeIn(tree).Kind == "If") hasBranch = true;
+            if (tree.Nodes.At(id).Kind == "If" || (tree.Nodes.At(id).Kind == "Return" && id > 0
+                && tree.Nodes.At(id - 1).Kind == "Match")) hasBranch = true;
         if (!hasBranch) return new List<Integer>().Freeze();
         // TirSinkBindings leaves the entire method alone when it contains
         // a loop, even if no scalar is reassigned.
@@ -63,6 +64,9 @@ library CpuBranchBindings
                         if (tree.CpuMentions(reader, name))
                         {
                             var arm = reader.NodeIn(tree).Kind == "If" ? tree.CpuOnlyArm(reader, name) : moves.At(j);
+                            if (reader.NodeIn(tree).Kind == "Return" && tree.Nodes.At(reader.Value - 1).Kind == "Match")
+                                arm = tree.CpuMatchDestination(NodeIndex(reader.Value - 1), name);
+                            if (arm > 0 && tree.Nodes.At(arm).Kind == "Arm" && !tree.CpuSafeArmBinding(id, NodeIndex(arm))) arm = 0;
                             dest = dest < 0 || dest == arm ? arm : 0;
                         }
                         j = j + 1;

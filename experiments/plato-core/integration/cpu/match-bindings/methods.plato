@@ -1,0 +1,13 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item:T; }
+type Packet<T> = Absent | Stored(Payload:Box<T>);
+type Small = NullSmall | HasSmall(Y:Integer);
+type Maybe<T> = None | Some(X:T);
+library Measures
+{
+    Simple(p: Small, n:Integer): Integer { var y = Small.HasSmall(n); return match(p) { NullSmall => 0; HasSmall(v) => match(y) { NullSmall => 1; HasSmall(w) => w; }; }; }
+    Known(n:Integer): Integer { var p=Small.HasSmall(n); var y=Small.HasSmall(n); return match(p) { NullSmall => 0; HasSmall(v) => match(y) { NullSmall => 1; HasSmall(w) => w; }; }; }
+    GenericLocal(n:Integer): Integer { var p=Maybe.Some(n); var y=Maybe.Some(n); return match(p) { None => 0; Some(v) => match(y) { None => 1; Some(w) => w; }; }; }
+    Fresh(p: Box<Box<Integer>>): Integer { var x = Packet.Stored(p); return match(x) { Absent => 0; Stored(v) => match(Packet.Stored(v.Item)) { Absent => 1; Stored(w) => w.Item; }; }; }
+}

@@ -24,7 +24,7 @@ library CpuCaseFacts
     // Elaboration places an arm's computed subjects inside a block. When
     // the tag is already known, refinement retains only the selected block.
     CpuSelectedReturn(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, owner: String, known: String,
-        scope: CpuScope, indent: String): CpuOperand
+        scope: CpuScope, indent: String, sequence: CpuSequence): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var skipped = new List<String>();
@@ -35,6 +35,11 @@ library CpuCaseFacts
             if (tag.Name == known)
             {
                 var frame = tree.CpuArmScope(NodeIndex(arm), tag, owner, scope);
+                if (sequence.CpuMovesInto([arm]))
+                {
+                    var moved = tree.CpuArm(arm, frame, indent, false, sequence);
+                    return CpuOperand(moved.Kind, skipped.Add(moved.Text).Freeze().CoreCppJoin, moved.Cost, moved.Expanded);
+                }
                 var value = NodeIndex(arm - 1);
                 var next = [indent, "    "].CoreCppJoin;
                 var plan = tree.CpuPrepareSubjects(value, frame, next);

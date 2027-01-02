@@ -1,7 +1,7 @@
 // Empty text marks an unsupported expression. Cost measures the work
 // that would be repeated by substituting this value multiple times.
 type CpuOperand { Kind: String; Text: String; Cost: Integer; Expanded: Array<NodeIndex>; Inferred: Array<CpuRecord>; }
-type CpuMethodsInScope { Receivers: CpuReceivers; Hosts: Array<NodeIndex>; Slots: Array<Integer>; }
+type CpuMethodsInScope { Receivers: CpuReceivers; Hosts: Array<NodeIndex>; Slots: Array<Integer>; Contracts: Array<CpuImplementation>; }
 
 // A frame binds actual operands to the parameter positions in Children.
 // Earlier passes forbid re-expansion of the same overload.

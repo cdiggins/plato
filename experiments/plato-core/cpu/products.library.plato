@@ -45,7 +45,9 @@ library CpuProducts
                     }
                     else
                     {
-                        if (tree.Tokens.At(end).Text != "{") return new List<CpuRecord>().Freeze();
+                        var header = tree.Tokens.At(end).Text;
+                        if (header == "implements") children = tree.BootMembers(children);
+                        else if (header != "{") return new List<CpuRecord>().Freeze();
                         var fields = new List<CpuField>();
                         foreach (Integer child in children)
                         {
@@ -57,7 +59,7 @@ library CpuProducts
                     }
                 }
             }
-            else if (node.Kind != "Library") return new List<CpuRecord>().Freeze();
+            else if (node.Kind != "Library" && node.Kind != "Concept") return new List<CpuRecord>().Freeze();
         }
         return groups.Freeze();
     }
@@ -81,8 +83,12 @@ library CpuProducts
             if (item.Parameters.Count == 0) plain = plain.Add(item);
         var records = plain.Freeze();
         if (records.Count != layouts.Count) receivers = tree.CpuWithInstances(receivers);
-        var program = CpuMethodsInScope(receivers, tree.CpuHostMethods(roots), tree.CpuMethodIndex(roots));
+        var slots = tree.CpuMethodIndex(roots);
+        var contracts = tree.CpuContractsFor(roots, receivers, slots);
+        if (!contracts.Valid) return empty;
+        var program = CpuMethodsInScope(receivers, tree.CpuHostMethods(roots), slots, contracts.Bindings);
         var projections = new List<CpuProjection>();
+        var none = new List<CpuImplementation>().Freeze();
         foreach (Integer index in roots)
         {
             if (tree.Nodes.At(index).Kind == "Type" && tree.BootCheckBuilders(index, owners).Expected != "") return empty;
@@ -95,9 +101,30 @@ library CpuProducts
                     {
                         if (tree.BootCheckBuilders(child, owners).Expected != "") return empty;
                         if (tree.BootCheckValues(child, calls).Expected != "") return empty;
-                        var projection = tree.CpuReadMethod(method, program);
-                        if (projection.Receiver == "") return empty;
-                        if (!tree.CpuAlreadyEmitted(method, program)) projections = projections.Add(projection);
+                        var specializations = program.Contracts.Count == 0 ? none : tree.CpuMethodReceivers(method, program.Contracts);
+                        if (specializations.Count == 0)
+                        {
+                            var projection = tree.CpuReadMethod(method, program, "");
+                            if (projection.Receiver == "") return empty;
+                            if (!tree.CpuAlreadyEmitted(method, program)) projections = projections.Add(projection);
+                        }
+                        else
+                        {
+                            var signature = tree.BootChildrenOf(method.Value);
+                            if (signature.Count != 3) return empty;
+                            var result = tree.BootDeclaredSimpleType(signature.At(1));
+                            foreach (var instance in specializations)
+                            {
+                                if (!tree.CpuLicensedBody(method, instance)) return empty;
+                                var owner = instance.Receiver;
+                                if (!tree.CpuHasImplementation(tree.CpuWord(method), owner, result, slots))
+                                {
+                                    var specialized = tree.CpuReadMethod(method, program, owner);
+                                    if (specialized.Receiver == "") return empty;
+                                    projections = projections.Add(specialized);
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -105,6 +132,8 @@ library CpuProducts
         var methods = projections.Freeze();
         var getters = receivers.CpuOrderedFunctions(methods);
         if (getters.Count != methods.Count) return empty;
+        if (contracts.Getters.Count > 0)
+            getters = new List<CpuGetter>().AddRange(getters).AddRange(contracts.Getters).Freeze();
         var pool = tree.CpuPool(records, getters);
         return [CpuArtifact("plato_config.hpp".ToBytes, defaults.ToText.CpuConfig.ToBytes),
             CpuArtifact("plato_types.hpp".ToBytes, layouts.CpuTypes.ToBytes),

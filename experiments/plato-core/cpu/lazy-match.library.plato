@@ -32,13 +32,13 @@ library CpuLazyMatch
 
     // After the last arm that needs a binding, the rest can remain one
     // expression. Cases are tested in declaration order.
-    CpuLastLazyCase(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, receivers: CpuReceivers): Integer
+    CpuLastLazyCase(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, receivers: CpuReceivers, sequence: CpuSequence): Integer
     {
         var i = record.Cases.Count - 1;
         while (i >= 0)
         {
             var arm = tree.BootFindCase(ids, 1, ids.Count, record.Cases.At(i).Name);
-            if (arm < 0) return i;
+            if (arm < 0 || sequence.CpuMovesInto([arm])) return i;
             var cursor = tree.Nodes.At(arm).First;
             while (cursor < arm)
             {
@@ -54,7 +54,7 @@ library CpuLazyMatch
     // A lowered match is a chain of conditional tests in declaration
     // order. The last case needs no test.
     CpuLazyCases(tree: SyntaxTree, ids: Array<Integer>, record: CpuRecord, input: CpuOperand, i: Integer, last: Integer,
-        scope: CpuScope, indent: String): CpuOperand
+        scope: CpuScope, indent: String, sequence: CpuSequence): CpuOperand
     {
         if (i > last)
         {
@@ -67,12 +67,11 @@ library CpuLazyMatch
         var arm = tree.BootFindCase(ids, 1, ids.Count, tag.Name);
         if (arm < 0 || tree.BootBinderCount(arm) != tag.Fields.Count) return CpuLeaf("", "");
         var frame = tree.CpuArmScope(NodeIndex(arm), tag, owner, scope);
-        var value = NodeIndex(arm - 1);
-        if (i + 1 == record.Cases.Count) return tree.CpuLazyReturn(value, frame, indent);
+        if (i + 1 == record.Cases.Count) return tree.CpuLazyArm(arm, frame, indent, sequence);
         var next = [indent, "    "].CoreCppJoin;
-        var test = CpuLeaf("Boolean", ["(", owner, ".Kind == ", record.CpuTag(tag), ")"].CoreCppJoin);
-        var yes = tree.CpuLazyReturn(value, frame, next);
-        var no = tree.CpuLazyCases(ids, record, input, i + 1, last, scope, next);
+        var test = CpuLeaf("Boolean", ["(", owner, ".Kind == ", record.CpuMatchTag(tag, scope), ")"].CoreCppJoin);
+        var yes = tree.CpuLazyArm(arm, frame, next, sequence);
+        var no = tree.CpuLazyCases(ids, record, input, i + 1, last, scope, next, sequence);
         return test.CpuReturningChoice(yes, no, indent);
     }
 }

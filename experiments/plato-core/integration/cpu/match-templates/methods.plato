@@ -1,0 +1,12 @@
+primitive Boolean {}
+primitive Integer {}
+type Box<T> { Item: T; }
+type Packet<T> = Absent | Stored(Payload: Box<T>);
+type Choice<T,U> = Left(X:T) | Right(Y:U);
+library Examples
+{
+    Read(p: Packet<$T>, fallback: $T): $T => match (p) { Absent => fallback; Stored(v) => v.Item; };
+    Show(p: Choice<$T,$U>, fallback: $U): $U => match (p) { Left(x) => fallback; Right(y) => y; };
+    FromBox(p: Box<Packet<$T>>, fallback: $T): $T => match (p.Item) { Absent => fallback; Stored(v) => v.Item; };
+    Has(p: Packet<$T>): Boolean { return match (p) { Absent => false; Stored(v) => true; }; }
+}

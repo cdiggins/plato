@@ -107,7 +107,7 @@ library CpuUserCalls
             var method = NodeIndex(slots.At(pos) - 1);
             if (tree.CpuWord(method) == name)
             {
-                var candidate = tree.CpuMatchMethod(tree.BootChildrenOf(method.Value), args, scope.Methods.Receivers);
+                var candidate = tree.CpuMatchMethod(tree.BootChildrenOf(method.Value), args, scope.Methods);
                 if (candidate.Result != "" && candidate.Cost < matchResult.Cost)
                 {
                     conflict = false;
@@ -141,11 +141,14 @@ library CpuUserCalls
             }
             pos = (pos + 1) % slots.Count;
         }
+        if (found == 0 && scope.Methods.Contracts.Count > 0 && order.Count == 0)
+            return tree.CpuInterfaceGetter(name, args, scope);
         if (found == 0 || conflict) return invalid;
         var selected = NodeIndex(found - 1);
         if (order.Count > 0 && !tree.CpuLabelsFit(tree.BootChildrenOf(selected.Value), order)) return invalid;
         var last = NodeIndex(selected.Value - 1);
-        if (matchResult.DependentResult || last.NodeIn(tree).Kind == "TypeRef")
+        if (matchResult.DependentResult || last.NodeIn(tree).Kind == "TypeRef"
+            || (scope.Methods.Contracts.Count > 0 && tree.CpuContractCall(name, args, scope)))
             return tree.CpuKeepCall(selected, args, matchResult.Result, scope.Methods.Receivers);
         return tree.CpuExpand(selected, args, scope);
     }

@@ -78,14 +78,15 @@ library CpuBlocks
             }
             else if (moves.Count == 0 || moves.At(i) == 0)
             {
-                var exits = node.Kind == "Return";
+                var exits = node.Kind == "Return" || node.Kind == "Arm";
                 if (exits && i + 1 != statements.Count) return invalid;
                 if (!exits && (last || (node.Kind != "Local" && node.Kind != "TypedLocal"))) return invalid;
                 var expression = NodeIndex(index - 1);
                 var plan = tree.CpuPrepareSubjects(expression, scope, indent);
                 parts = parts.Add(plan.Prefix);
                 marks = marks.AddRange(plan.Expanded);
-                var value = exits ? tree.CpuReturnStatement(expression, plan.Frame, indent, plan.Lazy) : tree.CpuExpression(expression, plan.Frame);
+                var value = exits ? tree.CpuReturnSequence(expression, plan.Frame, indent, plan.Lazy, CpuSequence(statements, moves, true))
+                    : tree.CpuExpression(expression, plan.Frame);
                 if (value.Kind == "") return invalid;
                 marks = marks.AddRange(value.Expanded);
                 if (exits)

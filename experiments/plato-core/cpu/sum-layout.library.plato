@@ -42,7 +42,18 @@ library CpuSumLayout
     }
 
     CpuTag(record: CpuRecord, tag: CpuCase): String
-        => [record.CpuAppliedName, "::Kind_", tag.Name].CoreCppJoin;
+        => record.CpuAppliedName.CpuCaseTag(tag);
+
+    CpuCaseTag(owner: String, tag: CpuCase): String
+        => [owner, "::Kind_", tag.Name].CoreCppJoin;
+
+    // Declarations use source parameters. A match inside a function
+    // template uses the names bound by that function's signature.
+    CpuMatchTag(record: CpuRecord, tag: CpuCase, scope: CpuScope): String
+    {
+        if (record.Arguments.Count == 0 || scope.Bindings.Variables.Count == 0) return record.CpuTag(tag);
+        return scope.Methods.Receivers.CpuBoundKind(record.Name, scope.Bindings).CpuCaseTag(tag);
+    }
 
     CpuSumStorage(tags: Array<CpuCase>, flat: String, nl: String): String
     {

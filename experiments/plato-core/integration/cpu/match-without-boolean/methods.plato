@@ -1,0 +1,7 @@
+primitive Integer {}
+type Box<T> { Item:T; }
+type Packet<T> = Absent | Stored(Payload:Box<T>);
+library Measures
+{
+    Fresh(p: Box<Box<Integer>>): Integer { var x = Packet.Stored(p); return match(x) { Absent => 0; Stored(v) => match(Packet.Stored(v.Item)) { Absent => 1; Stored(w) => w.Item; }; }; }
+}

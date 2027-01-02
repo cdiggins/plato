@@ -1,0 +1,21 @@
+primitive Integer {}
+primitive Boolean {}
+interface IMeasure { Size(x: Self): Integer; }
+type Small implements IMeasure { Size: Integer; }
+type Wide implements IMeasure { Width: Integer; }
+type Empty { Flag: Boolean; }
+interface IPoint { Y(x: Self): Integer; X(x: Self): Integer; }
+type Point implements IPoint { X: Integer; Y: Integer; }
+type Pair implements IPoint { Y: Integer; X: Integer; }
+library Intrinsics {
+    Add(x: Integer, y: Integer): Integer;
+}
+library Measures {
+    Size(x: Wide): Integer => x.Width;
+    Read(x: IMeasure): Integer => x.Size;
+    Probe(x: Small): Integer => x.Read;
+    Other(x: Wide): Integer => Read(x);
+    Sum(x: IPoint): Integer => x.X + x.Y;
+    Total(x: Pair): Integer => x.Sum;
+    Position(x: Point): Integer => Sum(x);
+}

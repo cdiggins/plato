@@ -1,0 +1,180 @@
+// A nominal implementation produces one specialization of each interface
+// receiver method. A stored member also supplies a free getter for callers
+// whose receiver type is not yet known when the C++ template is written.
+type CpuImplementation { Contract: String; Receiver: String; Members: Array<String>; }
+type CpuContracts { Bindings: Array<CpuImplementation>; Getters: Array<CpuGetter>; Valid: Boolean; }
+
+library CpuInterfaces
+{
+    CpuImplements(items: Array<CpuImplementation>, contract: String, receiver: String): Boolean
+    {
+        foreach (var item in items)
+            if (item.Contract == contract && item.Receiver == receiver) return true;
+        return false;
+    }
+
+    // Explicit implementations remain calls inside a specialized body.
+    // Stored members are read directly before method lookup.
+    CpuContractCall(tree: SyntaxTree, name: String, args: Array<CpuOperand>, scope: CpuScope): Boolean
+    {
+        if (scope.Values.Count > 0 || args.Count != 1 || scope.Children.Count < 3) return false;
+        var contract = tree.CpuWord(NodeIndex(scope.Children.At(0) - 1));
+        foreach (var item in scope.Methods.Contracts)
+            if (item.Contract == contract && item.Receiver == args.At(0).Kind
+                && item.Members.CpuVariableIndex(name) >= 0) return true;
+        return false;
+    }
+
+    CpuMethodReceivers(tree: SyntaxTree, method: NodeIndex, items: Array<CpuImplementation>): Array<CpuImplementation>
+    {
+        var types = new List<CpuImplementation>();
+        if (items.Count == 0) return types.Freeze();
+        var ids = tree.BootChildrenOf(method.Value);
+        if (ids.Count < 3) return types.Freeze();
+        var name = tree.CpuWord(NodeIndex(ids.At(0) - 1));
+        foreach (var item in items)
+            if (item.Contract == name) types = types.Add(item);
+        return types.Freeze();
+    }
+
+    // Specializing a body must not make an undeclared concrete field
+    // available on the interface. Validate projections before substitution.
+    CpuLicensedBody(tree: SyntaxTree, method: NodeIndex, instance: CpuImplementation): Boolean
+    {
+        var fields = tree.BootChildrenOf(method.Value);
+        var name = tree.BootCaseName(fields.At(0));
+        var i = tree.Nodes.At(method.Value - 1).First;
+        while (i < method.Value)
+        {
+            if (tree.Nodes.At(i).Kind == "Name" && tree.BootCaseName(i) == name)
+            {
+                if (tree.Nodes.At(i + 1).Kind == "Member")
+                {
+                    if (instance.Members.CpuVariableIndex(tree.CpuLabel(NodeIndex(i + 1))) < 0) return false;
+                }
+                else if (tree.Nodes.At(i + 1).Kind == "Call")
+                {
+                    var args = tree.BootChildrenOf(i + 1);
+                    if (args.Count != 2 || instance.Members.CpuVariableIndex(tree.BootCaseName(args.At(0))) < 0) return false;
+                }
+                else return false;
+            }
+            i = i + 1;
+        }
+        return true;
+    }
+
+    CpuInterfaceGetter(tree: SyntaxTree, name: String, args: Array<CpuOperand>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (args.Count != 1) return invalid;
+        var owner = args.At(0);
+        var result = scope.Methods.Receivers.CpuFieldType(owner.Kind, name);
+        if (result == "") return invalid;
+        foreach (var instance in scope.Methods.Contracts)
+        {
+            if (instance.Receiver == owner.Kind && instance.Members.CpuVariableIndex(name) >= 0)
+            {
+                if (scope.Children.Count >= 3 && tree.BootCaseName(scope.Children.At(0) - 1) == instance.Contract)
+                    return name.CpuFunctionName(scope.Methods.Receivers).CpuRetainedCall(args, result);
+                var text = [owner.Text, ".", name.CpuIdentifier].CoreCppJoin;
+                return CpuOperand(result, text, owner.Cost + 1, owner.Expanded);
+            }
+        }
+        return invalid;
+    }
+
+    CpuHasImplementation(tree: SyntaxTree, name: String, receiver: String, result: String, slots: Array<Integer>): Boolean
+    {
+        var pos = name.BootNameHash(slots.Count);
+        while (slots.At(pos) != 0)
+        {
+            var id = NodeIndex(slots.At(pos) - 1);
+            if (tree.CpuWord(id) == name)
+            {
+                var ids = tree.BootChildrenOf(id.Value);
+                if (ids.Count == 3 && tree.BootDeclaredSimpleType(ids.At(0) - 1) == receiver
+                    && tree.BootDeclaredSimpleType(ids.At(1)) == result) return true;
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        return false;
+    }
+
+    // Restrict this path to unary scalar requirements fulfilled by a
+    // field or a library method on a concrete, non-generic product.
+    CpuReadImplementation(tree: SyntaxTree, contract: NodeIndex, record: CpuRecord,
+        receivers: CpuReceivers, slots: Array<Integer>): CpuImplementation
+    {
+        var invalid = CpuImplementation("", "", new List<String>().Freeze());
+        if (record.Parameters.Count > 0 || record.Cases.Count > 0) return invalid;
+        var members = new List<String>();
+        foreach (var member in tree.BootChildrenOf(contract.Value))
+        {
+            if (tree.Nodes.At(member).Kind != "Method") return invalid;
+            var signature = tree.BootChildrenOf(member);
+            if (signature.Count != 2 || tree.BootCaseName(signature.At(0) - 1) != "Self") return invalid;
+            var name = tree.CpuWord(NodeIndex(member));
+            var result = tree.BootDeclaredSimpleType(signature.At(1));
+            if (result.CpuScalarType == "") return invalid;
+            var stored = receivers.CpuFieldType(record.Name, name);
+            if (stored == "")
+            {
+                if (!tree.CpuHasImplementation(name, record.Name, result, slots)) return invalid;
+            }
+            else if (stored != result) return invalid;
+            members = members.Add(name);
+        }
+        return CpuImplementation(tree.BootSumName(contract.Value), record.Name, members.Freeze());
+    }
+
+    // The free getters follow record and field order, independently of
+    // the order in which the requirements appeared on the interface.
+    CpuFreeGetters(record: CpuRecord, instance: CpuImplementation, receivers: CpuReceivers): Array<CpuGetter>
+    {
+        var getters = new List<CpuGetter>();
+        foreach (var field in record.Fields)
+        {
+            if (instance.Members.CpuVariableIndex(field.Name) >= 0)
+            {
+                var spelling = field.Name.CpuFunctionName(receivers);
+                var signature = [field.CpuStoredKind.CpuStorageType, " ", spelling, "(", record.Name, " self)"].CoreCppJoin;
+                var body = ["self.", field.Name.CpuIdentifier].CoreCppJoin;
+                getters = getters.Add(CpuGetter(signature, body, false, false));
+            }
+        }
+        return getters.Freeze();
+    }
+
+    CpuContractsFor(tree: SyntaxTree, roots: Array<Integer>, receivers: CpuReceivers, slots: Array<Integer>): CpuContracts
+    {
+        var bindings = new List<CpuImplementation>();
+        var getters = new List<CpuGetter>();
+        var invalid = CpuContracts(new List<CpuImplementation>().Freeze(), new List<CpuGetter>().Freeze(), false);
+        var concepts = tree.BootConcepts;
+        if (concepts.Count == 0) return CpuContracts(invalid.Bindings, invalid.Getters, true);
+        foreach (var concept in concepts)
+            if (tree.Tokens.At(tree.Nodes.At(concept).Anchor + 2).Text != "{") return invalid;
+        foreach (var root in roots)
+        {
+            if (tree.Nodes.At(root).Kind == "Type")
+            {
+                var ids = tree.BootChildrenOf(root);
+                var count = tree.BootHeaderCount(ids);
+                if (count > 0)
+                {
+                    var index = receivers.CpuGroup(tree.CpuLabel(NodeIndex(root)));
+                    if (index < 0 || count != 1) return invalid;
+                    var record = receivers.Groups.At(index);
+                    var contract = tree.BootConceptId(concepts, ids.At(0));
+                    if (contract < 0 || tree.Nodes.At(ids.At(0)).First != ids.At(0)) return invalid;
+                    var instance = tree.CpuReadImplementation(NodeIndex(contract), record, receivers, slots);
+                    if (instance.Contract == "") return invalid;
+                    bindings = bindings.Add(instance);
+                    getters = getters.AddRange(record.CpuFreeGetters(instance, receivers));
+                }
+            }
+        }
+        return CpuContracts(bindings.Freeze(), getters.Freeze(), true);
+    }
+}

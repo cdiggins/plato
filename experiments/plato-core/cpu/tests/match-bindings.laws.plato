@@ -1,0 +1,21 @@
+library CpuMatchBindingLaws
+{
+    CpuBindingSurvives(name: String): Boolean
+    {
+        var source = ["library L { F(x: Integer, p: Item):Integer { var y = Item.Some(x); ",
+            "return match(p) { Some(", name, ") => match(y) { Some(a) => a; Empty => 0; }; Empty => 1; }; } }"].CoreCppJoin;
+        var tree = source.ToBytes.ParseSource;
+        var local = -1;
+        foreach (var i in tree.Nodes.Count.Range)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Local") local = i;
+            if (node.Kind == "Arm" && tree.BootCaseName(i) == "Some" && tree.BootArmBinds(NodeIndex(i), name))
+                return local >= 0 && tree.CpuSafeArmBinding(NodeIndex(local), NodeIndex(i));
+        }
+        return false;
+    }
+
+    Law_CpuMoveAvoidsShadowing(): Boolean
+        => "v".CpuBindingSurvives && !"x".CpuBindingSurvives && !"y".CpuBindingSurvives;
+}

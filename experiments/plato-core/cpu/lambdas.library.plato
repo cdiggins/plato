@@ -201,7 +201,7 @@ library CpuLambdas
             if (kind == "") return invalid;
             return name.CpuFunctionName(receivers).CpuExplicitCall(actual, kind, bindings);
         }
-        var result = tree.CpuMatchMethod(fields, actual, receivers);
+        var result = tree.CpuMatchMethod(fields, actual, scope.Methods);
         if (result.Result == "") return invalid;
         if (dependent || body.NodeIn(tree).Kind == "Block" || result.DependentResult)
             return tree.CpuKeepCall(method, actual, result.Result, receivers);
