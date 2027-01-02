@@ -65,12 +65,18 @@ library BootBuilderScope
 
     BootRepeatsFreeze(tree: SyntaxTree, first: Integer, links: Array<Integer>, owner: Integer, use: Integer): Boolean
     {
+        var child = use;
         var j = links.At(use - first);
         while (tree.Nodes.At(j).First > owner)
         {
             var kind = tree.Nodes.At(j).Kind;
             if (kind == "Return") return false;
-            if (kind == "While" || kind == "For" || kind == "DoWhile" || kind == "ForEach") return true;
+            if (kind == "While" || kind == "DoWhile") return true;
+            // Collection and initializer run once per loop entry. An outer
+            // loop may still repeat that entry. The final child is the body.
+            if (kind == "ForEach" && child == j - 1) return true;
+            if (kind == "For" && tree.Nodes.At(child).Kind != "ForInit") return true;
+            child = j;
             j = links.At(j - first);
         }
         return false;

@@ -6,6 +6,12 @@ library BootBuilderLaws
     BootBuilderBody(body: String): String
         => BootBuilderDiagnostic(CoreCppJoin(["library L { F(): Integer { var xs = new List<Integer>(); ", body, " } }"]));
 
+    Law_CoreBootBuilderLoopEntry(): Boolean
+        => BootBuilderBody("foreach (var x in xs.Freeze()) { } return 0;") == ""
+            && BootBuilderBody("for (var n = xs.Freeze().Count; n > 0; n = n - 1) { } return 0;") == ""
+            && BootBuilderBody("foreach (var x in 3.Range) { var ys = xs.Freeze(); } return 0;") == "single consumption outside a repeating loop"
+            && BootBuilderBody("while (true) { foreach (var x in xs.Freeze()) { } } return 0;") == "single consumption outside a repeating loop";
+
     Law_CoreBootBuilderShapes(): Boolean
         => BootBuilderDiagnostic("type Bad { X: Buffer<Integer>; }") == "LINT006: field without a builder"
             && BootBuilderDiagnostic("type Bad = Empty | Value(X: List<Integer>);") == "LINT006: field without a builder"
