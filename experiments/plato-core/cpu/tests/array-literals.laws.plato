@@ -2,14 +2,10 @@ library CpuArrayLiteralLaws
 {
     Law_CpuArrayOrder(): Boolean
     {
-        var tree = "[[1,2], [3]]".ToBytes.ParseFormula;
-        var root = NodeIndex(tree.Nodes.Count - 1);
-        var order = tree.CpuArrayOrderOf(root);
-        var ids = tree.BootChildrenOf(root.Value);
-        if (ids.Count != 2 || order.Ranks.Count < 3) return false;
-        return order.Ranks.At(root.NodeIn(tree).Anchor - order.First.Value) == 0
-            && order.Ranks.At(tree.Nodes.At(ids.At(0)).Anchor - order.First.Value) == 1
-            && order.Ranks.At(tree.Nodes.At(ids.At(1)).Anchor - order.First.Value) == 2;
+        var q = FromCharacters([34.ToCharacter]);
+        var source = ["@+ ", q, "@-@+", q, " @= @+ @- @- @+ @-"].CoreCppJoin;
+        return CpuLeaf("Integer", source).CpuNumberArrays.Text ==
+            ["0 ", q, "@-@+", q, " 0 1 1 0 2 2"].CoreCppJoin;
     }
 
     Law_CpuArrayTypes(): Boolean

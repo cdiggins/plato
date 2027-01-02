@@ -1,0 +1,28 @@
+primitive Integer { }
+primitive Boolean { }
+primitive String { }
+primitive Array<T> { }
+
+library Intrinsics {
+    At(xs: Array<$T>, index: Integer): $T;
+}
+
+library ArrayExamples {
+    Make(i: Integer): Array<Integer> => [default, i];
+    Empty(): Array<Integer> => default;
+    Keep(xs: Array<Integer>): Array<Integer> => xs;
+    Echo(): Array<Integer> => Keep(default);
+    Front(xs: Array<Integer>): Integer => xs[0];
+    Pick(): Integer => Front([default]);
+    Read(i: Integer): Integer => Make(i)[1];
+    Both(i: Integer): Array<Array<Integer>> => [Make(i), Make(3)];
+    Choose(b: Boolean): Array<Integer> => b ? Make(1) : [2];
+    Folded(): Array<Integer> => false ? [1] : [2];
+    Markers(): Array<String> => ["@+", "@=", "@-"];
+    Nested(): Array<Array<Integer>> => [[], default, [1, default]];
+    Local(i: Integer): Integer {
+        var xs = [default, i];
+        var ys = Make(xs[1]);
+        return ys[1];
+    }
+}

@@ -78,19 +78,21 @@ library CpuScalarExpressions
     }
 
     CpuExpression(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
-        => tree.CpuExpression(id, scope, id);
+        => tree.CpuExpression(id, scope, id, "");
 
     // Only grouping and the value arms of a conditional preserve the
     // outer expression's target. Calls, guards and operators start afresh.
-    CpuExpression(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, root: NodeIndex): CpuOperand
+    CpuExpression(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, root: NodeIndex, expected: String): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var node = id.NodeIn(tree);
         var token = node.AnchorToken.TokenIn(tree);
         var kind = node.Kind;
-        if (kind == "Array") return tree.CpuArrayLiteral(id, scope, root);
+        if (kind == "Array")
+            return tree.CpuArrayLiteral(id, scope, expected == "" ? tree.CpuTargetKind(root, scope) : expected);
         if (kind == "Literal") return tree.Source.CpuLiteral(token);
-        if (kind == "Name" && token.Text == "default") return tree.CpuDefault(root, scope);
+        if (kind == "Name" && token.Text == "default")
+            return CpuDefaultValue(expected == "" ? tree.CpuTargetKind(root, scope) : expected, scope);
         if (kind == "Name") return tree.CpuParameter(scope, token.Text);
         if (kind == "Match") return tree.CpuMatchBody(id, scope);
         if (kind == "Member")
@@ -105,7 +107,7 @@ library CpuScalarExpressions
             return tree.CpuReadFields(id, scope);
         }
         var ids = tree.BootChildrenOf(id.Value);
-        if (kind == "Group" && ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), scope, root);
+        if (kind == "Group" && ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), scope, root, expected);
         if (kind == "Conditional" && ids.Count == 3)
         {
             // A default Boolean renders as false, but unlike a Boolean
@@ -113,8 +115,8 @@ library CpuScalarExpressions
             var test = tree.BootUngroup(NodeIndex(ids.At(0)));
             var implicit = test.NodeIn(tree).Kind == "Name" && tree.CpuWord(test) == "default";
             var guard = implicit ? CpuLeaf("Boolean", "false") : tree.CpuExpression(test, scope);
-            var yes = tree.CpuExpression(NodeIndex(ids.At(1)), scope, root);
-            var no = tree.CpuExpression(NodeIndex(ids.At(2)), scope, root);
+            var yes = tree.CpuExpression(NodeIndex(ids.At(1)), scope, root, expected);
+            var no = tree.CpuExpression(NodeIndex(ids.At(2)), scope, root, expected);
             if (guard.Kind != "Boolean" || yes.Kind == "" || yes.Kind != no.Kind) return invalid;
             var left = yes.Text;
             var right = no.Text;

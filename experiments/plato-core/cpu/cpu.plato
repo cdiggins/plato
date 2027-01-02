@@ -20,7 +20,7 @@ type CpuRecord {
 type CpuBindings { Variables: Array<String>; Values: Array<String>; Valid: Boolean; }
 type CpuGetter { Signature: String; Body: String; IsBlock: Boolean; IsTemplate: Boolean; }
 // The empty result denotes an inapplicable overload.
-type CpuMethodMatch { Result: String; IsTemplate: Boolean; }
+type CpuMethodMatch { Result: String; Cost: Integer; DependentResult: Boolean; }
 type CpuProjection { Receiver: String; Getter: CpuGetter; }
 type CpuArtifact { Name: Bytes; Content: Bytes; }
 // The sorted application nodes and their one-based layout positions are

@@ -4,6 +4,8 @@ type BootOverloadScore = Ranked(Cost: Integer, ResultType: String) | Inapplicabl
 
 library BootOverloadResults
 {
+    BootGenericCost(): Integer => 2;
+
     BootOverloadLimit(arity: Integer): Integer => arity * 5 + 1;
 
     BootTrialCost(score: BootOverloadScore, best: Integer): Integer
@@ -68,7 +70,7 @@ library BootOverloadResults
                 while (first < i && tree.BootVariable(NodeIndex(fields.At(first) - 1)) != variable)
                     first = first + 1;
                 formal = actual.At(first);
-                if (first == i) cost = cost + 2;
+                if (first == i) cost = cost + BootGenericCost();
                 if (output == variable) result = formal;
             }
             else if (!tree.BootConcreteValue(formal, calls)) return BootOverloadScore.Undetermined;

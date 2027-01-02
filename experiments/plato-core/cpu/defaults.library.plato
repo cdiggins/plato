@@ -12,9 +12,8 @@ library CpuDefaults
         return tree.CpuFormalKind(NodeIndex(target), scope.Methods.Receivers);
     }
 
-    CpuDefault(tree: SyntaxTree, root: NodeIndex, scope: CpuScope): CpuOperand
+    CpuDefaultValue(kind: String, scope: CpuScope): CpuOperand
     {
-        var kind = tree.CpuTargetKind(root, scope);
         if (kind == "Integer" || kind == "Character") return CpuLeaf(kind, "0");
         if (kind == "Boolean") return CpuLeaf(kind, "false");
         if (kind == "Number") return CpuLeaf(kind, "0.0");

@@ -1,0 +1,28 @@
+primitive Integer {}
+primitive Boolean {}
+primitive String {}
+primitive Number {}
+library Ranking {
+    Pick(n: Integer, x: $T): Boolean => true;
+    Pick(n: Integer, x: Integer): Integer => x;
+    Keep(n: Integer, x: $T): $T => x;
+    Keep(n: Integer, x: Boolean): Integer => n;
+    More(n: Integer, a: $A, b: $B): Boolean => false;
+    More(n: Integer, a: $A, b: $A): Integer => n;
+    Even(n: Integer, a: $A, b: Integer): Boolean => false;
+    Even(n: Integer, a: Integer, b: $B): Integer => n;
+    Float(n: Integer, x: Number): Integer => n;
+    Float(n: Integer, x: $T): Boolean => true;
+    Number(x:Integer):Number => 0.0;
+    Even(n: Integer, a: Integer, b: Integer): Integer => n;
+    Later(n: Integer): Integer => Even(n,n,n);
+    Good(n: Integer): Integer => Pick(n,n);
+    GoodKeep(n: Integer): Integer => Keep(n,true);
+    Member(n: Integer): Integer => n.Pick(n);
+    Named(n: Integer): Integer => Pick(x: n, n: n);
+    Other(n: Integer): Boolean => Pick(n,true);
+    Inferred(n: Integer,x: String): String => Keep(n,x);
+    Repeat(n: Integer): Integer => More(n,n,n);
+    Distinct(n: Integer): Boolean => More(n,n,true);
+    Cheaper(n: Integer): Boolean => Float(n,n);
+}

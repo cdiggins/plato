@@ -17,7 +17,7 @@ library CpuBlocks
         if (group >= 0 && receivers.Groups.At(group).Arguments.Count > 0)
             return scope.Bindings.Variables.Count == 0 ? value.Kind : receivers.CpuBoundKind(value.Kind, scope.Bindings);
         var typeName = value.Kind.CpuStorageType;
-        if (typeName != value.Kind || tree.CpuReadOrigin(id, scope) == "") return typeName;
+        if (value.Kind.CpuArrayKind || typeName != value.Kind || tree.CpuReadOrigin(id, scope) == "") return typeName;
         foreach (var target in scope.Writes)
             if (target == name || target == value.Text) return typeName;
         return ["const ", typeName, "&"].CoreCppJoin;
@@ -81,13 +81,14 @@ library CpuBlocks
             {
                 if (last && node.Kind != "Return") return invalid;
                 if (!last && node.Kind != "Local" && node.Kind != "TypedLocal") return invalid;
-                var value = tree.CpuExpression(NodeIndex(index - 1), scope);
+                var expression = NodeIndex(index - 1);
+                var value = last ? tree.CpuReturnStatement(expression, scope, indent) : tree.CpuExpression(expression, scope);
                 if (value.Kind == "") return invalid;
                 marks = marks.AddRange(value.Expanded);
                 if (last)
                 {
                     if (value.Kind != result) return invalid;
-                    parts = parts.Add(indent).Add("return ").Add(value.Text).Add(";").Add(nl);
+                    parts = parts.Add(value.Text);
                 }
                 else
                 {

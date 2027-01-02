@@ -1,3 +1,5 @@
+type CpuMatchRendering { Value: CpuOperand; IsSwitch: Boolean; }
+
 library CpuSumExpressions
 {
     // The case belongs to a named sum, never to a value with that type.
@@ -75,12 +77,36 @@ library CpuSumExpressions
         return read.Expanded.Count == 0 ? read : invalid;
     }
 
-    // Match lowering follows declaration order, including its final
-    // default arm. A two-case match remains a conditional expression.
+    // A returned, closed match with several tests uses a switch. Nested
+    // values retain the conditional chain, including local initializers.
     CpuMatchBody(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
     {
-        var invalid = CpuLeaf("", "");
-        if (scope.Values.Count > 0 || id.Value != scope.Children.At(scope.Children.Count - 1)) return invalid;
+        var body = NodeIndex(scope.Children.At(scope.Children.Count - 1));
+        var root = tree.BootUngroup(body).Value == id.Value;
+        var result = tree.CpuRenderMatch(id, scope, root ? "    " : "");
+        if (!result.IsSwitch) return result.Value;
+        var nl = CpuBlockNewline();
+        return CpuLeaf(result.Value.Kind, [nl, "{", nl, result.Value.Text, "}"].CoreCppJoin);
+    }
+
+    CpuReturnStatement(tree: SyntaxTree, value: NodeIndex, scope: CpuScope, indent: String): CpuOperand
+    {
+        var inner = tree.BootUngroup(value);
+        var result = inner.NodeIn(tree).Kind == "Match"
+            ? tree.CpuRenderMatch(inner, scope, indent)
+            : CpuMatchRendering(tree.CpuExpression(value, scope), false);
+        var item = result.Value;
+        if (result.IsSwitch || item.Kind == "") return item;
+        var text = [indent, "return ", item.Text, ";", CpuBlockNewline()].CoreCppJoin;
+        return CpuOperand(item.Kind, text, item.Cost, item.Expanded);
+    }
+
+    // Nonempty indentation marks a return site. A switch already contains
+    // its own returns, while a conditional still needs the outer return.
+    CpuRenderMatch(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, indent: String): CpuMatchRendering
+    {
+        var invalid = CpuMatchRendering(CpuLeaf("", ""), false);
+        if (scope.Values.Count > 0) return invalid;
         var ids = tree.BootChildrenOf(id.Value);
         var subject = NodeIndex(ids.At(0));
         if (subject.NodeIn(tree).Kind != "Name") return invalid;
@@ -101,7 +127,7 @@ library CpuSumExpressions
             values = values.Add(value.Text);
         }
         var items = values.Freeze();
-        if (items.Count == 2 || record.Arguments.Count > 0)
+        if (indent == "" || items.Count == 2 || record.Arguments.Count > 0)
         {
             var choice = new List<String>();
             foreach (var i in (items.Count - 1).Range)
@@ -109,16 +135,16 @@ library CpuSumExpressions
                     .Add(") ? ").Add(items.At(i)).Add(" : ");
             choice = choice.Add(items.At(items.Count - 1));
             foreach (var i in (items.Count - 1).Range) choice = choice.Add(")");
-            return CpuLeaf(result, choice.Freeze().CoreCppJoin);
+            return CpuMatchRendering(CpuLeaf(result, choice.Freeze().CoreCppJoin), false);
         }
         var nl = CpuBlockNewline();
-        var parts = new List<String>().Add(nl).Add("{").Add(nl).Add("    switch (").Add(input.Text).Add(".Kind)").Add(nl).Add("    {").Add(nl);
+        var parts = new List<String>().Add(indent).Add("switch (").Add(input.Text).Add(".Kind)").Add(nl).Add(indent).Add("{").Add(nl);
         foreach (var i in items.Count.Range)
         {
-            if (i == items.Count - 1) parts = parts.Add("        default");
-            else parts = parts.Add("        case ").Add(record.CpuTag(record.Cases.At(i)));
+            if (i == items.Count - 1) parts = parts.Add(indent).Add("    default");
+            else parts = parts.Add(indent).Add("    case ").Add(record.CpuTag(record.Cases.At(i)));
             parts = parts.Add(": return ").Add(items.At(i)).Add(";").Add(nl);
         }
-        return CpuLeaf(result, parts.Add("    }").Add(nl).Add("}").Freeze().CoreCppJoin);
+        return CpuMatchRendering(CpuLeaf(result, parts.Add(indent).Add("}").Add(nl).Freeze().CoreCppJoin), true);
     }
 }

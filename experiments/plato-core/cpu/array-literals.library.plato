@@ -1,45 +1,5 @@
-type CpuArrayOrder { First: TokenIndex; Ranks: Array<Integer>; }
-
 library CpuArrayLiterals
 {
-    // The writer numbers nonempty allocations in source order, including
-    // the outer array before its children. Syntax nodes are in postorder.
-    CpuArrayOrderOf(tree: SyntaxTree, body: NodeIndex): CpuArrayOrder
-    {
-        var first = tree.Tokens.Count;
-        var last = -1;
-        var i = body.NodeIn(tree).First;
-        while (i <= body.Value)
-        {
-            var node = tree.Nodes.At(i);
-            if (node.Kind == "Array" && node.First < i)
-            {
-                if (node.Anchor < first) first = node.Anchor;
-                if (node.Anchor > last) last = node.Anchor;
-            }
-            i = i + 1;
-        }
-        if (last <= first) return CpuArrayOrder(TokenIndex(first), new List<Integer>().Freeze());
-        var ranks = new Buffer<Integer>(last - first + 1);
-        i = body.NodeIn(tree).First;
-        while (i <= body.Value)
-        {
-            var node = tree.Nodes.At(i);
-            if (node.Kind == "Array" && node.First < i) ranks = ranks.Set(node.Anchor - first, 1);
-            i = i + 1;
-        }
-        var rank = 0;
-        foreach (var j in ranks.Count.Range)
-        {
-            if (ranks.At(j) != 0)
-            {
-                ranks = ranks.Set(j, rank);
-                rank = rank + 1;
-            }
-        }
-        return CpuArrayOrder(TokenIndex(first), ranks.Freeze());
-    }
-
     CpuArrayKind(kind: String): Boolean => kind.Count > 7 && kind.Substring(0, 6) == "Array<";
 
     CpuArrayItem(kind: String): String
@@ -52,36 +12,114 @@ library CpuArrayLiterals
         return "";
     }
 
-    CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, root: NodeIndex): CpuOperand
+    // An otherwise unresolved default or empty literal can inherit an
+    // array type when every candidate agrees on this parameter.
+    CpuArrayArgument(tree: SyntaxTree, name: String, index: Integer, arity: Integer,
+        id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var root = tree.BootUngroup(id);
+        var kind = root.NodeIn(tree).Kind;
+        if (kind != "Array" && kind != "Conditional" && !(kind == "Name" && tree.CpuWord(root) == "default"))
+            return invalid;
+        var slots = scope.Methods.Slots;
+        var pos = name.BootNameHash(slots.Count);
+        var expected = "";
+        while (slots.At(pos) != 0)
+        {
+            var method = NodeIndex(slots.At(pos) - 1);
+            if (tree.CpuWord(method) == name)
+            {
+                var fields = tree.BootChildrenOf(method.Value);
+                if (tree.CpuMethodArity(fields) == arity)
+                {
+                    var element = tree.CpuArrayElement(NodeIndex(fields.At(index) - 1));
+                    if (element == "" || (expected != "" && expected != element.CpuArrayType)) return invalid;
+                    expected = element.CpuArrayType;
+                }
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        return expected == "" ? invalid : tree.CpuExpression(root, scope, root, expected);
+    }
+
+    CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, expected: String): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var ids = tree.BootChildrenOf(id.Value);
         if (ids.Count == 0)
         {
-            var kind = tree.CpuTargetKind(root, scope);
-            if (!kind.CpuArrayKind) return invalid;
-            return CpuLeaf(kind, ["plato::", kind, "{ nullptr, 0 }"].CoreCppJoin);
+            if (!expected.CpuArrayKind) return invalid;
+            return CpuLeaf(expected, ["plato::", expected, "{ nullptr, 0 }"].CoreCppJoin);
         }
-        if (scope.Inlining.Depth > 1) return invalid;
-        var order = scope.Inlining.Literals;
-        var rank = order.Ranks.Count == 0 ? 0 : order.Ranks.At(id.NodeIn(tree).Anchor - order.First.Value);
-        var pointer = ["_lit", rank.DecimalText].CoreCppJoin;
+        // Without a contextual type, use a known sibling to resolve
+        // defaults and empty nested arrays, even before that sibling.
+        var itemKind = expected.CpuArrayItem;
+        var seed = invalid;
+        var index = 0;
+        while (index < ids.Count && itemKind == "")
+        {
+            seed = tree.CpuExpression(NodeIndex(ids.At(index)), scope);
+            itemKind = seed.Kind;
+            index = index + 1;
+        }
+        if (itemKind.CpuScalarType == "" && !itemKind.CpuArrayKind) return invalid;
+        var element = itemKind.CpuStorageType;
+        var kind = itemKind.CpuArrayType;
         var size = ids.Count.DecimalText;
-        var first = tree.CpuExpression(NodeIndex(ids.At(0)), scope);
-        if (first.Kind.CpuScalarType == "" && !first.Kind.CpuArrayKind) return invalid;
-        var element = first.Kind.CpuStorageType;
-        var kind = first.Kind.CpuArrayType;
-        var text = new List<String>().AddRange(["([&]() -> plato::", kind, " { ", element, "* ", pointer,
-            " = plato::arena_alloc<", element, ">(", size, "); "]);
+        var text = new List<String>().AddRange(["([&]() -> plato::", kind, " { ", element,
+            "* _lit@+ = plato::arena_alloc<", element, ">(", size, "); "]);
         var marks = new List<NodeIndex>();
         foreach (var i in ids.Count.Range)
         {
-            var item = i == 0 ? first : tree.CpuExpression(NodeIndex(ids.At(i)), scope);
-            if (item.Kind != first.Kind) return invalid;
+            var child = NodeIndex(ids.At(i));
+            var item = i == index - 1 ? seed : tree.CpuExpression(child, scope, child, itemKind);
+            if (item.Kind != itemKind) return invalid;
             marks = marks.AddRange(item.Expanded);
-            text = text.Add(pointer).Add("[").Add(i.DecimalText).Add("] = ").Add(item.Text).Add("; ");
+            text = text.Add("_lit@=[").Add(i.DecimalText).Add("] = ").Add(item.Text).Add("; ");
         }
-        var result = text.AddRange(["return plato::make_array(", pointer, ", ", size, "); }())"]).Freeze().CoreCppJoin;
+        var result = text.AddRange(["return plato::make_array(_lit@-, ", size, "); }())"]).Freeze().CoreCppJoin;
         return CpuOperand(kind, result, CpuExpensive(), marks.Freeze());
+    }
+
+    // Inlining can copy an allocation or remove a whole branch. Assign
+    // names only after both operations. Outside quoted tokens, @+ opens
+    // a literal, @= uses its pointer and @- closes it on the final read.
+    CpuNumberArrays(body: CpuOperand): CpuOperand
+    {
+        var text = body.Text;
+        var i = 0;
+        while (i < text.Count && text.At(i).ToInteger != 64) i = i + 1;
+        if (i == text.Count) return body;
+        var source = text.ToBytes;
+        var parents = new List<Integer>();
+        var active = -1;
+        var parts = new List<String>();
+        var start = 0;
+        i = 0;
+        while (i < source.Count)
+        {
+            if (source.At(i) == 34) i = source.ReadSyntaxToken(i).End;
+            else if (source.At(i) != 64) i = i + 1;
+            else
+            {
+                if (i + 1 >= source.Count) return CpuLeaf("", "");
+                var mark = text.Substring(i, 2);
+                if (mark == "@+")
+                {
+                    parents = parents.Add(active);
+                    active = parents.Count - 1;
+                }
+                else if (active < 0 || (mark != "@-" && mark != "@=")) return CpuLeaf("", "");
+                parts = parts.Add(text.Substring(start, i - start)).Add(active.DecimalText);
+                if (mark == "@-") active = parents.At(active);
+                i = i + 2;
+                start = i;
+            }
+        }
+        if (active >= 0) return CpuLeaf("", "");
+        if (start == 0) return body;
+        var result = parts.Add(text.Substring(start, text.Count - start)).Freeze().CoreCppJoin;
+        return CpuOperand(body.Kind, result, body.Cost, body.Expanded);
     }
 }

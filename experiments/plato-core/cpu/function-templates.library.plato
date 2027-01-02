@@ -36,9 +36,10 @@ library CpuFunctionTemplates
     // Keep the actual result kind for downstream projections and checks.
     CpuMatchMethod(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>, receivers: CpuReceivers): CpuMethodMatch
     {
-        var invalid = CpuMethodMatch("", false);
+        var invalid = CpuMethodMatch("", 0, false);
         if (tree.CpuMethodArity(fields) != args.Count) return invalid;
         var bindings = CpuInitialBindings();
+        var cost = 0;
         foreach (var i in args.Count.Range)
         {
             var id = NodeIndex(fields.At(i) - 1);
@@ -50,12 +51,25 @@ library CpuFunctionTemplates
             else
             {
                 if (i == 0 && formal.CpuVariableKind) return invalid;
+                // Solver.MatchArg charges only for a fresh bare variable.
+                // Applied types unify as a whole at the exact-match tier.
+                if (formal.CpuVariableKind && bindings.Variables.CpuVariableIndex(formal) < 0) cost = cost + BootGenericCost();
                 bindings = receivers.CpuBindPattern(formal, args.At(i).Kind, bindings);
                 if (!bindings.Valid) return invalid;
             }
         }
         var result = tree.CpuFormalKind(NodeIndex(fields.At(args.Count)), receivers);
-        if (bindings.Variables.Count == 0) return CpuMethodMatch(result, false);
-        return CpuMethodMatch(receivers.CpuBoundKind(result, bindings), true);
+        if (bindings.Variables.Count == 0) return CpuMethodMatch(result, cost, false);
+        // Concrete return types allow ordinary expression inlining. A
+        // template-dependent return keeps its call even when now grounded.
+        var output = fields.At(args.Count);
+        var pos = tree.Nodes.At(output).First;
+        while (pos <= output)
+        {
+            if (tree.BootVariable(NodeIndex(pos)) != "")
+                return CpuMethodMatch(receivers.CpuBoundKind(result, bindings), cost, true);
+            pos = pos + 1;
+        }
+        return CpuMethodMatch(result, cost, false);
     }
 }

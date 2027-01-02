@@ -240,6 +240,11 @@ def check_writer(writer, build, cli):
         "calls": "Constant() == 7 && Tiny(4) == 5 && Form(2) == 4 && Chained(2) && Lower(true, true)",
         "ordered": "PickMark(Mark{3}) == 3 && Again(1.0) == 1.5 && Choice(true, 2.0, 3.0) == 2.0",
         "escape": "main_(Surface{11}) == 11",
+        "array-inline": ("At(Make(5), 1) == 5 && ToCount(Empty()) == 0 && ToCount(Echo()) == 0"
+                         " && Pick() == 0 && Read(9) == 9 && At(At(Both(8), 1), 1) == 3"
+                         " && At(Choose(false), 0) == 2 && At(Folded(), 0) == 2"
+                         " && At(Markers(), 1).size() == 2 && ToCount(At(Nested(), 1)) == 0"
+                         " && At(At(Nested(), 2), 1) == 0 && Local(6) == 6"),
         "array-literals": ("At(Items(8), 1) == 8 && ToCount(None()) == 0 && At(Pair(3.5), 1) == 2.5"
                            " && At(At(Table(4), 1), 0) == 4 && At(Select(false), 0) == 2"
                            " && Direct(2) == 7 && Read(1) == 2 && Choose(1).size() == 2 && Size(5) == 2"),
@@ -271,6 +276,9 @@ def check_writer(writer, build, cli):
                            " && Peek(Box<int32_t>{7}) == 7 && Duplicate(Box<bool>{true}).Value"
                            " && Select(true, 1, 3) == 3 && Select(false, 1, 3) == 1 && Via(0, 2) == 2"
                            " && Concrete(Box<int32_t>{8}, false) == 8"),
+        "ranking": ("Good(7) == 7 && GoodKeep(6) == 6 && Member(3) == 3 && Named(5) == 5"
+                    " && Other(2) && Repeat(9) == 9 && !Distinct(8) && Cheaper(4) && Later(1) == 1"
+                    ' && Inferred(1, String(u"hi", 2)) == String(u"hi", 2)'),
         "generic-functions": ("KeepNumber(9) == 9 && Right(4) && Pick(true) == 3 && Pick(false) == 5"
                               " && GetPoint(Point{7}).X == 7 && Choose(true, Point{1}, Point{2}).X == 1"
                               " && Tag(6, false) == 6 && Last(0, false, 8) == 8"),
@@ -296,6 +304,9 @@ def check_writer(writer, build, cli):
         "defaults": ("Zero() == 0 && Empty().empty() && !Falsehood() && Initial() == 0.0 && First() == 0"
                      " && F(false, Point{4, 5}) == Origin() && F(true, Point{4, 5}).X == 4 && IsMissing(None())"
                      " && G(true, 8) == 0 && !H(true) && Nested(true, true) == 3 && Block(1) == 0"),
+        "local-match": ("Read(Single(Value{}, 4)) == 5 && Read(Missing(Value{})) == 1"
+                        " && Evaluate(Width(Size{}, 8)) == 9 && AddOne(Limits(Size{}, 1, 5)) == 6"
+                        " && Choose(Width(Size{}, 3), true) == 3 && Block(Limits(Size{}, 2, 5)) == 2"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
@@ -394,6 +405,8 @@ def check_rejections(writer, build):
     arrays = ("primitive Array<T> { } library Intrinsics { At(xs: Array<$T>, n: Integer): $T; } "
               "library Test { ")
     examples.extend(arrays + method + " }" for method in (
+        "Keep(xs: Array<Integer>): Array<Integer> => xs; F(): Array<Boolean> => Keep(default);",
+        "Keep(xs: Array<Integer>): Array<Integer> => xs; F(): Array<Integer> => Keep([default, true]);",
         "F(i: Integer): Array<Integer> => [i, true];",
         "F(i: Integer): Array<Boolean> => [i];",
         "F(i: Integer): Integer { var xs = [i, 2]; return xs[false]; }"))
@@ -455,6 +468,12 @@ def check_rejections(writer, build):
                                    "Bad(b: Boolean, x: $T): $T => b;",
                                    "Open(x: $T): $T => x;",
                                    "Block(b: Boolean, x: $T): $T { var y = b; return y; }"))
+    examples.extend(("library Test { F(n: Integer, x: $T): Boolean => true; "
+                     "F(n: Integer, x: Integer): Integer => n; Bad(n: Integer): Boolean => F(n,n); }",
+                     "library Test { F(n: Integer, x: $T): Integer => n; "
+                     "F(n: Integer, y: Integer): Integer => n; Bad(n: Integer): Integer => F(n,x:n); }",
+                     "library Test { F(n: Integer, a: $T, b: Integer): Boolean => true; "
+                     "F(n: Integer, a: Integer, b: $U): Integer => n; Bad(n: Integer): Integer => F(n,n,n); }"))
     patterns = ("type Box<T> { Item: T; } type Other<T> { Item: T; } type Pair<A, B> { X: A; Y: B; } "
                 "library Test { Unbox(v: Box<$T>): $T => v.Item; "
                 "Pick(tag: Integer, v: Pair<$T, $T>): $T => v.X; "

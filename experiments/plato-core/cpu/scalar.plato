@@ -16,7 +16,7 @@ type CpuScope {
 }
 
 type CpuExpansion { Method: NodeIndex; Round: Integer; }
-type CpuPass { Earlier: Array<CpuExpansion>; Round: Integer; Depth: Integer; Literals: CpuArrayOrder; }
+type CpuPass { Earlier: Array<CpuExpansion>; Round: Integer; Depth: Integer; }
 
 // Text is the C++ expression for a local name, including case payload reads.
 type CpuLocal { Name: String; Kind: String; Text: String; }

@@ -61,7 +61,8 @@ library CpuUserCalls
     {
         var args = new List<CpuOperand>();
         var order = ids;
-        if (tree.BootHasLabels(ids))
+        var named = tree.BootHasLabels(ids);
+        if (named)
             order = tree.CpuCallOrder(name, ids, receiver, scope.Methods.Slots);
         else if (receiver >= 0)
             args = args.Add(tree.CpuExpression(NodeIndex(receiver), scope));
@@ -71,13 +72,20 @@ library CpuUserCalls
         {
             var id = NodeIndex(order.At(i));
             if (id.NodeIn(tree).Kind == "NamedArgument") id = NodeIndex(id.Value - 1);
-            args = args.Add(tree.CpuExpression(id, scope));
+            var value = tree.CpuExpression(id, scope);
+            if (value.Kind == "")
+                value = tree.CpuArrayArgument(name, args.Count, args.Count + order.Count - i, id, scope);
+            args = args.Add(value);
             i = i + 1;
         }
-        return tree.CpuApplyMethod(name, args.Freeze(), scope);
+        return tree.CpuApplyOrdered(name, args.Freeze(), scope, named ? order : new List<Integer>().Freeze());
     }
 
     CpuApplyMethod(tree: SyntaxTree, name: String, args: Array<CpuOperand>, scope: CpuScope): CpuOperand
+        => tree.CpuApplyOrdered(name, args, scope, new List<Integer>().Freeze());
+
+    CpuApplyOrdered(tree: SyntaxTree, name: String, args: Array<CpuOperand>, scope: CpuScope,
+        order: Array<Integer>): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         foreach (var arg in args)
@@ -85,26 +93,39 @@ library CpuUserCalls
         var slots = scope.Methods.Slots;
         var pos = name.BootNameHash(slots.Count);
         var found = 0;
-        var matchResult = CpuMethodMatch("", false);
+        var matchResult = CpuMethodMatch("", args.Count.BootOverloadLimit, false);
+        var tied = false;
         while (slots.At(pos) != 0)
         {
             var method = NodeIndex(slots.At(pos) - 1);
             if (tree.CpuWord(method) == name)
             {
                 var candidate = tree.CpuMatchMethod(tree.BootChildrenOf(method.Value), args, scope.Methods.Receivers);
-                if (candidate.Result != "")
+                if (candidate.Result != "" && candidate.Cost < matchResult.Cost)
                 {
-                    if (found != 0) return invalid;
+                    tied = false;
                     found = slots.At(pos);
                     matchResult = candidate;
                 }
+                else if (candidate.Result != "" && candidate.Cost == matchResult.Cost) tied = true;
             }
             pos = (pos + 1) % slots.Count;
         }
-        if (found == 0) return invalid;
+        if (found == 0 || tied) return invalid;
         var selected = NodeIndex(found - 1);
+        // A more specific method can take over a named call only if
+        // each label still denotes the same parameter position.
+        if (order.Count > 0)
+        {
+            var fields = tree.BootChildrenOf(selected.Value);
+            foreach (var i in args.Count.Range)
+            {
+                var label = tree.BootCallLabel(order.At(i + 1));
+                if (label != "" && label != tree.CpuWord(NodeIndex(fields.At(i)))) return invalid;
+            }
+        }
         var last = NodeIndex(selected.Value - 1);
-        if (matchResult.IsTemplate || last.NodeIn(tree).Kind == "TypeRef")
+        if (matchResult.DependentResult || last.NodeIn(tree).Kind == "TypeRef")
             return tree.CpuKeepCall(selected, args, matchResult.Result, scope.Methods.Receivers);
         return tree.CpuExpand(selected, args, scope);
     }

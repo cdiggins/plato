@@ -1,0 +1,13 @@
+primitive Boolean {}
+primitive Integer {}
+type Value = Missing | Single(X: Integer);
+type Size = Empty | Width(W: Integer) | Limits(A: Integer, B: Integer);
+library Intrinsics { Add(x: Integer, y: Integer): Integer; }
+library Measures
+{
+    Read(v: Value): Integer { var n = match (v) { Single(x) => x; Missing => 0; }; return n + 1; }
+    Evaluate(s: Size): Integer { Integer n = match (s) { Limits(a,b) => a; Width(w) => w; Empty => 0; }; return n + 1; }
+    AddOne(s: Size): Integer => (match (s) { Limits(a,b) => b; Width(w) => w; Empty => 0; }) + 1;
+    Choose(s: Size, b: Boolean): Integer => b ? (match (s) { Limits(x,y) => y; Width(w) => w; Empty => 0; }) : 0;
+    Block(s: Size): Integer { return match (s) { Limits(x,y) => x; Width(w) => w; Empty => 0; }; }
+}

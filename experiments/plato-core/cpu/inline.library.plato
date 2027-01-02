@@ -50,7 +50,15 @@ library CpuInlining
         // Syntax node count bounds the size of an expression-only body.
         // Decline cases that need an exact typed-IR node count.
         if (body.Value - body.NodeIn(tree).First >= 120) return CpuLeaf("", "");
-        var next = CpuPass(pass.Earlier, pass.Round, pass.Depth + 1, pass.Literals);
+        // The shipping inliner leaves methods containing matches intact.
+        var cursor = body.NodeIn(tree).First;
+        while (cursor <= body.Value)
+        {
+            if (tree.Nodes.At(cursor).Kind == "Match")
+                return tree.CpuKeepCall(method, args, result, scope.Methods.Receivers);
+            cursor = cursor + 1;
+        }
+        var next = CpuPass(pass.Earlier, pass.Round, pass.Depth + 1);
         var frame = CpuScope(fields, scope.Methods, args, next, new List<CpuLocalRun>().Freeze(), new List<String>().Freeze(), scope.Bindings);
         var value = tree.CpuExpression(body, frame);
         if (value.Kind != result) return CpuLeaf("", "");
