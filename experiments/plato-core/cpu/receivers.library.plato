@@ -7,7 +7,7 @@ library CpuReceiverIndex
         var index = receivers.CpuGroup(name);
         if (index < 0) return "";
         foreach (var field in receivers.Groups.At(index).Fields)
-            if (field.Name == member) return field.TypeName;
+            if (field.Name == member) return field.CpuStoredKind;
         return "";
     }
 

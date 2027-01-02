@@ -41,12 +41,12 @@ library CpuTemplateOutput
         {
             var used = false;
             foreach (var field in item.Fields)
-                if (field.TypeName == parameter) used = true;
+                if (field.TypeName == parameter || field.Arguments.CpuVariableIndex(parameter) >= 0) used = true;
             if (!used) return "";
         }
         var types = new List<String>();
         foreach (var field in item.Fields)
-            types = types.Add(item.Parameters.CpuVariableIndex(field.TypeName) >= 0 ? field.TypeName : field.TypeName.CpuStorageType);
+            types = types.Add(item.Parameters.CpuVariableIndex(field.TypeName) >= 0 ? field.TypeName : field.CpuStoredKind.CpuStorageType);
         return [prefix, item.Name, "(", types.Freeze().CpuTypeList(""), ") -> ", applied, ";", nl].CoreCppJoin;
     }
 }

@@ -40,13 +40,13 @@ library CpuTypeFiles
         var parts = new List<String>().Add(prefix).Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
         foreach (var field in item.Fields)
         {
-            var spelling = item.CpuFieldSpelling(field.TypeName);
+            var spelling = field.CpuDeclarationType(item, false);
             parts = parts.Add("    ").Add(spelling).Add(" ").Add(field.Name.CpuIdentifier).Add(";").Add(nl);
         }
         if (prefix != "") parts = parts.Add(item.CpuTupleConversion(nl));
         if (prefix == "" && item.Name != "Angle" && item.Fields.Count == 1)
         {
-            parts = parts.Add("    operator ").Add(item.Fields.At(0).TypeName.CpuQualifiedType).Add("() const { return ").Add(item.Fields.At(0).Name.CpuIdentifier).Add("; }").Add(nl);
+            parts = parts.Add("    operator ").Add(item.Fields.At(0).CpuDeclarationType(item, true)).Add("() const { return ").Add(item.Fields.At(0).Name.CpuIdentifier).Add("; }").Add(nl);
         }
         parts = parts.Add("};").Add(nl);
         if (prefix != "") parts = parts.Add(item.CpuDeductionGuide(prefix, applied, nl));

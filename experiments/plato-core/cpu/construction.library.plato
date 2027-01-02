@@ -8,7 +8,7 @@ library CpuConstruction
         var fields = receivers.Groups.At(group).Fields;
         if (fields.Count == 0 || fields.Count != ids.Count - 2) return false;
         foreach (var i in fields.Count.Range)
-            if (tree.CpuWord(NodeIndex(ids.At(i) - 1)) != fields.At(i).TypeName) return false;
+            if (tree.CpuValueType(NodeIndex(ids.At(i) - 1), receivers) != fields.At(i).CpuStoredKind) return false;
         return true;
     }
 
@@ -35,7 +35,7 @@ library CpuConstruction
             var arg = NodeIndex(ordered.At(i + 1));
             var value = arg.NodeIn(tree).Kind == "NamedArgument" ? NodeIndex(arg.Value - 1) : arg;
             var operand = tree.CpuExpression(value, scope);
-            if (operand.Kind != item.Fields.At(i).TypeName) return invalid;
+            if (operand.Kind != item.Fields.At(i).CpuStoredKind) return invalid;
             if (i > 0) parts = parts.Add(", ");
             parts = parts.Add(operand.Text);
             expanded = expanded.AddRange(operand.Expanded);

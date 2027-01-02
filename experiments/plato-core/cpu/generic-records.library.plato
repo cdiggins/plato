@@ -42,7 +42,12 @@ library CpuGenericRecords
     CpuInstanceName(record: CpuRecord, args: Array<String>): String
     {
         if (args.Count != record.Parameters.Count || args.Count == 0) return "";
-        var parts = new List<String>().Add(record.Name).Add("<");
+        return record.Name.CpuAppliedType(args);
+    }
+
+    CpuAppliedType(name: String, args: Array<String>): String
+    {
+        var parts = new List<String>().Add(name).Add("<");
         foreach (var i in args.Count.Range)
         {
             if (args.At(i) == "") return "";
@@ -56,11 +61,7 @@ library CpuGenericRecords
     {
         var fields = new List<CpuField>();
         foreach (var field in record.Fields)
-        {
-            var slot = record.Parameters.CpuVariableIndex(field.TypeName);
-            var kind = slot < 0 ? field.TypeName : args.At(slot);
-            fields = fields.Add(CpuField(field.Name, kind));
-        }
+            fields = fields.Add(field.CpuSubstitute(record.Parameters, args));
         return fields.Freeze();
     }
 
@@ -118,6 +119,6 @@ library CpuGenericRecords
                 }
             }
         }
-        return groups.Freeze().CpuLayoutIndex(uses, layouts.Freeze());
+        return groups.Freeze().CpuLayoutIndex(uses, layouts.Freeze()).CpuFieldLayouts(declarations.Groups.Count);
     }
 }

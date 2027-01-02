@@ -244,6 +244,12 @@ def check_writer(writer, build, cli):
         "generic-nested": ("Read(Build(Point{5, 6})) == 5 && Open(Box<Box<int32_t>>{Box<int32_t>{4}}).Item == 4"
                            " && Deep(Box<Box<Box<Point>>>{Build(Point{1, 8})}) == 8"
                            " && Right(Wrap(7, true)) && Wrap(7, false).First.Item == 7"),
+        "generic-field-values": ("Read(Wrap(Point{5})) == 5 && ReadCode(Wrap(Point{4})) == 7"
+                                 " && Only(Holder{Box<Point>{Point{9}}}) == 9"
+                                 " && Pick(Choice{Pair<Point, int32_t>{Point{6}, 7}}) == 6"),
+        "generic-field-parameters": ("Read(Wrap(Point{5})) == 5 && ReadCode(Wrap(Point{4})) == 7"
+                                     " && OnLeft(Branch<int32_t>{{{3}}, {{7}}}) == 3"
+                                     " && OnRight(Branch<Point>{{{{2}}}, {{{8}}}}) == 8"),
         "generic-products": ("Extract(Build(3)).Y == 7 && Coordinate(Pack(Point{4, 2})) == 4"
                              " && Paired(Wrap(Point{3, 5}, true)) == 5 && Keep(Flagged<Point>{Point{7, 8}, false}).Y == 8"
                              " && LastX(Box<Span>{Span{Point{0, 1}, Point{9, 4}}}) == 9"),
@@ -375,6 +381,13 @@ def check_rejections(writer, build):
                                    "F(p: Box<Point>): Box<Box<Boolean>> => new Box<Box<Boolean>>(p);",
                                    "F(p: Box<Box<Integer, Boolean>>): Integer => 1;",
                                    "F(p: Box<Box<Box>>): Integer => 1;"))
+    examples.extend("type Box<T> { Item: T; } type Holder { Value: " + kind + "; }"
+                    for kind in ("Box", "Box<Integer, Boolean>", "Box<Unknown>", "Box<Holder>",
+                                 "Box<Box<Integer>>", "Integer<Boolean>"))
+    examples.extend("type Box<T> { Item: T; } type Hold<T> { Value: Box<T>; } library Test { " + method + " }"
+                    for method in ("F(p: Hold<Integer>): Boolean => p.Value.Item;",
+                                   "F(p: Hold<Integer>): Integer => p.Value.Missing;",
+                                   "F(): Hold<Boolean> => new Hold<Boolean>(new Box<Integer>(1));"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

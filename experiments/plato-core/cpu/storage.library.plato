@@ -26,13 +26,21 @@ library CpuStorage
         return spelling;
     }
 
+    // Every stored component needs a complete layout of the declared arity.
+    CpuDependencyReady(receivers: CpuReceivers, owner: CpuRecord, name: String, arity: Integer, emitted: Buffer<Boolean>): Boolean
+    {
+        if (name.CpuScalarType != "" || owner.Parameters.CpuVariableIndex(name) >= 0) return arity == 0;
+        var group = receivers.CpuGroup(name);
+        return group >= 0 && receivers.Groups.At(group).Parameters.Count == arity && emitted.At(group);
+    }
+
     // Mirror the writer's stable source-order sweeps. A dependency that
     // appeared earlier in this sweep is immediately available. Only
     // postponed records need another pass. A cycle or missing field type
     // prevents progress and leaves the program to the caller.
     CpuRecords(receivers: CpuReceivers): Array<CpuRecord>
     {
-        var records = new List<CpuRecord>().Add(CpuPlainRecord("Angle", [CpuField("Radians", "Number")]));
+        var records = new List<CpuRecord>().Add(CpuPlainRecord("Angle", [CpuField("Radians", "Number", new List<String>().Freeze())]));
         var emitted = new Buffer<Boolean>(receivers.Groups.Count);
         var products = new List<Integer>();
         foreach (var i in receivers.Groups.Count.Range)
@@ -47,13 +55,9 @@ library CpuStorage
                 var ready = true;
                 foreach (var field in item.Fields)
                 {
-                    if (field.TypeName.CpuScalarType == "" && item.Parameters.CpuVariableIndex(field.TypeName) < 0)
-                    {
-                        var dependency = receivers.CpuGroup(field.TypeName);
-                        if (dependency < 0 || receivers.Groups.At(dependency).Parameters.Count > 0)
-                            return new List<CpuRecord>().Freeze();
-                        if (!emitted.At(dependency)) ready = false;
-                    }
+                    if (!receivers.CpuDependencyReady(item, field.TypeName, field.Arguments.Count, emitted)) ready = false;
+                    foreach (var arg in field.Arguments)
+                        if (!receivers.CpuDependencyReady(item, arg, 0, emitted)) ready = false;
                 }
                 if (ready)
                 {

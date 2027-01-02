@@ -1,5 +1,5 @@
 // Field types retain their source spelling until C++ rendering.
-type CpuField { Name: String; TypeName: String; }
+type CpuField { Name: String; TypeName: String; Arguments: Array<String>; }
 type CpuRecord { Name: String; Fields: Array<CpuField>; Parameters: Array<String>; }
 type CpuGetter { Signature: String; Body: String; IsBlock: Boolean; }
 type CpuProjection { Receiver: String; Getter: CpuGetter; }

@@ -30,8 +30,9 @@ library CpuFunctions
         var parts = new List<String>().Add(" { int32_t h = 17;");
         foreach (var field in record.Fields)
         {
-            var hash = field.TypeName.CpuScalarType == "" ? "GetHashCode" : "hash_";
-            if (record.Parameters.Count == 0 || (hash == "hash_" && record.Parameters.CpuVariableIndex(field.TypeName) < 0))
+            var scalar = field.TypeName.CpuScalarType != "";
+            var hash = scalar || field.Arguments.Count > 0 ? "hash_" : "GetHashCode";
+            if (record.Parameters.Count == 0 || (scalar && record.Parameters.CpuVariableIndex(field.TypeName) < 0))
                 parts = parts.Add(" h = mix_(h, ").Add(hash).Add("(a.").Add(field.Name.CpuIdentifier).Add("));");
         }
         return parts.Add(" return h; }").Freeze().CoreCppJoin;

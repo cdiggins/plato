@@ -1,0 +1,88 @@
+library CpuFieldTypes
+{
+    // Field applications accept simple type arguments, including an
+    // enclosing template parameter. A nested type here is unsupported.
+    CpuFieldArguments(tree: SyntaxTree, id: NodeIndex): Array<String>
+    {
+        var args = new List<String>();
+        if (id.NodeIn(tree).First == id.Value) return args.Freeze();
+        foreach (var child in tree.BootChildrenOf(id.Value))
+        {
+            var arg = NodeIndex(child);
+            if (arg.NodeIn(tree).Kind != "TypeRef" || arg.NodeIn(tree).First != child)
+                return new List<String>().Freeze();
+            args = args.Add(tree.CpuWord(arg));
+        }
+        return args.Freeze();
+    }
+
+    // Source scalar names remain available for checking. A specialization
+    // uses the same layout key as a type in a function signature.
+    CpuStoredKind(field: CpuField): String
+        => field.Arguments.Count == 0 ? field.TypeName : field.TypeName.CpuAppliedType(field.Arguments);
+
+    CpuSubstitution(name: String, parameters: Array<String>, args: Array<String>): String
+    {
+        var slot = parameters.CpuVariableIndex(name);
+        return slot < 0 ? name : args.At(slot);
+    }
+
+    CpuSubstitute(field: CpuField, parameters: Array<String>, args: Array<String>): CpuField
+    {
+        if (field.Arguments.Count == 0)
+            return CpuField(field.Name, field.TypeName.CpuSubstitution(parameters, args), field.Arguments);
+        var resolved = new List<String>();
+        foreach (var arg in field.Arguments)
+            resolved = resolved.Add(arg.CpuSubstitution(parameters, args));
+        return CpuField(field.Name, field.TypeName, resolved.Freeze());
+    }
+
+    // Qualify each type independently. A field may hide an argument
+    // without hiding the template, and a conversion qualifies all names.
+    CpuDeclarationType(field: CpuField, owner: CpuRecord, conversion: Boolean): String
+    {
+        var name = conversion ? field.TypeName.CpuQualifiedType : owner.CpuFieldSpelling(field.TypeName);
+        if (field.Arguments.Count == 0) return name;
+        var args = new List<String>();
+        foreach (var arg in field.Arguments)
+            args = args.Add(conversion ? arg.CpuQualifiedType : owner.CpuFieldSpelling(arg));
+        return [name, "<", args.Freeze().CpuTypeList(""), ">"].CoreCppJoin;
+    }
+
+    // A field Box<T> can require Box<Point> without a corresponding
+    // type node. Follow the validated acyclic dependencies of new layouts.
+    CpuFieldLayouts(initial: CpuReceivers, start: Integer): CpuReceivers
+    {
+        var current = initial;
+        var first = start;
+        while (first < current.Groups.Count)
+        {
+            var pending = new List<CpuField>();
+            while (first < current.Groups.Count)
+            {
+                foreach (var field in current.Groups.At(first).Fields)
+                    if (field.Arguments.Count > 0 && current.CpuGroup(field.CpuStoredKind) < 0)
+                        pending = pending.Add(field);
+                first = first + 1;
+            }
+            if (pending.Count == 0) return current;
+            var groups = new List<CpuRecord>().AddRange(current.Groups);
+            var slots = new Buffer<Integer>(2 * pending.Count + 1);
+            foreach (var field in pending.Freeze())
+            {
+                var name = field.CpuStoredKind;
+                var pos = name.BootNameHash(slots.Count);
+                while (slots.At(pos) != 0 && groups.At(slots.At(pos) - 1).Name != name)
+                    pos = (pos + 1) % slots.Count;
+                if (slots.At(pos) == 0)
+                {
+                    var record = current.Groups.At(current.CpuGroup(field.TypeName));
+                    groups = groups.Add(CpuPlainRecord(name, record.CpuInstanceFields(field.Arguments)));
+                    slots = slots.Set(pos, groups.Count);
+                }
+            }
+            current = groups.Freeze().CpuLayoutIndex(initial.Applications, initial.Layouts);
+        }
+        return current;
+    }
+}

@@ -1,0 +1,14 @@
+primitive Integer {}
+type Container { Item: Box<Point>; Code: Box<Integer>; }
+type Holder { Point: Box<Point>; }
+type Choice { Value: Pair<Point, Integer>; }
+type Pair<A, B> { First: A; Second: B; }
+type Point { X: Integer; }
+type Box<T> { Item: T; }
+library Values {
+    Only(h: Holder): Integer => h.Point.Item.X;
+    Pick(c: Choice): Integer => c.Value.First.X;
+    Read(c: Container): Integer => c.Item.Item.X;
+    ReadCode(c: Container): Integer => c.Code.Item;
+    Wrap(p: Point): Container => Container(new Box<Point>(p), new Box<Integer>(7));
+}

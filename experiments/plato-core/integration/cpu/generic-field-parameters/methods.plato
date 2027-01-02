@@ -1,0 +1,14 @@
+primitive Integer {}
+type Container<T> { Item: Box<T>; Code: Box<Integer>; }
+type Branch<T> { Left: Leaf<T>; Right: Leaf<T>; }
+type Leaf<T> { Value: Parcel<T>; }
+type Parcel<T> { Item: T; }
+type Point { X: Integer; }
+type Box<T> { Item: T; }
+library Values {
+    OnLeft(b: Branch<Integer>): Integer => b.Left.Value.Item;
+    OnRight(b: Branch<Point>): Integer => b.Right.Value.Item.X;
+    Read(c: Container<Point>): Integer => c.Item.Item.X;
+    ReadCode(c: Container<Point>): Integer => c.Code.Item;
+    Wrap(p: Point): Container<Point> => new Container<Point>(new Box<Point>(p), new Box<Integer>(7));
+}
