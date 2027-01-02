@@ -11,6 +11,17 @@ library CpuSumLaws
             && item.CpuSumHash == " { int32_t h = hash_(a.Kind); if (a.Kind == Choice::Kind_Some) { h = mix_(h, hash_(a.As_Some.Value)); } return h; }";
     }
 
+    Law_CpuSumStringFactory(): Boolean
+    {
+        var source = "primitive String {} type Label = Missing | Present(Name: String);";
+        var tree = source.ToBytes.ParseSource;
+        var groups = tree.CpuReceiverGroups(tree.BootChildrenOf(tree.Nodes.Count - 1));
+        if (groups.Count != 3) return false;
+        var nl = FromCharacters([10.ToCharacter]);
+        return groups.At(2).CpuFactories(false, nl)
+            == ["Label Missing(Label _);", nl, "Label Present(Label _, const String& p0);", nl].CoreCppJoin;
+    }
+
     Law_CpuSumRejectsUnsupported(): Boolean
     {
         var open = "type Choice<T> = None | Some(Value: T);";

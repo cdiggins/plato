@@ -269,6 +269,11 @@ def check_writer(writer, build, cli):
         "generic-mixed": ("Read(Pack(7, true)) == 7 && Pack(3, false).Info.Code == 3"
                           " && Flagged(Tag<bool>{true, 4, false, Extra{3}})"
                           " && hash_(Pack(3, false)) == mix_(mix_(17, 3), 0)"),
+        "tagged-strings": ('[] { String s(u"hi", 2); Message m = Named(7, s); Message copy{};'
+                           ' from_json(to_json(m), copy); return IsCaption(copy) && Equals(copy, m)'
+                           ' && GetHashCode(copy) == GetHashCode(m) && Read(copy) == s && Read(Blank()).empty()'
+                           ' && IsText(Say(s)) && Read(Greeting()) == String(u"hello", 5)'
+                           ' && Show(AsLabel(s)) == s && Show(Missing(Label{})) == String(u"none", 4); }()'),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
                         " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),

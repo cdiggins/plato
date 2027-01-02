@@ -1,5 +1,5 @@
-// Closed scalar cases can share a union. A payload must be safe for
-// trivial construction, copying and destruction in C++.
+// Closed scalar cases share a union. The CPU prelude guarantees that
+// String is a trivially copyable and destructible UTF-16 view.
 library CpuSumLayout
 {
     CpuCases(tree: SyntaxTree, tags: Array<Integer>): Array<CpuCase>
@@ -19,7 +19,7 @@ library CpuSumLayout
                 var field = NodeIndex(ids.At(j));
                 var label = tree.CpuWord(field);
                 var kind = tree.BootDeclaredSimpleType(field.Value - 1);
-                if (kind.CpuScalarType == "" || kind == "String" || label.CpuIdentifier != label
+                if (kind.CpuScalarType == "" || label.CpuIdentifier != label
                     || tree.BootFindCase(ids, 0, j, label) >= 0) return invalid;
                 fields = fields.Add(CpuField(label, kind, new List<CpuTypeTerm>().Freeze()));
             }

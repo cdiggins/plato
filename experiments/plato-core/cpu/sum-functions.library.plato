@@ -46,7 +46,7 @@ library CpuSumFunctions
         {
             parts = parts.Add(record.Name).Add(" ").Add(tag.Name).Add("(").Add(record.Name).Add(" _");
             foreach (var i in tag.Fields.Count.Range)
-                parts = parts.Add(", ").Add(tag.Fields.At(i).TypeName.CpuScalarType).Add(" p").Add(i.DecimalText);
+                parts = parts.Add(", ").Add(tag.Fields.At(i).TypeName.CpuParameterType).Add(" p").Add(i.DecimalText);
             if (definitions)
             {
                 parts = parts.Add(") { ").Add(record.Name).Add(" r{}; r.Kind = ").Add(record.CpuTag(tag)).Add(";");

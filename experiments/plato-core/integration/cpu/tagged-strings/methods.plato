@@ -1,0 +1,15 @@
+primitive Boolean {}
+primitive Integer {}
+primitive String {}
+type Message = Empty | Text(Value: String) | Caption(Code: Integer, Title: String);
+type Label = Missing | Present(Name: String);
+library Messages
+{
+    Blank(): Message => Message.Empty;
+    Say(value: String): Message => Message.Text(value);
+    Named(code: Integer, title: String): Message => Message.Caption(code, title);
+    Greeting(): Message => Message.Text("hello");
+    AsLabel(text: String): Label => Label.Present(text);
+    Show(l: Label): String => match (l) { Present(x) => x; Missing => "none"; };
+    Read(m: Message): String => match (m) { Empty => ""; Text(t) => t; Caption(i, t) => t; };
+}
