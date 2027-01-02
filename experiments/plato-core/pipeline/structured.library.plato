@@ -152,7 +152,12 @@ library BootProgram
                 // emitter must still validate every runtime obligation.
                 var signatureOnly = checking && kind == "Method" && tree.Nodes.At(i - 1).Kind == "TypeRef"
                     && tree.BootSumName(tree.BootObligationOwner(i)) != "Intrinsics";
-                var rendered = signatureOnly ? Result.Ok("") : BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
+                // Empty unique types declare opaque builders. They have no
+                // fields to validate. Every use still goes through ownership.
+                var anchor = tree.Nodes.At(i).Anchor;
+                var opaque = checking && kind == "Type" && ids.Count == 0 && anchor > 0
+                    && tree.Tokens.At(anchor - 1).Text == "unique";
+                var rendered = signatureOnly || opaque ? Result.Ok("") : BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");
