@@ -17,6 +17,16 @@ function Read-FixtureText($Expression, [hashtable] $Bindings) {
             $name = $Expression.Identifier.ValueText
             if ($Bindings.ContainsKey($name)) { return $Bindings[$name] }
         }
+        InterpolatedStringExpressionSyntax {
+            $parts = foreach ($part in $Expression.Contents) {
+                if ($part -is [Microsoft.CodeAnalysis.CSharp.Syntax.InterpolatedStringTextSyntax]) {
+                    $part.TextToken.ValueText.Replace('{{','{').Replace('}}','}')
+                } elseif (!$part.AlignmentClause -and !$part.FormatClause) {
+                    Read-FixtureText $part.Expression $Bindings
+                } else { throw "Unsupported interpolation $part" }
+            }
+            return $parts -join ''
+        }
         BinaryExpressionSyntax {
             if ($Expression.OperatorToken.Text -eq '+') {
                 return (Read-FixtureText $Expression.Left $Bindings) + (Read-FixtureText $Expression.Right $Bindings)
@@ -55,7 +65,7 @@ function Read-SuiteSyntax($Suite) {
         if ($node -is [Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax]) {
             $methods[$node.Identifier.Text] = $node
         } elseif ($node -is [Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax] -and
-            $node.Identifier.Text -cin 'Prelude','BoundedMix','Types','Calls','Source') {
+            $node.Identifier.Text -cin 'Prelude','BoundedMix','Types','Calls','Source','CleanLattice','RedundantLattice') {
             $constants[$node.Identifier.Text] = Read-FixtureText $node.Initializer.Value $constants
         }
     }
@@ -249,10 +259,126 @@ function Get-SuitePrograms([string] $Suite) {
     }
 }
 
+# CheckFixture reads each file as a separate program. Keep the original
+# bytes (including any BOM) and the NUnit marker from the first line.
+function Get-FilePrograms([string] $Suite, [string] $DirectoryMethod) {
+    $syntax = Read-SuiteSyntax $Suite
+    $folder = Get-OnlyCall $syntax.Methods[$DirectoryMethod] '^CheckerTestSupport\.FindFolder$'
+    $tests = Split-Path (Split-Path $Checking)
+    $root = Join-Path $tests (Read-FixtureText $folder @{})
+    $seen = @{}
+    foreach ($test in 'Positive_CompilesWithoutDiagnostics','Negative_RaisesExpectedDiagnostic') {
+        foreach ($site in Get-FixtureRows $syntax.Methods[$test]) {
+            $file = Read-FixtureText $site.ArgumentList.Arguments[0].Expression @{}
+            if ($seen.ContainsKey($file)) { throw "Duplicate $Suite fixture $file" }
+            $seen[$file] = $true
+            $path = Join-Path $root $file
+            $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($path))
+            $expected = 'accept'
+            if ($test -ceq 'Negative_RaisesExpectedDiagnostic') {
+                $expected = [regex]::Match($text.Split([char]10)[0], 'CHK\d{3}').Value
+                if (!$expected) { throw "No first-line diagnostic in $file" }
+            }
+            New-Record $Suite $site $file $expected $text
+        }
+    }
+    # Other direct CheckFixture calls repeat the positive programs. The
+    # restricted-generic diagnostic uses a policy the CLI does not enable.
+    if ($Suite -ceq 'SumTypeCheckingTests') {
+        $test = $syntax.Methods.GenericSum_BareTypeParameterInASignature_NamesTheDollarSpelling
+        $site = Get-OnlyCall $test '^CheckFixture$'
+        $file = Read-FixtureText $site @{}
+        $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes((Join-Path $root $file)))
+        New-Record $Suite $site $file 'RESOLVE' $text
+    }
+}
+
+# Both hierarchy examples must compile. Lint and diagram output have
+# separate consumers and are not part of this checker comparison.
+function Get-HierarchyPrograms {
+    $suite = 'ConceptHierarchyTests'
+    $syntax = Read-SuiteSyntax $suite
+    foreach ($test in 'RedundantInheritIsReportedAsLint016','CleanLatticeHasNoLint016') {
+        $site = Get-OnlyCall $syntax.Methods[$test] '^Lint$'
+        New-Record $suite $site $test 'accept' (Read-FixtureText $site $syntax.Constants)
+    }
+}
+
+# ModuleCheckerTests.Check requires every program to type check before
+# examining optional module warnings. Compare only that shared contract.
+function Read-ModuleFile($Tuple, $Bindings) {
+    if ($Tuple.GetType().Name -ne 'TupleExpressionSyntax' -or $Tuple.Arguments.Count -ne 2) {
+        throw "Expected a path and source pair in $Tuple"
+    }
+    @{ path = Read-FixtureText $Tuple.Arguments[0].Expression $Bindings
+       source = Read-FixtureText $Tuple.Arguments[1].Expression $Bindings }
+}
+
+function Get-ModulePrograms {
+    $suite = 'ModuleCheckerTests'
+    $syntax = Read-SuiteSyntax $suite
+    $shared = @{}
+    foreach ($node in $syntax.Root.DescendantNodes()) {
+        if ($node -is [Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax] -and
+            $node.Parent.Parent -is [Microsoft.CodeAnalysis.CSharp.Syntax.FieldDeclarationSyntax]) {
+            $shared[$node.Identifier.Text] = $node.Initializer.Value
+        }
+    }
+    $append = Get-OnlyCall $syntax.Methods.LinesWithPairs '^Pairs\.Append$'
+    foreach ($method in $syntax.Methods.Values | Sort-Object SpanStart) {
+        $name = $method.Identifier.Text
+        foreach ($row in Get-FixtureRows $method) {
+            $scope = @{}
+            foreach ($node in $method.DescendantNodes()) {
+                if ($node -is [Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax] -and
+                    $node.Parent.Parent.Modifiers.ToString() -ceq 'const') {
+                    $scope[$node.Identifier.Text] = Read-FixtureText $node.Initializer.Value $scope
+                }
+            }
+            $cases = @(Get-Calls $method '^Check$')
+            $with = @(Get-Calls $method '^With$')
+            if ($with.Count) { $cases = $with }
+            if ($row.Name.ToString() -eq 'TestCase') {
+                $scope.code = Read-FixtureText $row.ArgumentList.Arguments[0].Expression @{}
+                $cases = @($row)
+            }
+            if (!$cases.Count) { throw "Missing module inputs in $name" }
+            $variant = 0
+            foreach ($site in $cases) {
+                if ($with.Count) {
+                    $scope.type = Read-FixtureText $site.ArgumentList.Arguments[0].Expression @{}
+                    $site = Get-Calls $method '^Check$'
+                }
+                $tuples = if ($scope.ContainsKey('code')) {
+                    $shared.Pairs.Expressions
+                    $append
+                } else {
+                    foreach ($arg in $site.ArgumentList.Arguments) {
+                        $expr = $arg.Expression
+                        if ($shared.ContainsKey($expr.ToString())) { $shared[$expr.ToString()] } else { $expr }
+                    }
+                }
+                $record = New-Record $suite $row $name 'accept' '' $variant
+                $record.Remove('source')
+                $record.files = @(
+                    Read-ModuleFile $shared.Core @{}
+                    foreach ($tuple in $tuples) { Read-ModuleFile $tuple $scope }
+                )
+                $record
+                $variant++
+            }
+        }
+    }
+}
+
 $cases = @(
+    Get-ModulePrograms
+    Get-FilePrograms 'SumTypeCheckingTests' 'SumDir'
+    Get-FilePrograms 'ExistentialConceptCheckerTests' 'FixtureDir'
+    Get-HierarchyPrograms
     foreach ($suite in 'NamedArgumentTests', 'CaseConstructionTests', 'LambdaParameterTests') {
         Get-FixtureRecords $suite
     }
     foreach ($suite in $checks.Keys | Sort-Object) { Get-SuitePrograms $suite }
 )
-ConvertTo-Json -InputObject $cases -Depth 3 -Compress
+ConvertTo-Json -InputObject $cases -Depth 5 -Compress

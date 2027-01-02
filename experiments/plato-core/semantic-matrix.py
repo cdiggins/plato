@@ -16,6 +16,8 @@ SUITES = ONE_FUNCTION + (
     "GenericSignatureVariableTests", "OverloadChoiceTests", "SealedConstructionTests",
     "StructuralEqualityTests", "TypeConstraintCheckingTests",
     "SingleFieldWrapCheckerTests", "NestedInterfaceReturnTests", "FunctionSelectionTests",
+    "SumTypeCheckingTests", "ExistentialConceptCheckerTests", "ConceptHierarchyTests",
+    "ModuleCheckerTests",
 )
 
 
@@ -39,12 +41,18 @@ def invoke(command, folder, name):
     return result, round(time.perf_counter() - start, 3)
 
 
+MODULE_FILTER = "Law_NoMatrixExecution"
+
+
 def compare(case, reference, native):
     # Confirm the reference case before comparing every diagnostic, including
     # those from sibling methods in the shared construction fixtures.
     if case["expected"] == "accept":
-        if (reference.returncode or b"compiled 1 files," not in reference.stdout
-                or b"Type check: 0 error(s)" not in reference.stdout or reference.stderr):
+        diagnostic = reference.stderr.splitlines()
+        if "files" in case and diagnostic == [f"filter '{MODULE_FILTER}' matches no law".encode()]:
+            diagnostic = []
+        if (reference.returncode or f"compiled {len(case.get('files', [None]))} files,".encode() not in reference.stdout
+                or b"Type check: 0 error(s)" not in reference.stdout or diagnostic):
             return "reference-disagrees"
         if not native.returncode and not native.stdout and not native.stderr:
             return "pass-positive"
@@ -69,16 +77,24 @@ def run(case, bootstrap, output):
     key = f"{case['suite']}-{case['line']}-{case['variant']}"
     folder = output / key
     folder.mkdir(exist_ok=True)
-    source = folder / "program.plato"
-    if set(folder.glob("*.plato")) - {source}:
+    files = case["files"] if "files" in case else [{"path": "program.plato", "source": case["source"]}]
+    paths = [(folder / file["path"]).resolve() for file in files]
+    if len(set(paths)) != len(paths) or any(
+            not path.is_relative_to(folder) or path.suffix != ".plato" for path in paths):
+        raise RuntimeError(f"Invalid input names in {key}")
+    if set(folder.rglob("*.plato")) - set(paths):
         raise RuntimeError(f"Unexpected extra input in {folder}")
-    source.write_bytes(case["source"].encode("utf-8"))
+    for path, file in zip(paths, files):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(file["source"].encode("utf-8"))
+    # Module fixtures define laws to exercise visibility. Only check their types.
+    options = ["--recursive", f"--filter={MODULE_FILTER}"] if "files" in case else []
     reference, cli_time = invoke(
-        ["dotnet", CLI, "run", folder, "--profile=cpu64i32", "--laws"], folder, "cli")
-    native, native_time = invoke([bootstrap, "--check", source], folder, "native")
+        ["dotnet", CLI, "run", folder, "--profile=cpu64i32", "--laws", *options], folder, "cli")
+    native, native_time = invoke([bootstrap, "--check", *paths], folder, "native")
     status = compare(case, reference, native)
     print(key, case["expected"], status, flush=True)
-    return {**{k: v for k, v in case.items() if k != "source"}, "key": key, "status": status,
+    return {**{k: v for k, v in case.items() if k not in ("source", "files")}, "key": key, "status": status,
             "seconds": {"cli": cli_time, "native": native_time},
             "exit": {"cli": reference.returncode, "native": native.returncode}}
 
