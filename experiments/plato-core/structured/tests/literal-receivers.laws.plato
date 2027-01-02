@@ -1,0 +1,12 @@
+library BootLiteralReceiverLaws
+{
+    Law_CoreBootOpenIntegerArgument(): Boolean
+    {
+        var prefix = "primitive Number {} primitive Boolean {} library L { Test(x: Boolean): Boolean => x; ";
+        var open = [prefix, "F(): Boolean => (1).Test; G(): Boolean => Test(1); }"].CoreCppJoin.ToBytes;
+        var closed = [prefix, "F(): Boolean => (1.5).Test; }"].CoreCppJoin.ToBytes;
+        var none = SyntaxProblem("", "", 0, 0);
+        return open.BootCheckSource.ErrorOr(none).Expected == ""
+            && closed.BootCheckSource.ErrorOr(none).Expected == "CHK201: No overload of 'Test' matches argument types (Number)";
+    }
+}

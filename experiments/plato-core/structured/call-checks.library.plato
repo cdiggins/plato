@@ -19,7 +19,7 @@ library BootCallChecks
             if (tree.Nodes.At(source).First == source) return none;
             if (tree.BootProductDeclaration(tree.BootCaseName(source), calls) < 0) return none;
         }
-        else if (kind != "Array" && kind != "Index") return none;
+        else if (kind != "Literal" && kind != "Array" && kind != "Index") return none;
         var empty = new List<Integer>().Freeze();
         return tree.BootResolveCall(id.Value, [id.Value], receiver.Value, tree.BootSumName(id.Value), false, calls, empty, empty).ErrorOr(none);
     }
@@ -76,6 +76,11 @@ library BootCallChecks
             {
                 var actual = BootValueType(tree, source, calls);
                 if (actual == "" && formal.BootOwnerScalar && tree.BootRigidPayload(NodeIndex(argument)) != "") return false;
+                // In a Number-only program an integer literal is still open
+                // to the parameter's type, even through grouping or a label.
+                if (actual == "Integer" && formal != actual && kind != "Name"
+                    && tree.BootLiteralArgument(argument).NodeIn(tree).Kind == "Literal"
+                    && tree.BootNumberLiteralContext(calls)) actual = "";
                 // A value declared as an interface cannot select an overload
                 // requiring one particular implementation of that interface.
                 if (actual != formal && actual != ""

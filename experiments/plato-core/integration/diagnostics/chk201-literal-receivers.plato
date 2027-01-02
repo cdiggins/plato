@@ -1,0 +1,25 @@
+library ProbeLiterals {
+    ProbeFlag(value: Boolean): Boolean => value;
+    ProbeCount(value: Integer): Boolean => true;
+    ProbeCount(value: String): Boolean => false;
+    ProbeReal(value: Number): Boolean => true;
+    ProbeBoth(value: Integer, other: Integer): Boolean => true;
+
+    Invalid(): Boolean
+        => (1).ProbeFlag;
+    Local(): Boolean {
+        var flag = (1).ProbeFlag;
+        return flag;
+    }
+    WrongNumber(): Boolean => (1.5).ProbeFlag;
+    WrongString(): Boolean => "abc".ProbeFlag;
+    WrongBoolean(): Boolean => true.ProbeCount;
+    WrongArity(): Boolean => (1).ProbeBoth;
+    Explicit(): Boolean => (1).ProbeFlag();
+    IntegerToNumber(): Boolean => (1).ProbeReal;
+    ValidBoolean(): Boolean => false.ProbeFlag;
+    ValidNumber(): Boolean => (1.5).ProbeReal;
+    ValidInteger(): Boolean => (1).ProbeCount;
+    ValidString(): Boolean => "abc".ProbeCount;
+    ValidCall(): Boolean => (1).ProbeBoth(2);
+}
