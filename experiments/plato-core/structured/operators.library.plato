@@ -88,11 +88,38 @@ library BootOperators
         return result;
     }
 
+    // Structural equality is a fallback after declared overloads. A function
+    // has no structural comparison, even with an identical signature.
+    BootEqualityMismatch(tree: SyntaxTree, name: String, operands: Array<Integer>, calls: Array<Integer>): String
+    {
+        var left = tree.BootValueType(operands.At(0), calls);
+        var right = tree.BootValueType(operands.At(1), calls);
+        if (left == "" || right == "") return "";
+        var product = tree.BootProductDeclaration(left, calls);
+        if (product < 0 || tree.BootProductDeclaration(right, calls) < 0) return "";
+        var arity = tree.BootTypeArity(tree.Nodes.At(product).Anchor + 2);
+        var a = tree.BootShapeArgumentName(operands.At(0), calls);
+        var b = tree.BootShapeArgumentName(operands.At(1), calls);
+        if (a == "" || b == "" || (a == b && !left.BootFunctionShape(arity))) return "";
+        if (tree.BootOperatorOverload(name, left, right, calls) != -1) return "";
+        return name.BootOverloadMismatch([a, ", ", b].CoreCppJoin);
+    }
+
     BootRenderOperator(tree: SyntaxTree, id: Integer, ids: Array<Integer>, calls: Array<Integer>,
         parts: Buffer<String>): Result<String, SyntaxProblem>
     {
         var left = BootValueType(tree, ids.At(0), calls);
-        if (!BootOwnerScalar(left)) return BootExpression(tree, id, ids, parts);
+        if (!BootOwnerScalar(left))
+        {
+            var symbol = tree.BootCaseName(id);
+            if (symbol == "==" || symbol == "!=")
+            {
+                var operation = symbol == "==" ? "Equals" : "NotEquals";
+                var issue = tree.BootEqualityMismatch(operation, ids, calls);
+                if (issue != "") return Result.Err(tree.BootConstraintProblem(id, issue));
+            }
+            return BootExpression(tree, id, ids, parts);
+        }
         var unary = ids.Count == 1;
         var right = unary ? "" : BootValueType(tree, ids.At(1), calls);
         if (!unary && !BootOwnerScalar(right)) return BootExpression(tree, id, ids, parts);
