@@ -116,6 +116,14 @@ checker resolves calls against those signatures and enforces builder
 ownership. Success prints nothing. Both emission modes still require
 bodies or recognized runtime operations.
 
+With PowerShell 7 and a Release build of the shipping CLI, run
+`python experiments/plato-core/semantic-matrix.py .temp/parser/bootstrap.exe --out .temp/checker`.
+The runner extracts Plato programs from the named argument, case construction
+and lambda parameter NUnit suites using Roslyn. It checks each program with
+both compilers, compares all diagnostic lines in order except the CLI summary,
+and saves the source and both output streams per case. This checks acceptance
+and diagnostics only. It does not compare the typed IR or emitted code.
+
 The [integration check](check.py) compares diagnostics from the rebuilt
 compiler with the shipping CLI on [invalid programs](integration/diagnostics).
 Each fixture starts with the expected diagnostic code in its filename.

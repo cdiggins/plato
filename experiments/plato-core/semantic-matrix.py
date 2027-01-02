@@ -1,0 +1,105 @@
+"""Compare unmodified Plato programs from the NUnit checker suites, one process at a time."""
+import argparse
+import json
+import subprocess
+import time
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CHECKING = ROOT / "tests/PlatoTests/Checking"
+CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
+SUITES = ("NamedArgumentTests", "CaseConstructionTests", "LambdaParameterTests")
+
+
+def fixtures():
+    data = subprocess.check_output(
+        ["pwsh", "-NoProfile", "-File", HERE / "extract-checker-fixtures.ps1", CHECKING], timeout=90)
+    rows = json.loads(data)
+    if {row["suite"] for row in rows} != set(SUITES):
+        raise RuntimeError("Missing suite in extracted fixtures")
+    keys = {(row["suite"], row["line"], row["variant"]) for row in rows}
+    if len(keys) != len(rows):
+        raise RuntimeError("Duplicate fixture identity")
+    return rows
+
+
+def invoke(command, folder, name):
+    start = time.perf_counter()
+    result = subprocess.run(command, capture_output=True, timeout=90)
+    (folder / f"{name}.err").write_bytes(result.stderr)
+    (folder / f"{name}.out").write_bytes(result.stdout)
+    return result, round(time.perf_counter() - start, 3)
+
+
+def compare(case, reference, native):
+    # The NUnit suites inspect just One. The CLI must independently agree
+    # with that expectation before the whole diagnostic stream is compared.
+    if case["expected"] == "accept":
+        if (reference.returncode or b"compiled 1 files," not in reference.stdout
+                or b"Type check: 0 error(s)" not in reference.stdout or reference.stderr):
+            return "reference-disagrees"
+        if not native.returncode and not native.stdout and not native.stderr:
+            return "pass-positive"
+    else:
+        lines = [line for line in reference.stderr.splitlines() if not line.startswith(b"Type check: ")]
+        code = case["expected"].encode()
+        if (reference.returncode != 1 or not lines
+                or not any(code in line and b" in L.One:" in line for line in lines)):
+            return "reference-disagrees"
+        if native.returncode == 1 and not native.stdout and native.stderr.splitlines() == lines:
+            return "pass-negative"
+    if not native.returncode:
+        return "missed-error" if case["expected"] != "accept" else "invalid-output"
+    if b"expected method body, found " in native.stderr:
+        return "unsupported-declaration"
+    return "unexpected-rejection" if case["expected"] == "accept" else "different-diagnostics"
+
+
+def run(case, bootstrap, output):
+    key = f"{case['suite']}-{case['line']}-{case['variant']}"
+    folder = output / key
+    folder.mkdir(exist_ok=True)
+    source = folder / "program.plato"
+    if set(folder.glob("*.plato")) - {source}:
+        raise RuntimeError(f"Unexpected extra input in {folder}")
+    source.write_bytes(case["source"].encode("utf-8"))
+    reference, cli_time = invoke(
+        ["dotnet", CLI, "run", folder, "--profile=cpu64i32", "--laws"], folder, "cli")
+    native, native_time = invoke([bootstrap, "--check", source], folder, "native")
+    status = compare(case, reference, native)
+    print(key, case["expected"], status, flush=True)
+    return {**{k: v for k, v in case.items() if k != "source"}, "key": key, "status": status,
+            "seconds": {"cli": cli_time, "native": native_time},
+            "exit": {"cli": reference.returncode, "native": native.returncode}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bootstrap", type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--suite", choices=SUITES, action="append", help="select a suite, repeatable")
+    parser.add_argument("--sample", action="store_true", help="one positive and one negative per suite")
+    args = parser.parse_args()
+    rows = [row for row in fixtures() if row["suite"] in (args.suite or SUITES)]
+    if args.sample:
+        selection = {}
+        for row in rows:
+            selection.setdefault((row["suite"], row["expected"] == "accept"), row)
+        rows = list(selection.values())
+    output = args.out.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    counts = Counter()
+    with (output / "results.jsonl").open("w", encoding="utf-8") as report:
+        for case in rows:
+            result = run(case, args.bootstrap.resolve(), output)
+            counts[result["status"]] += 1
+            print(json.dumps(result), file=report, flush=True)
+    print(len(rows), "programs", dict(counts))
+    return int(any(not status.startswith("pass-") for status in counts))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
