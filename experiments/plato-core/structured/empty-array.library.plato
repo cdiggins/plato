@@ -1,0 +1,54 @@
+library BootArrayContext
+{
+    // Type references precede their initializers and method bodies. Reuse
+    // their rendered spelling, including generic variables and renamed records.
+    BootEmptyValue(tree: SyntaxTree, typeId: NodeIndex, depth: Integer, parts: Buffer<String>): String
+    {
+        var current = typeId;
+        var remaining = depth;
+        while (tree.BootCaseName(current.Value) == "Array")
+        {
+            if (remaining == 0) return CoreCppJoin([parts.At(current.Value), "{}"]);
+            if (current.NodeIn(tree).First == current.Value) return "";
+            current = NodeIndex(current.Value - 1);
+            remaining = remaining - 1;
+        }
+        return "";
+    }
+
+    // Follow the path from [] to a declared context. Only array nesting
+    // changes the expected type. A lambda starts its own return scope.
+    BootEmptyArray(tree: SyntaxTree, literal: NodeIndex, parts: Buffer<String>): String
+    {
+        var child = literal;
+        var depth = 0;
+        var returning = false;
+        var i = literal.Value + 1;
+        while (i < tree.Nodes.Count)
+        {
+            var parent = NodeIndex(i).NodeIn(tree);
+            if (parent.First <= child.Value)
+            {
+                var kind = parent.Kind;
+                if (kind == "Lambda") return "";
+                if (kind == "Method")
+                {
+                    var ids = tree.BootChildrenOf(i);
+                    return tree.BootEmptyValue(NodeIndex(ids.At(tree.BootResultIndex(ids))), depth, parts);
+                }
+                if (!returning)
+                {
+                    if (kind == "Return") returning = true;
+                    else if (kind == "Array") depth = depth + 1;
+                    else if (kind == "TypedLocal" || kind == "ForInit")
+                        return tree.BootEmptyValue(NodeIndex(tree.BootChildrenOf(i).At(0)), depth, parts);
+                    else if (kind == "Group" && tree.BootChildrenOf(i).Count != 1) return "";
+                    else if (kind != "Group" && kind != "Conditional") return "";
+                }
+                child = NodeIndex(i);
+            }
+            i = i + 1;
+        }
+        return "";
+    }
+}

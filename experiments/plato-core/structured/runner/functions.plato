@@ -1,5 +1,10 @@
 library FunctionExamples
 {
+    EmptyInts(): Array<Integer> => [];
+    EmptyFlags(): Array<Boolean> { return []; }
+    EmptyRows(): Array<Array<Integer>> => [[], [1, 2]];
+    EmptyBranch(b: Boolean): Array<Integer> => b ? [] : [1];
+    EmptyOf(x: $T): Array<$T> => [];
     Zero(f: Function0<Integer>): Integer => f();
     Apply(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);
     Fold(x: Integer, f: Function2<Integer, Integer, Integer>): Integer => f(x, 3);
