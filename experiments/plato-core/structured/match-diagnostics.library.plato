@@ -116,7 +116,16 @@ library BootMatchErrors
             var roots = BootChildrenOf(tree, tree.Nodes.Count - 1);
             var j = 0;
             while (j < roots.Count && BootSumName(tree, roots.At(j)) != subject) j = j + 1;
-            if (j == roots.Count || tree.Nodes.At(roots.At(j)).Kind == "Library") return "";
+            if (j == roots.Count || tree.Nodes.At(roots.At(j)).Kind == "Library")
+            {
+                // The sum checker names the declared payload type, even
+                // where a generic argument later specializes that binder.
+                var parent = id + 1;
+                while (parent < method && (tree.Nodes.At(parent).Kind != "Arm" || tree.Nodes.At(parent).First > id))
+                    parent = parent + 1;
+                if (parent == method || tree.Nodes.At(ids.At(0)).Kind != "Name"
+                    || !tree.BootArmBinds(NodeIndex(parent), tree.BootCaseName(ids.At(0)))) return "";
+            }
         }
         return BootMatchLine(file, line, "CHK304", scope, CoreCppJoin(["cannot match on value of type '",
             subject, "': match requires a sum type"]));

@@ -141,6 +141,12 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
+            if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Call" && tree.Nodes.At(b).Kind == "TypeRef"
+                && tree.Nodes.At(b).First < b && target != "Array")
+            {
+                var cases = tree.BootCaseValues(NodeIndex(method), NodeIndex(a), NodeIndex(b), NodeIndex(origin), convert, calls);
+                if (cases.Count > 0) return cases;
+            }
             // Concrete tuple equalities report every failed component.
             if (!convert && a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
                 && tree.BootTupleTarget(a) && tree.BootTupleTarget(b)
@@ -247,6 +253,12 @@ library BootValueChecks
             else if (kind == "Match")
             {
                 var facts = tree.BootMatchFacts(NodeIndex(i), calls);
+                var k = facts.Problems.Count;
+                while (k > 0)
+                {
+                    k = k - 1;
+                    issues = issues.Add(BootValueIssue(facts.Problems.At(k), false));
+                }
                 var j = facts.Arms.Count;
                 while (j > 0)
                 {

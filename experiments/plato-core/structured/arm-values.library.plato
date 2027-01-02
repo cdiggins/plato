@@ -1,0 +1,63 @@
+// Payload names belong to the arm. A field declared with a sum's type
+// parameter acquires the subject's argument at that ordinal.
+library BootArmValues
+{
+    BootArmOperand(tree: SyntaxTree, subject: NodeIndex, arm: NodeIndex, expression: NodeIndex, calls: Array<Integer>): String
+    {
+        var value = tree.BootUngroup(expression);
+        if (value.NodeIn(tree).Kind != "Name") return tree.BootValueType(value.Value, calls);
+        var name = tree.BootCaseName(value.Value);
+        if (subject.Value >= 0 && subject.NodeIn(tree).Kind == "TypeRef" && tree.BootArmBinds(arm, name))
+        {
+            var owner = tree.BootProductDeclaration(tree.BootCaseName(subject.Value), calls);
+            if (owner < 0) return "";
+            var cases = tree.BootMembers(tree.BootChildrenOf(owner));
+            var tag = tree.BootFindCase(cases, 0, cases.Count, tree.BootCaseName(arm.Value));
+            if (tag < 0) return "";
+            var fields = tree.BootChildrenOf(tag);
+            if (fields.Count != tree.BootBinderCount(arm.Value)) return "";
+            var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
+            foreach (var i in fields.Count.Range)
+            {
+                if (TokenIndex(first.Value + 2 * i).TokenIn(tree).Text == name)
+                {
+                    var field = tree.BootFieldArgument(NodeIndex(owner), subject, NodeIndex(fields.At(i) - 1));
+                    return field < 0 ? "" : tree.BootDeclaredSimpleType(field);
+                }
+            }
+        }
+        return tree.BootSubject(tree.BootSumIds, value.Value, value.Value);
+    }
+
+    // Reuse ordinary scalar operator selection with the arm's binding
+    // environment. Unknown operands defer to contextual inference.
+    BootArmExpression(tree: SyntaxTree, subject: NodeIndex, arm: NodeIndex, body: NodeIndex, calls: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var node = body.NodeIn(tree);
+        if (node.Kind == "Conditional")
+        {
+            var guard = NodeIndex(tree.BootChildrenOf(body.Value).At(0));
+            var actual = tree.BootArmOperand(subject, arm, guard, calls);
+            if (actual.BootOwnerScalar && actual != "Boolean")
+                return Result.Err(tree.BootConstraintProblem(body.Value, ["CHK101: Cannot unify '", actual, "' with 'Boolean'"].CoreCppJoin));
+            var yes = tree.BootArmOperand(subject, arm, NodeIndex(tree.Nodes.At(body.Value - 1).First - 1), calls);
+            var no = tree.BootArmOperand(subject, arm, NodeIndex(body.Value - 1), calls);
+            return Result.Ok(yes == no ? yes : "");
+        }
+        if (!node.BootIsOperator) return Result.Ok(tree.BootArmOperand(subject, arm, body, calls));
+        var ids = tree.BootChildrenOf(body.Value);
+        var unary = ids.Count == 1;
+        var left = tree.BootArmOperand(subject, arm, NodeIndex(ids.At(0)), calls);
+        var right = unary ? "" : tree.BootArmOperand(subject, arm, NodeIndex(ids.At(1)), calls);
+        if (!left.BootOwnerScalar || (!unary && !right.BootOwnerScalar)) return Result.Ok("");
+        var op = tree.BootCaseName(body.Value);
+        var result = op.BootScalarResult(left, right);
+        if (result != "") return Result.Ok(result);
+        var name = op.BootOperatorName(unary);
+        var selected = tree.BootOperatorOverload(name, left, right, calls);
+        if (selected >= 0) return Result.Ok(tree.BootDeclaredSimpleType(selected));
+        if (selected == -2) return Result.Ok("");
+        var arguments = unary ? left : [left, ", ", right].CoreCppJoin;
+        return Result.Err(tree.BootConstraintProblem(body.Value, name.BootOverloadMismatch(arguments)));
+    }
+}

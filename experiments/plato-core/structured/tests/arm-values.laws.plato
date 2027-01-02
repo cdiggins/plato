@@ -1,0 +1,35 @@
+library BootArmValueLaws
+{
+    BootPayloadDiagnostic(body: String): String
+    {
+        var source = ["type Option<T> = Full(Value:T) | Empty; library Checks { ", body, " }"].CoreCppJoin.ToBytes;
+        var issue = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (issue.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue).ToText;
+    }
+
+    Law_CoreBootPayloadArgument(): Boolean
+    {
+        var source = "F(x: Option<Boolean>): Integer => match (x) { Full(v) => v; Empty => 1; };";
+        var nl = FromCharacters([10.ToCharacter]);
+        return source.BootPayloadDiagnostic == [":0: CHK101 in Checks.F: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:1: CHK101 in Checks.F: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootPayloadOperator(): Boolean
+    {
+        var source = "F(x: Option<Boolean>): Integer => match (x) { Full(v) => v+1; Empty => 1; };";
+        return source.BootPayloadDiagnostic == [
+            "case.plato:1: CHK201 in Checks.F: No overload of 'Add' matches argument types (Boolean, Integer)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootPayloadConstructor(): Boolean
+        => "F(): Option<Boolean> => Option.Full(1);".BootPayloadDiagnostic == [
+            "case.plato:1: CHK101 in Checks.F: Cannot unify 'Integer' with 'Boolean'", FromCharacters([10.ToCharacter])].CoreCppJoin;
+
+    Law_CoreBootPayloadValid(): Boolean
+        => "F(x: Option<Integer>): Integer => match (x) { Full(v) => v+1; Empty => 1; };".BootPayloadDiagnostic == ""
+            && "F(x: Option<$T>, other: $T): $T => match (x) { Full(v) => v; Empty => other; };".BootPayloadDiagnostic == ""
+            && "F(): Option<Boolean> => Option.Full(true);".BootPayloadDiagnostic == "";
+}

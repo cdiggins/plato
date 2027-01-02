@@ -1,0 +1,59 @@
+// Case factories infer their generic arguments from the payload before
+// comparing those arguments with an annotated local or result type.
+library BootPayloadConstraints
+{
+    BootCaseValues(tree: SyntaxTree, method: NodeIndex, value: NodeIndex, formal: NodeIndex, origin: NodeIndex,
+        returning: Boolean, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var issues = new List<BootValueIssue>();
+        var owner = tree.BootCaseName(formal.Value);
+        var sum = tree.BootProductDeclaration(owner, calls);
+        if (sum < 1 || tree.Nodes.At(sum - 1).Kind != "Case") return issues.Freeze();
+        var ids = tree.BootChildrenOf(value.Value);
+        var callee = NodeIndex(ids.At(0));
+        var name = tree.BootCallName(callee);
+        if (callee.NodeIn(tree).Kind == "Member")
+        {
+            var qualifier = callee.Value - 1;
+            if (tree.Nodes.At(qualifier).Kind != "Name" || tree.BootCaseName(qualifier) != owner
+                || tree.BootValueBinding(qualifier) >= 0) return issues.Freeze();
+        }
+        else if (callee.NodeIn(tree).Kind != "Name" || tree.BootBindsName(calls, name)
+            || tree.BootValueBinding(callee.Value) >= 0) return issues.Freeze();
+        var cases = tree.BootMembers(tree.BootChildrenOf(sum));
+        var tag = tree.BootFindCase(cases, 0, cases.Count, name);
+        if (tag < 0) return issues.Freeze();
+        var fields = tree.BootChildrenOf(tag);
+        var args = tree.BootHasLabels(ids) ? tree.BootNamedCandidate(tag, ids, -1) : ids;
+        if (args.Count != fields.Count + 1) return issues.Freeze();
+
+        var i = fields.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            var field = NodeIndex(fields.At(i) - 1);
+            var typeId = tree.BootFieldArgument(NodeIndex(sum), formal, field);
+            var expected = typeId < 0 ? "" : tree.BootDeclaredSimpleType(typeId);
+            var actual = tree.BootValueType(args.At(i + 1), calls);
+            if (expected.BootOwnerScalar && actual.BootOwnerScalar && expected != actual)
+            {
+                if (typeId == field.Value)
+                {
+                    if (!tree.BootValueConversion(actual, expected, calls))
+                    {
+                        var message = tree.BootCallMismatch(name, ids, -1, calls);
+                        if (message != "") return tree.BootConstraintProblem(value.Value, message).BootIssues(false);
+                    }
+                }
+                else
+                {
+                    var left = returning ? actual : expected;
+                    var right = returning ? expected : actual;
+                    var mismatch = tree.BootUnification(method.Value, origin.Value, left, right, false);
+                    issues = issues.Add(BootValueIssue(mismatch, returning));
+                }
+            }
+        }
+        return issues.Freeze();
+    }
+}
