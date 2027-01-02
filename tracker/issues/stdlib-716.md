@@ -21,5 +21,5 @@ Shared mutable storage would let a callback outlive the owner.
 
 ## Done means
 
-- [ ] Freeze completed buffers before capture or use a direct loop for helpers taking a builder.
-- [ ] Check the union of foundation and geometry through the structured compiler and run the affected geometry laws.
+- [x] Freeze completed buffers before capture or use a direct loop for helpers taking a builder.
+- [x] Check the union of foundation and geometry through the structured compiler and run the affected geometry laws.

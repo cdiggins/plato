@@ -123,9 +123,9 @@ shell. Add `--group tour` to select a group. The [runner](reference.py)
 uses the reference suite's input resolver, checks each group as a closed
 program, compiles the generated C++ and executes its parameterless
 `Law_Reference` functions. A failure in any group fails the command.
-The geometry inputs currently capture mutable buffers in callbacks
-([stdlib-716](../../tracker/issues/stdlib-716.md)). The closed compiler
-rejects those captures before it can run the ray–triangle laws.
+The ray–triangle laws compile with the full foundation and geometry inputs
+under strict ownership checking. Convex hull projections share frozen indices.
+Vertex welding reads its mutable parent buffer directly inside a loop.
 
 ## Rebuild without the seed
 

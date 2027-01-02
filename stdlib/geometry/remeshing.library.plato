@@ -316,7 +316,10 @@ library Remeshing
             }
             i = i + 1;
         }
-        return positions.Count.MapRange(v => VertexIndex(GroupRoot(parents, v)));
+        var representatives = new List<VertexIndex>();
+        foreach (var v in positions.Count.Range)
+            representatives = representatives.Add(VertexIndex(GroupRoot(parents, v)));
+        return representatives.Freeze();
     }
 
     // The remap that merges every group of vertices within `tolerance`.

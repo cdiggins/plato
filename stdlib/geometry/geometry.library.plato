@@ -286,8 +286,9 @@ library GeometryTraits
         }
         // The final slot repeats the first vertex; drop it.
         var m = k - 1;
-        return (Polygon2D(m.MapRange(j => points[chain.At(j)])),
-            m.MapRange(j => ItemIndex(chain.At(j))));
+        var indices = chain.Freeze();
+        return (Polygon2D(m.MapRange(j => points[indices[j]])),
+            m.MapRange(j => ItemIndex(indices[j])));
     }
 
     //==
