@@ -10,13 +10,14 @@ library CpuLoopBodies
         return CpuOperand(body.Kind, text, 0, body.Expanded);
     }
 
-    CpuLoopKind(kind: String): Boolean => kind == "While" || kind == "DoWhile" || kind == "For";
+    CpuLoopKind(kind: String): Boolean => kind == "While" || kind == "DoWhile" || kind == "For" || kind == "ForEach";
 
     CpuLoop(tree: SyntaxTree, statement: NodeIndex, scope: CpuScope, indent: String, last: Boolean): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         if (last) return invalid;
         var ids = tree.BootChildrenOf(statement.Value);
+        if (statement.NodeIn(tree).Kind == "ForEach") return tree.CpuForEach(ids, scope, indent);
         if (statement.NodeIn(tree).Kind == "For") return tree.CpuFor(ids, scope, indent);
         if (ids.Count != 2) return invalid;
         var postTest = statement.NodeIn(tree).Kind == "DoWhile";

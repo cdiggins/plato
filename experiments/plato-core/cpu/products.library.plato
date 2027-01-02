@@ -22,7 +22,10 @@ library CpuProducts
                 var children = tree.BootChildrenOf(index);
                 if (tree.CpuWord(id) == "primitive")
                 {
-                    if (name.CpuScalarType == "" || children.Count != 0) return new List<CpuRecord>().Freeze();
+                    var arity = name == "Array" ? 1 : (name == "Function1" ? 2 : 0);
+                    var pos = node.Anchor + 2;
+                    if ((arity == 0 && name.CpuScalarType == "") || children.Count != 0
+                        || (tree.BootTypeBody(pos) - pos) / 2 != arity) return new List<CpuRecord>().Freeze();
                     groups = groups.Add(CpuPlainRecord(name, empty));
                 }
                 else

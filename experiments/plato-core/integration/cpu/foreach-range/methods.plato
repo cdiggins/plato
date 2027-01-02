@@ -1,0 +1,42 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Array<T> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+    Not(a: Boolean): Boolean;
+    LessThan(a: Integer, b: Integer): Boolean => !(b <= a);
+    Count(xs: Array<$T>): Integer;
+    At(xs: Array<$T>, n: Integer): $T;
+}
+primitive Function1<A, B> { }
+library Maps {
+    MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;
+    Range(n: Integer): Array<Integer> => MapRange(n, i => i);
+
+    Sum(n: Integer): Integer
+    {
+        var total = 0;
+        foreach (var x in n.Range) total = total + x;
+        return total;
+    }
+
+    Inclusive(n: Integer): Integer
+    {
+        var total = 0;
+        foreach (Integer x in Range(n + 1))
+        {
+            total = total + x;
+        }
+        return total;
+    }
+
+    Triangles(n: Integer): Integer
+    {
+        var total = 0;
+        foreach (var i in n.Range)
+            foreach (var j in i.Range)
+                total = total + 1;
+        return total;
+    }
+}

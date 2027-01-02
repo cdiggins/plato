@@ -1,0 +1,52 @@
+library CpuArrays
+{
+    CpuArrayType(element: String): String => ["Array<", element.CpuScalarType, ">"].CoreCppJoin;
+
+    CpuArrayElement(tree: SyntaxTree, id: NodeIndex): String
+    {
+        var node = id.NodeIn(tree);
+        if (node.Kind != "TypeRef" || node.First != id.Value - 1 || tree.CpuWord(id) != "Array") return "";
+        return tree.CpuSimpleScalar(NodeIndex(node.First));
+    }
+
+    // Only Count(Array<$T>) and At(Array<$T>, Integer) are supplied here.
+    CpuArrayHost(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>): Boolean
+    {
+        var name = tree.CpuWord(method);
+        var result = NodeIndex(method.Value - 1);
+        if (result.NodeIn(tree).Kind != "TypeRef") return false;
+        var array = NodeIndex(ids.At(0) - 1);
+        if (tree.CpuWord(array) != "Array" || array.NodeIn(tree).First != array.Value - 1) return false;
+        var item = NodeIndex(array.Value - 1);
+        if (tree.CpuWord(item) != "$") return false;
+        if (name == "Count") return ids.Count == 2 && tree.CpuSimpleScalar(result) == "Integer";
+        return ids.Count == 3 && tree.CpuSimpleScalar(NodeIndex(ids.At(1) - 1)) == "Integer"
+            && tree.CpuWord(result) == "$" && tree.CpuLabel(result) == tree.CpuLabel(item);
+    }
+
+    CpuArrayParameter(tree: SyntaxTree, scope: CpuScope, name: String): String
+    {
+        foreach (Integer i in (scope.Children.Count - 2).Range)
+        {
+            var arg = NodeIndex(scope.Children.At(i));
+            if (tree.CpuWord(arg) == name) return tree.CpuArrayElement(NodeIndex(arg.Value - 1));
+        }
+        return "";
+    }
+
+    CpuArrayIteration(tree: SyntaxTree, hosts: Array<NodeIndex>, counted: Boolean): Boolean
+    {
+        var count = false;
+        var at = false;
+        var range = false;
+        var map = false;
+        foreach (var method in hosts)
+        {
+            if (tree.CpuWord(method) == "Count") count = true;
+            if (tree.CpuWord(method) == "At") at = true;
+            if (tree.CpuWord(method) == "Range") range = true;
+            if (tree.CpuWord(method) == "MapRange") map = true;
+        }
+        return (!counted || (range && map)) && count && at && tree.CpuHostResult(hosts, "+", "Integer", false) == "Integer";
+    }
+}

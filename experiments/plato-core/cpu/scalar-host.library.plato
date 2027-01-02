@@ -43,9 +43,12 @@ library CpuScalarHosts
         if (method.NodeIn(tree).Kind != "Method") return false;
         var ids = tree.BootChildrenOf(method.Value);
         if (ids.Count != 2 && ids.Count != 3) return false;
+        var name = tree.CpuWord(method);
+        if (name == "MapRange") return tree.CpuMapRange(ids);
+        if (name == "Range") return tree.CpuIdentityRange(ids);
+        if (name == "Count" || name == "At") return tree.CpuArrayHost(method, ids);
         var result = tree.CpuSimpleScalar(NodeIndex(method.Value - 1));
         if (result == "") return false;
-        var name = tree.CpuWord(method);
         var op = name.CpuSymbol;
         var first = tree.CpuSimpleScalar(NodeIndex(ids.At(0) - 1));
         if (op == "") return ids.Count == 2 && name.CpuConversionHost(first, result);

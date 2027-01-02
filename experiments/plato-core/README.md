@@ -177,8 +177,10 @@ assignments keeps the original binding order, and copying a mutable string
 preserves its value across later writes. Nested `while` and `do/while` loops support
 scalar updates and branch-local declarations. Return after the loop.
 Scoped `for` loops take a scalar initializer, a Boolean guard and an
-optional assignment step. Field updates, returns inside loops and other loop forms remain
-unsupported. Block formatting targets Windows.
+optional assignment step. A `foreach` loop can iterate a scalar array
+parameter or an integer range. The writer checks that `Range` uses the
+identity mapping before replacing it with a counter. Field updates and
+returns inside loops remain unsupported. Block formatting targets Windows.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
 of first use after expansion. It preserves the spelling of backslash
 escapes and emits UTF-16 units for Unicode text. Quoted character

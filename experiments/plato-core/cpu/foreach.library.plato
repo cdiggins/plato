@@ -1,0 +1,57 @@
+library CpuForEachLoops
+{
+    // Mirror the shipping lowering. Capture the array and count once,
+    // and keep the iteration binding inside the synthetic while body.
+    CpuForEach(tree: SyntaxTree, ids: Array<Integer>, outer: CpuScope, indent: String): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (ids.Count != 3) return invalid;
+        var declared = NodeIndex(ids.At(0));
+        var source = NodeIndex(ids.At(1));
+        var counted = source.NodeIn(tree).Kind != "Name";
+        if (!tree.CpuArrayIteration(outer.Methods.Hosts, counted)) return invalid;
+        var array = tree.CpuWord(source);
+        var element = counted ? "Integer" : tree.CpuArrayParameter(outer, array);
+        if (element == "" || (tree.CpuWord(declared) != "var" && tree.CpuSimpleScalar(declared) != element))
+            return invalid;
+        var name = tree.CpuLabel(declared);
+        if (tree.CpuParameter(outer, name).Kind != "" || tree.CpuArrayParameter(outer, name) != "") return invalid;
+        foreach (var target in outer.Writes)
+            if (target == name.CpuIdentifier) return invalid;
+
+        var items = ["_items_", name].CoreCppJoin;
+        var count = CpuLeaf("Integer", ["_count_", name].CoreCppJoin);
+        var index = CpuLeaf("Integer", ["_index_", name].CoreCppJoin);
+        var guard = tree.CpuApplyMethod("LessThan", [index, count], outer);
+        if (guard.Kind != "Boolean") return invalid;
+        var inner = [indent, "    "].CoreCppJoin;
+        var line = [inner, "    "].CoreCppJoin;
+        var scope = outer.CpuBind(name, element);
+        var body = tree.CpuForBody(NodeIndex(ids.At(2)), scope, line);
+        if (body.Kind == "") return invalid;
+
+        var nl = CpuBlockNewline();
+        var setup = "";
+        var bound = invalid;
+        var read = index.Text;
+        if (counted)
+        {
+            bound = tree.CpuRangeBound(source, outer);
+            if (bound.Kind != "Integer") return invalid;
+        }
+        else
+        {
+            setup = [inner, element.CpuArrayType, " ", items, " = ", array.CpuIdentifier, ";", nl].CoreCppJoin;
+            bound = CpuLeaf("Integer", ["ToCount(", items, ")"].CoreCppJoin);
+            read = ["plato::array_at_readonly(", items, ", ", index.Text, ")"].CoreCppJoin;
+        }
+        var text = [indent, "{", nl, setup,
+            inner, "int32_t ", count.Text, " = ", bound.Text, ";", nl,
+            inner, "int32_t ", index.Text, " = 0;", nl,
+            inner, "while (", guard.Text, ")", nl, inner, "{", nl,
+            line, element.CpuParameterType, " ", name.CpuIdentifier, " = ", read, ";", nl,
+            body.Text, line, index.Text, " = ", index.CpuInfix("+", "1"), ";", nl,
+            inner, "}", nl, indent, "}", nl].CoreCppJoin;
+        return CpuOperand(body.Kind, text, 0, [bound, guard, body].CpuExpansions);
+    }
+}

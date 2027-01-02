@@ -40,7 +40,8 @@ library CpuMethods
         {
             var arg = NodeIndex(ids.At(i));
             var typeId = NodeIndex(arg.Value - 1);
-            var kind = tree.CpuValueType(typeId, receivers);
+            var element = tree.CpuArrayElement(typeId);
+            var kind = element == "" ? tree.CpuValueType(typeId, receivers) : element.CpuArrayType;
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
             if (i == 0) receiver = tree.CpuWord(typeId);
             else signature = signature.Add(", ");

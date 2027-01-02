@@ -114,7 +114,9 @@ def workloads():
         ])
     yield "mixed32", "\n".join([*lines, "library Frames {", *methods, "}"])
 
-    for fixture, entry in (("while-nested", "Area"), ("assign-alias", "ReadOld")):
+    for fixture, entry in (("while-nested", "Area"), ("assign-alias", "ReadOld"),
+                           ("generic-records", "Read"), ("for-steps", "NoStep"),
+                           ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
         yield fixture, source.replace(entry + "(", "BootCompile(", 1)
 
@@ -164,6 +166,11 @@ def check_writer(writer, build, cli):
         "do-while": ("Sum(3) == 10 && Sum(0) == 1 && Next(4) == 5 && Next(-1) == 1 && Once(8) == 9"),
         "do-updates": ("AdvanceUntil(3) == 4 && AdvanceUntil(-1) == 1 && !Active(true) && !Active(false)"
                        " && Skip(4, true) == 5 && Skip(4, false) == 0"),
+        "foreach-range": "Sum(4) == 6 && Sum(-1) == 0 && Inclusive(4) == 10 && Triangles(4) == 6",
+        "foreach-array": ("Sum(make_array(2, 3, 5)) == 10 && Sum(make_array_empty<int32_t>()) == 0"
+                          " && Last(make_array(1.5, 2.5), 0.0) == 2.5 && LastFlag(make_array(false, true))"
+                          " && LastLabel(make_array(String(), String(u\"ab\", 2)), String()).size() == 2"
+                          " && LastLetter(make_array(u'A', u'B'), u'Z') == u'B'"),
         "for": "Total(4) == 10 && Total(0) == 0 && Tally(3) == 7 && Twice(3) == 12",
         "for-steps": ("NoStep(3) == 10 && NoStep(-1) == 0 && Cells(2, 3) == 6 && Cells(0, 3) == 0"
                       " && Calls(4) == 10 && Empty(3) == 3"),
@@ -312,6 +319,27 @@ def check_rejections(writer, build):
                                    "F(x: Box): Integer => x.Item;",
                                    "F(): Box<Integer> => new Box<Integer>(false);",
                                    "F(x: Box<Boolean>): Box<Integer> => x;"))
+    iteration = ("primitive Array<T> { } library Intrinsics { Add(a: Integer, b: Integer): Integer; "
+                 "LessThanOrEquals(a: Integer, b: Integer): Boolean; Not(a: Boolean): Boolean; "
+                 "LessThan(a: Integer, b: Integer): Boolean => !(b <= a); "
+                 "Count(xs: Array<$T>): Integer; At(xs: Array<$T>, n: Integer): $T; } "
+                 "library Test { Run(xs: Array<Integer>): Integer { ")
+    examples.extend(iteration + body + " } }" for body in (
+        "foreach (Boolean x in xs) { } return 0;",
+        "foreach (var x in xs) x = 1; return 0;",
+        "foreach (var x in xs) { } return x;",
+        "foreach (var x in 42) { } return 0;"))
+    for host in ("Count(xs: Array<$T>): Integer;", "At(xs: Array<$T>, n: Integer): $T;",
+                 "Add(a: Integer, b: Integer): Integer;", "LessThan(a: Integer, b: Integer): Boolean => !(b <= a);"):
+        examples.append(iteration.replace(host, "") + "foreach (var x in xs) { } return 0; } }")
+    counted = (iteration.split("library Test")[0] + "primitive Function1<A, B> { } library Maps { "
+               "MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>; "
+               "Range(n: Integer): Array<Integer> => MapRange(n, i => i); "
+               "Sum(n: Integer): Integer { var s = 0; foreach (var x in n.Range) s = s + x; return s; } }")
+    examples.extend(counted.replace(old, new) for old, new in (
+        ("i => i", "i => i + 1"), ("i => i", "i => n"), ("MapRange(n,", "MapRange(1,"),
+        ("n.Range", "Range(false)"), ("n.Range", "n.OtherRange"),
+        ("MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;", "")))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

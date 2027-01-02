@@ -1,0 +1,54 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+primitive Character { }
+primitive String { }
+primitive Array<T> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+    Not(a: Boolean): Boolean;
+    LessThan(a: Integer, b: Integer): Boolean => !(b <= a);
+    Count(xs: Array<$T>): Integer;
+    At(xs: Array<$T>, n: Integer): $T;
+}
+library ArrayExamples
+{
+    Sum(xs: Array<Integer>): Integer
+    {
+        var total = 0;
+        foreach (var x in xs) total = total + x;
+        return total;
+    }
+
+    Last(xs: Array<Number>, seed: Number): Number
+    {
+        var value = seed;
+        foreach (Number x in xs)
+        {
+            value = x;
+        }
+        return value;
+    }
+
+    LastFlag(xs: Array<Boolean>): Boolean
+    {
+        var value = false;
+        foreach (Boolean x in xs) value = x;
+        return value;
+    }
+
+    LastLabel(xs: Array<String>, seed: String): String
+    {
+        var value = seed;
+        foreach (String x in xs) value = x;
+        return value;
+    }
+
+    LastLetter(xs: Array<Character>, seed: Character): Character
+    {
+        var value = seed;
+        foreach (Character x in xs) value = x;
+        return value;
+    }
+}
