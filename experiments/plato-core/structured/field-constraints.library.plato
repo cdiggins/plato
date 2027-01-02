@@ -1,0 +1,59 @@
+library BootProductFields
+{
+    // A type parameter stands for its complete argument, even when it
+    // occurs below a field constructor such as Pair<U,Array<T>>.
+    BootFieldConstraints(tree: SyntaxTree, site: BootConstraintSite, owner: NodeIndex, target: NodeIndex,
+        value: NodeIndex, field: NodeIndex, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var leaf = tree.BootFieldArgument(owner, target, field);
+        if (leaf >= 0)
+            return tree.BootValueConstraint(site.Method.Value, value.Value, leaf, site.Origin.Value, site.AfterCalls, calls);
+        var issues = new List<BootValueIssue>();
+        if (field.NodeIn(tree).First == field.Value) return issues.Freeze();
+        var actual = NodeIndex(tree.BootValueReference(value.Value));
+        if (actual.Value < 0) return issues.Freeze();
+        var name = tree.BootCaseName(field.Value);
+        var kind = actual.NodeIn(tree).Kind;
+        if (kind == "Array" && name == "Array")
+        {
+            var shape = tree.BootFieldArray(owner, target, field);
+            var problem = tree.BootScalarArrayProblem(site.Method.Value, site.Origin.Value, tree.BootScalarItem(actual, calls), shape);
+            return problem.BootIssues(site.AfterCalls);
+        }
+        var same = tree.BootValueType(actual.Value, calls) == name;
+        if (same && kind == "TypeRef")
+        {
+            var left = tree.BootChildrenOf(actual.Value);
+            var right = tree.BootChildrenOf(field.Value);
+            if (left.Count == right.Count)
+            {
+                var i = left.Count;
+                while (i > 0)
+                {
+                    i = i - 1;
+                    issues = issues.AddRange(tree.BootFieldConstraints(site, owner, target,
+                        NodeIndex(left.At(i)), NodeIndex(right.At(i)), calls));
+                }
+                return issues.Freeze();
+            }
+        }
+        // Only spell out a closed substitution on a proven mismatch.
+        var source = kind == "TypeRef" ? tree.BootGroundName(actual.Value) : tree.BootScalarItem(actual, calls).BootArrayText(0);
+        if (source == "") return issues.Freeze();
+        var args = tree.BootBoundValues(target.Value, -1, new List<String>().Freeze());
+        var required = tree.BootBoundType(field.Value, owner.Value, args);
+        if (required == "") return issues.Freeze();
+        return tree.BootUnification(site.Method.Value, site.Origin.Value, source, required, same).BootIssues(site.AfterCalls);
+    }
+
+    // An array literal has no type-reference node. Join its declared
+    // dimensions to the dimensions supplied by the type argument.
+    BootFieldArray(tree: SyntaxTree, owner: NodeIndex, target: NodeIndex, field: NodeIndex): BootScalarShape
+    {
+        var item = tree.BootArrayLeaf(field);
+        var id = tree.BootFieldArgument(owner, target, item);
+        if (id < 0) return BootScalarShape("", 0);
+        var shape = tree.BootArrayFormal(NodeIndex(id));
+        return BootScalarShape(shape.Scalar, shape.Depth + field.Value - item.Value);
+    }
+}

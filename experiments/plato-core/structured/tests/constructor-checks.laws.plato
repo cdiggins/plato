@@ -3,6 +3,8 @@ library BootConstructorCheckLaws
     BootConstructorExample(methods: String): String
     {
         var code = ["type Integer {} type String {} type Box<T> { Item:T; } type Wrap { Item:Integer; } ",
+            "type Array<T> {} type Pack<T> { Items:Array<T>; } type Pair<A,B> { X:A; Y:B; } ",
+            "type Flip<T,U> { Item:Pair<U,T>; } ",
             "unique type List<T> {} unique type Buffer<T> {} library L { ", methods, " }"].CoreCppJoin;
         var bytes = code.ToBytes;
         var error = bytes.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
@@ -42,5 +44,29 @@ library BootConstructorCheckLaws
             "c.plato:2: CHK201 in L.B: No overload of 'Buffer' matches argument types ()", nl].CoreCppJoin
             && BootConstructorExample("C(n:Integer):List<Integer> => List<Integer>(n); D(n:Integer):Buffer<Integer> => Buffer<Integer>(n);") == ""
             && BootConstructorExample("E(x:Integer):Box<Box<Integer>> => new Box<Box<Integer>>(Box<Integer>(x));") == "";
+    }
+
+    Law_CoreConstructorFieldArguments(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["A(xs:Array<String>):Pack<Integer> => Pack<Integer>(xs);", nl,
+            "B(x:Pair<String,Integer>):Flip<String,Integer> => new Flip<String,Integer>(x);", nl,
+            "C(xs:Integer):Pack<String> => Pack<String>(xs);", nl,
+            "D():Pack<String> => Pack<String>([1,2]);"].CoreCppJoin;
+        return BootConstructorExample(methods) ==
+            ["c.plato:1: CHK101 in L.A: Cannot unify 'String' with 'Integer'", nl,
+            "c.plato:2: CHK101 in L.B: Cannot unify 'String' with 'Integer'", nl,
+            "c.plato:2: CHK101 in L.B: Cannot unify 'Integer' with 'String'", nl,
+            "c.plato:3: CHK101 in L.C: Cannot unify 'Integer' with 'Array<String>'", nl,
+            "c.plato:4: CHK101 in L.D: Cannot unify 'Integer' with 'String'", nl].CoreCppJoin;
+    }
+
+    Law_CoreConstructorFieldNesting(): Boolean
+    {
+        var methods = ["A(xs:Array<Array<Integer>>):Pack<Array<Integer>> => new Pack<Array<Integer>>(xs); ",
+            "B(p:Pair<String,Integer>):Flip<Integer,String> => Flip<Integer,String>(p); ",
+            "C(i:Integer,xs:Array<$T>):Pack<$T> => Pack<$T>(xs); ",
+            "D():Pack<Array<Integer>> => Pack<Array<Integer>>([[1]]);"].CoreCppJoin;
+        return BootConstructorExample(methods) == "";
     }
 }

@@ -73,9 +73,9 @@ library BootConstructorChecks
         {
             var value = ids.At(i);
             i = i - 1;
-            var field = tree.BootFieldArgument(owner, target, NodeIndex(fields.At(i) - 1));
-            if (field >= 0)
-                issues = issues.AddRange(tree.BootValueConstraint(method.Value, value, field, value, false, calls));
+            var origin = BootConstraintSite(method, NodeIndex(value), false);
+            var field = NodeIndex(fields.At(i) - 1);
+            issues = issues.AddRange(tree.BootFieldConstraints(origin, owner, target, NodeIndex(value), field, calls));
         }
         return issues.Freeze();
     }

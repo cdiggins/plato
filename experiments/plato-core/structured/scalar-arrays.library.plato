@@ -13,14 +13,20 @@ library BootScalarArrays
         return text;
     }
 
-    // Accept only closed scalar leaves. A generic or interface signature
-    // cannot rule out a candidate on the basis of this check.
-    BootArrayFormal(tree: SyntaxTree, id: NodeIndex): BootScalarShape
+    BootArrayLeaf(tree: SyntaxTree, id: NodeIndex): NodeIndex
     {
         var leaf = id.Value;
         while (tree.BootCaseName(leaf) == "Array" && tree.Nodes.At(leaf).First < leaf
             && tree.Nodes.At(leaf).First == tree.Nodes.At(leaf - 1).First)
             leaf = leaf - 1;
+        return NodeIndex(leaf);
+    }
+
+    // Accept only closed scalar leaves. A generic or interface signature
+    // cannot rule out a candidate on the basis of this check.
+    BootArrayFormal(tree: SyntaxTree, id: NodeIndex): BootScalarShape
+    {
+        var leaf = tree.BootArrayLeaf(id).Value;
         var name = tree.BootDeclaredSimpleType(leaf);
         return BootScalarShape(name.BootOwnerScalar ? name : "", id.Value - leaf);
     }
