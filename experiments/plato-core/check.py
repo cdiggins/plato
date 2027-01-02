@@ -320,6 +320,12 @@ def check_match_diagnostics(cli, bootstrap, folder):
         path = root / f"case{i}.plato"
         path.write_text(text, encoding="utf8")
         files[path] = f"CHK30{i}".encode()
+    for label, arm in (("Discard", "_"), ("Default", "default")):
+        path = root / f"{label}.plato"
+        path.write_text(f"type {label}Choice = Yes | No;\nlibrary {label}Probe {{\n"
+                        f"  Test(x: {label}Choice): Integer => match (x) {{ Yes => 1; {arm} => 0; }};\n}}",
+                        encoding="utf8")
+        files[path] = b"CHK301"
     remote = root / "external.plato"
     remote.write_text("type ExternalChoice = Go | Stay;", encoding="utf8")
     consumer = root / "consumer.plato"

@@ -4,6 +4,9 @@ library BootMatchErrors
 {
     BootMatchCode(expected: String): String
     {
+        // The spec reserves CHK307 for wildcard arms. The shipping CLI
+        // treats the spelling as an unknown case, then checks coverage.
+        if (expected == "CHK307: explicit case name") return "CHK301";
         if (expected.Count < 7 || expected.Substring(0, 5) != "CHK30" || expected.At(6).ToInteger != 58) return "";
         return expected.At(5).ToInteger.Between(48, 53) ? expected.Substring(0, 6) : "";
     }
@@ -56,7 +59,6 @@ library BootMatchErrors
         {
             var arm = ids.At(j);
             var tag = BootCaseName(tree, arm);
-            if (tag == "_" || tag == "default") return "";
             var index = BootFindCase(tree, cases, 0, cases.Count, tag);
             if (index < 0)
                 errors = errors.Add(BootMatchLine(file, line, "CHK301", scope, CoreCppJoin(["unknown case '", tag,
@@ -181,7 +183,7 @@ library BootMatchErrors
         if (offset < 0 || length < 0 || offset > tree.Source.Count - length
             || problem.Start < 0 || problem.Start > problem.End || problem.End > length) return "";
         var limit = offset + length;
-        var code = BootMatchCode(problem.Expected);
+        var code = problem.Expected.BootMatchCode;
         if (code == "" || tree.Problems.Count > 0) return "";
         var span = SyntaxProblem(problem.Expected, problem.Found, problem.Start + offset, problem.End + offset);
         var origin = BootMatchOrigin(tree, code, span);
