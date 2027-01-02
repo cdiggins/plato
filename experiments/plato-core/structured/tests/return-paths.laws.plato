@@ -1,0 +1,15 @@
+library BootReturnPathLaws
+{
+    BootReturnIssue(body: String): String
+    {
+        var input = ["primitive Integer {} primitive Boolean {} library L { ",
+            "Pick(b: Boolean, c: Boolean): Integer { ", body, " } }"].CoreCppJoin;
+        return input.ToBytes.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    Law_CoreBootBranchReturns(): Boolean
+        => BootReturnIssue("if (b) return 1; else if (c) { return 2; } else return 3;") == ""
+            && BootReturnIssue("if (b) return 1; else { if (c) return 2; }") == "final return"
+            && BootReturnIssue("if (b) { } else return 3;") == "final return"
+            && BootReturnIssue("while (c) return 2;") == "final return";
+}

@@ -116,12 +116,26 @@ library BootDeclarations
         return BootDefinition(tree, body, BootInterfaceSignature(tree, i, ids, parts, new List<Integer>().Freeze(), false), "", parts);
     }
 
+    // A conditional closes the enclosing block only when neither branch
+    // falls through. A loop may execute zero times.
+    BootReturns(tree: SyntaxTree, statement: NodeIndex): Boolean
+    {
+        var node = statement.NodeIn(tree);
+        if (node.Kind == "Return") return true;
+        if (node.Kind == "Block")
+            return node.First < statement.Value && tree.BootReturns(NodeIndex(statement.Value - 1));
+        if (node.Kind != "If") return false;
+        var branches = tree.BootChildrenOf(statement.Value);
+        return branches.Count == 3 && tree.BootReturns(NodeIndex(branches.At(1)))
+            && tree.BootReturns(NodeIndex(branches.At(2)));
+    }
+
     BootDefinition(tree: SyntaxTree, body: Integer, signature: String, checks: String, parts: Buffer<String>): Result<String, SyntaxProblem>
     {
         var node = tree.Nodes.At(body);
         if (node.Kind == "Block")
         {
-            if (tree.Nodes.At(body).First == body || tree.Nodes.At(body - 1).Kind != "Return")
+            if (!tree.BootReturns(NodeIndex(body)))
                 return Result.Err(SyntaxProblem("final return", node.Kind, node.Start, node.End));
             if (checks == "") return Result.Ok(CoreCppJoin([signature, " ", parts.At(body)]));
             return Result.Ok(CoreCppJoin([signature, " { ", checks, parts.At(body), " }"]));
