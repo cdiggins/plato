@@ -41,14 +41,46 @@ library BootIndirectProblems
 
     BootAstIdentifier(name: String): String => CoreCppJoin(["(AstIdentifier=", name, ")"]);
 
+    // AstConstant keeps string escapes literally and formats numbers
+    // from their values. Resolution messages carry the original UTF-8 bytes.
+    BootAstConstant(tree: SyntaxTree, value: NodeIndex): String
+    {
+        var token = value.NodeIn(tree).AnchorToken.TokenIn(tree);
+        var kind = tree.BootOwnerTypeName(value.Value);
+        var text = "";
+        if (kind == "Boolean") text = token.Text == "true" ? "True" : "False";
+        else if (kind == "String") text = tree.Source.Slice(token.Start + 1, token.End - 1).ToText;
+        else if (kind == "Integer")
+        {
+            // The AST accepts integers wider than the target's signed word.
+            var first = token.Start;
+            while (first + 1 < token.End && tree.Source.At(first) == 48) first = first + 1;
+            text = tree.Source.Slice(first, token.End).ToText;
+        }
+        else if (kind == "Number")
+        {
+            var number = tree.Source.Slice(token.Start, token.End).NumberFromBytes;
+            // The scanner already validated decimal syntax. The byte parser
+            // reports overflow as NaN, where the AST displays infinity.
+            text = number.IsNaN ? FromCharacters([8734.ToCharacter]).BootDiagnosticUtf8.ToText : number.NumberToShortestString;
+        }
+        else return "";
+        return CoreCppJoin(["(AstConstant:", kind, " ", text, ")"]);
+    }
+
     // Match AstInvoke.ToString on property and call chains. The receiver
     // is the first argument even when there are no explicit arguments.
     BootFailedTarget(tree: SyntaxTree, value: NodeIndex): String
     {
         var node = value.NodeIn(tree);
         if (node.Kind == "Name") return tree.BootCaseName(value.Value).BootAstIdentifier;
-        if (node.Kind == "Literal" && tree.BootOwnerTypeName(value.Value) == "Integer")
-            return CoreCppJoin(["(AstConstant:Integer ", tree.BootLiteral(value.Value).ValueOr(""), ")"]);
+        if (node.Kind == "Literal") return tree.BootAstConstant(value);
+        if (node.Kind == "Prefix")
+        {
+            var op = tree.BootCaseName(value.Value).BootOperatorName(true);
+            var inner = tree.BootFailedTarget(NodeIndex(value.Value - 1));
+            return op == "" || inner == "" ? "" : CoreCppJoin([op.BootAstIdentifier, "(", inner, ")"]);
+        }
         if (node.Kind == "Group" && tree.BootUngroup(value).Value != value.Value)
         {
             var inner = tree.BootFailedTarget(NodeIndex(value.Value - 1));

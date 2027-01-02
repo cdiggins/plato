@@ -1,4 +1,5 @@
 library IndirectErrors {
     Grouped(x: Integer): Integer => (x.UnknownCallee)(MissingArgument);
     Chained(x: Integer): Integer => (x.BadTarget(x, 1).LostTarget)(x);
+    Constants(x: Integer): Integer => (x.LostTarget(true, "é漢", 00012, 2147483648, -1.25, 0.00001))(x);
 }
