@@ -34,6 +34,32 @@ library CpuArrays
         return "";
     }
 
+    CpuArrayCount(array: String): String => ["ToCount(", array, ")"].CoreCppJoin;
+
+    CpuArrayAt(array: String, index: String): String
+        => ["plato::array_at_readonly(", array, ", ", index, ")"].CoreCppJoin;
+
+    CpuArrayRead(tree: SyntaxTree, receiver: NodeIndex, name: String, args: Array<Integer>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (receiver.NodeIn(tree).Kind != "Name") return invalid;
+        var source = tree.CpuWord(receiver);
+        var element = tree.CpuArrayParameter(scope, source);
+        if (element == "" || scope.Locals.CpuLocalKind(source) != "") return invalid;
+        foreach (var host in scope.Methods.Hosts)
+        {
+            if (tree.CpuWord(host) == name)
+            {
+                var array = source.CpuIdentifier;
+                if (name == "Count") return CpuLeaf("Integer", array.CpuArrayCount);
+                var index = tree.CpuExpression(NodeIndex(args.At(args.Count - 1)), scope);
+                if (index.Kind != "Integer") return invalid;
+                return CpuOperand(element, array.CpuArrayAt(index.Text), CpuExpensive(), index.Expanded);
+            }
+        }
+        return invalid;
+    }
+
     CpuArrayIteration(tree: SyntaxTree, hosts: Array<NodeIndex>, counted: Boolean): Boolean
     {
         var count = false;

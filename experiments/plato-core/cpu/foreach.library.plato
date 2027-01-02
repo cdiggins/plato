@@ -42,8 +42,8 @@ library CpuForEachLoops
         else
         {
             setup = [inner, element.CpuArrayType, " ", items, " = ", array.CpuIdentifier, ";", nl].CoreCppJoin;
-            bound = CpuLeaf("Integer", ["ToCount(", items, ")"].CoreCppJoin);
-            read = ["plato::array_at_readonly(", items, ", ", index.Text, ")"].CoreCppJoin;
+            bound = CpuLeaf("Integer", items.CpuArrayCount);
+            read = items.CpuArrayAt(index.Text);
         }
         var text = [indent, "{", nl, setup,
             inner, "int32_t ", count.Text, " = ", bound.Text, ";", nl,

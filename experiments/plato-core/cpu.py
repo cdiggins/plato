@@ -230,6 +230,9 @@ def check_writer(writer, build, cli):
         "calls": "Constant() == 7 && Tiny(4) == 5 && Form(2) == 4 && Chained(2) && Lower(true, true)",
         "ordered": "PickMark(Mark{3}) == 3 && Again(1.0) == 1.5 && Choice(true, 2.0, 3.0) == 2.0",
         "escape": "main_(Surface{11}) == 11",
+        "array-reads": ("Size(make_array(1, 3)) == 2 && Direct(make_array_empty<int32_t>()) == 0"
+                        " && Read(make_array(1, 3), 1) == 3 && Pick(make_array(String()), 0).empty()"
+                        " && Last(make_array(String(u\"ok\", 2)), 0).size() == 2"),
         "generic-records": "Read(Pack(7)) == 7 && Get(Box<bool>{true}) && First(Pair<int32_t, bool>{5, false}) == 5",
         "pair": "First(Pair{7, 3}) == 7",
         "triple": "Last(Triple{2, 4, 6}) == 6",
@@ -340,6 +343,9 @@ def check_rejections(writer, build):
         ("i => i", "i => i + 1"), ("i => i", "i => n"), ("MapRange(n,", "MapRange(1,"),
         ("n.Range", "Range(false)"), ("n.Range", "n.OtherRange"),
         ("MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;", "")))
+    examples.extend(iteration + body + " } }" for body in (
+        "return xs[false];", "return xs.At(true);", "return At(xs, false);",
+        "return xs[0, 1];", "return xs.Count(0);"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

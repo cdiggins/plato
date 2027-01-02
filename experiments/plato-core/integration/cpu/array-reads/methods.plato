@@ -1,0 +1,14 @@
+primitive Integer { }
+primitive String { }
+primitive Array<T> { }
+library Intrinsics {
+    Count(xs: Array<$T>): Integer;
+    At(xs: Array<$T>, n: Integer): $T;
+}
+library Readings {
+    Size(xs: Array<Integer>): Integer => xs.Count;
+    Read(xs: Array<Integer>, n: Integer): Integer => xs[n];
+    Pick(xs: Array<String>, n: Integer): String => xs.At(n);
+    Last(xs: Array<String>, i: Integer): String => At(xs, i);
+    Direct(xs: Array<Integer>): Integer => Count(xs);
+}
