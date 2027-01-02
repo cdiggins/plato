@@ -22,7 +22,7 @@ library CpuInlinePasses
         var writes = tree.CpuWrittenNames(body);
         while (true)
         {
-            var scope = CpuScope(ids, program, values, CpuPass(earlier, round, 1), new List<CpuLocal>().Freeze(), writes);
+            var scope = CpuScope(ids, program, values, CpuPass(earlier, round, 1), new List<CpuLocalRun>().Freeze(), writes);
             var value = body.NodeIn(tree).Kind == "Block" ? tree.CpuBlock(body, scope) : tree.CpuExpression(body, scope);
             if (value.Expanded.Count == 0 || round == 8) return value;
             var next = new List<CpuExpansion>().AddRange(earlier);

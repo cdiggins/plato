@@ -50,7 +50,7 @@ library CpuInlining
         // Decline cases that need an exact typed-IR node count.
         if (body.Value - body.NodeIn(tree).First >= 120) return CpuLeaf("", "");
         var next = CpuPass(pass.Earlier, pass.Round, pass.Depth + 1);
-        var frame = CpuScope(fields, scope.Methods, args, next, new List<CpuLocal>().Freeze(), new List<String>().Freeze());
+        var frame = CpuScope(fields, scope.Methods, args, next, new List<CpuLocalRun>().Freeze(), new List<String>().Freeze());
         var value = tree.CpuExpression(body, frame);
         if (value.Kind != result) return CpuLeaf("", "");
         var marks = new List<NodeIndex>().AddRange(args.CpuExpansions).AddRange(value.Expanded);

@@ -1,0 +1,16 @@
+library CpuLocalLaws
+{
+    Law_CpuLocalScopes(): Boolean
+    {
+        // Aa and BB collide under the compiler's name hash.
+        var parent = new List<CpuLocalRun>().Freeze();
+        foreach (var name in ["a", "b", "c", "d", "e", "f", "Aa"])
+            parent = parent.CpuExtend(CpuLocal(name, "Integer"));
+        var left = parent.CpuExtend(CpuLocal("BB", "Boolean"));
+        var right = parent.CpuExtend(CpuLocal("BB", "String")).CpuExtend(CpuLocal("g", "Number"));
+        return parent.CpuLocalKind("BB") == "" && left.CpuLocalKind("g") == ""
+            && left.CpuLocalKind("BB") == "Boolean" && left.CpuLocalKind("Aa") == "Integer"
+            && right.CpuLocalKind("BB") == "String" && right.CpuLocalKind("Aa") == "Integer"
+            && right.CpuLocalKind("g") == "Number" && right.CpuLocalKind("a") == "Integer";
+    }
+}

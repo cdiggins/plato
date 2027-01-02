@@ -1,0 +1,63 @@
+// A scope shares immutable runs with its parent. Each run has twice as
+// many entries as the preceding size class. A binding merges only equal
+// sizes, so each local is copied at most logarithmically many times.
+type CpuLocalRun { Items: Array<CpuLocal>; Slots: Array<Integer>; }
+
+library CpuLocals
+{
+    CpuIndexLocals(items: Array<CpuLocal>): CpuLocalRun
+    {
+        // Tiny runs use a linear search. Larger ones store one-based
+        // positions in a half-full table and verify the name on collision.
+        if (items.Count < 8) return CpuLocalRun(items, new List<Integer>().Freeze());
+        var slots = new Buffer<Integer>(2 * items.Count + 1);
+        foreach (var i in items.Count.Range)
+        {
+            var pos = items.At(i).Name.BootNameHash(slots.Count);
+            while (slots.At(pos) != 0) pos = (pos + 1) % slots.Count;
+            slots = slots.Set(pos, i + 1);
+        }
+        return CpuLocalRun(items, slots.Freeze());
+    }
+
+    CpuExtend(runs: Array<CpuLocalRun>, local: CpuLocal): Array<CpuLocalRun>
+    {
+        var items = new List<CpuLocal>().Add(local);
+        var i = 0;
+        while (i < runs.Count && runs.At(i).Items.Count == items.Count)
+        {
+            items = items.AddRange(runs.At(i).Items);
+            i = i + 1;
+        }
+        var result = new List<CpuLocalRun>().Add(items.Freeze().CpuIndexLocals);
+        while (i < runs.Count)
+        {
+            result = result.Add(runs.At(i));
+            i = i + 1;
+        }
+        return result.Freeze();
+    }
+
+    CpuLocalKind(runs: Array<CpuLocalRun>, name: String): String
+    {
+        foreach (var run in runs)
+        {
+            if (run.Slots.Count == 0)
+            {
+                foreach (var item in run.Items)
+                    if (item.Name == name) return item.Kind;
+            }
+            else
+            {
+                var pos = name.BootNameHash(run.Slots.Count);
+                while (run.Slots.At(pos) != 0)
+                {
+                    var found = run.Items.At(run.Slots.At(pos) - 1);
+                    if (found.Name == name) return found.Kind;
+                    pos = (pos + 1) % run.Slots.Count;
+                }
+            }
+        }
+        return "";
+    }
+}

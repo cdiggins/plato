@@ -10,7 +10,7 @@ type CpuScope {
     Methods: CpuMethodsInScope;
     Values: Array<CpuOperand>;
     Inlining: CpuPass;
-    Locals: Array<CpuLocal>;
+    Locals: Array<CpuLocalRun>;
     Writes: Array<String>;
 }
 

@@ -31,17 +31,11 @@ library CpuAssignments
         var target = NodeIndex(ids.At(0));
         if (target.NodeIn(tree).Kind != "Name") return invalid;
         var name = tree.CpuWord(target);
-        foreach (var local in scope.Locals)
-        {
-            if (local.Name == name)
-            {
-                if (local.Kind.CpuScalarType == "") return invalid;
-                var value = tree.CpuExpression(NodeIndex(ids.At(1)), scope);
-                if (value.Kind != local.Kind) return invalid;
-                var text = [name.CpuIdentifier, " = ", value.Text].CoreCppJoin;
-                return CpuOperand(local.Kind, text, 0, value.Expanded);
-            }
-        }
-        return invalid;
+        var kind = scope.Locals.CpuLocalKind(name);
+        if (kind.CpuScalarType == "") return invalid;
+        var value = tree.CpuExpression(NodeIndex(ids.At(1)), scope);
+        if (value.Kind != kind) return invalid;
+        var text = [name.CpuIdentifier, " = ", value.Text].CoreCppJoin;
+        return CpuOperand(kind, text, 0, value.Expanded);
     }
 }

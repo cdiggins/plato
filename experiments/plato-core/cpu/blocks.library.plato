@@ -18,8 +18,8 @@ library CpuBlocks
 
     CpuBind(scope: CpuScope, name: String, kind: String): CpuScope
     {
-        var locals = new List<CpuLocal>().AddRange(scope.Locals).Add(CpuLocal(name, kind));
-        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals.Freeze(), scope.Writes);
+        var locals = scope.Locals.CpuExtend(CpuLocal(name, kind));
+        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals, scope.Writes);
     }
 
     CpuBlock(tree: SyntaxTree, block: NodeIndex, initial: CpuScope): CpuOperand
