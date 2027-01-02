@@ -89,7 +89,17 @@ library BootSubjects
                 if ((kind == "Parameter" || kind == "Local" || kind == "TypedLocal" || kind == "ForInit")
                     && BootBuilderName(tree, j) == name)
                 {
-                    if (kind == "Local") return BootSubjectType(tree, sums, first, links, j - 1);
+                    if (kind == "Local")
+                    {
+                        // The sum checker sees the raw field declaration on an
+                        // inferred local, even when a direct projection specializes.
+                        if (tree.Nodes.At(j - 1).Kind == "Member" && tree.BootQualifier(sums, j - 1) < 0)
+                        {
+                            var owner = tree.BootSubjectType(sums, first, links, j - 2);
+                            return tree.BootSubjectCall(tree.BootSumName(j - 1), 1, owner);
+                        }
+                        return BootSubjectType(tree, sums, first, links, j - 1);
+                    }
                     var typeId = kind == "Parameter" ? j - 1 : tree.Nodes.At(j - 1).First - 1;
                     return BootCaseName(tree, typeId);
                 }
@@ -106,6 +116,21 @@ library BootSubjects
         if (node.Kind == "Name") return BootSubjectLocal(tree, sums, first, links, id);
         if (node.Kind == "Group" && tree.Nodes.At(id - 1).First == node.First)
             return BootSubjectType(tree, sums, first, links, id - 1);
+        if (node.Kind == "Conditional" || node.Kind == "Match")
+        {
+            var children = tree.BootChildrenOf(id);
+            var result = "";
+            var k = 1;
+            while (k < children.Count)
+            {
+                var body = children.At(k) - (node.Kind == "Match" ? 1 : 0);
+                var value = tree.BootSubjectType(sums, first, links, body);
+                if (value != "" && result != "" && result != value) return "";
+                if (value != "") result = value;
+                k = k + 1;
+            }
+            return result;
+        }
         if (node.Kind == "Member")
         {
             var field = tree.BootPayloadSource(NodeIndex(id));

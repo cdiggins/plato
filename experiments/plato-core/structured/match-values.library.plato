@@ -10,7 +10,7 @@ library BootMatchConstraints
         var ids = tree.BootChildrenOf(expression.Value);
         var arms = new List<BootArmValue>();
         var problems = new List<SyntaxProblem>();
-        var subject = NodeIndex(tree.BootIndexedPayload(NodeIndex(ids.At(0)), calls));
+        var subject = NodeIndex(ids.At(0));
         var direct = "";
         var pending = "";
         var i = 1;
@@ -23,7 +23,7 @@ library BootMatchConstraints
             var name = value.ValueOr("");
             if (name.BootOwnerScalar)
             {
-                var deferred = tree.BootValueDeferred(body.Value, body.Value) >= 0;
+                var deferred = tree.BootArmDeferred(subject, NodeIndex(ids.At(i)), body, calls);
                 if (!deferred && direct == "") direct = name;
                 if (deferred && pending == "") pending = name;
                 arms = arms.Add(BootArmValue(body, name, deferred));

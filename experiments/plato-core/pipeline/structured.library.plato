@@ -165,7 +165,8 @@ library BootProgram
                     && tree.Tokens.At(anchor - 1).Text == "unique";
                 var rendered = signatureOnly || opaque ? Result.Ok("") : BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
-                if (issue.Expected != "") return Result.Err(issue);
+                if (issue.Expected != "" && !(checking && issue.Expected == "generic sum result type"
+                    && tree.BootMatchOnlyCase(NodeIndex(i), sums))) return Result.Err(issue);
                 var text = rendered.ValueOr("");
                 parts = parts.Set(i, text);
                 if (concepts.Count > 0 && (kind == "Type" || kind == "Concept"))

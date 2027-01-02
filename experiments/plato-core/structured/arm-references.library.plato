@@ -9,21 +9,22 @@ library BootArmReferences
         var tag = tree.BootFindCase(cases, 0, cases.Count, tree.BootCaseName(arm.Value));
         if (tag < 0) return -1;
         var fields = tree.BootChildrenOf(tag);
-        if (fields.Count != tree.BootBinderCount(arm.Value)) return -1;
+        var index = tree.BootBinderIndex(arm, name, fields.Count);
+        return index < 0 ? -1 : tree.BootFieldArgument(owner, subject, NodeIndex(fields.At(index) - 1));
+    }
+
+    BootBinderIndex(tree: SyntaxTree, arm: NodeIndex, name: String, count: Integer): Integer
+    {
+        if (count != tree.BootBinderCount(arm.Value)) return -1;
         var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
-        foreach (var i in fields.Count.Range)
-        {
-            if (TokenIndex(first.Value + 2 * i).TokenIn(tree).Text == name)
-            {
-                return tree.BootFieldArgument(owner, subject, NodeIndex(fields.At(i) - 1));
-            }
-        }
+        foreach (var i in count.Range)
+            if (TokenIndex(first.Value + 2 * i).TokenIn(tree).Text == name) return i;
         return -1;
     }
 
     BootSubjectStart(tree: SyntaxTree, node: SyntaxNode): Boolean
     {
-        var anchor = node.Kind == "Member" || node.Kind == "Call" ? tree.Nodes.At(node.First).Anchor : node.Anchor;
+        var anchor = node.Kind == "Member" || node.Kind == "Call" || node.Kind == "Conditional" ? tree.Nodes.At(node.First).Anchor : node.Anchor;
         while (anchor >= 2 && tree.Tokens.At(anchor - 2).Text == "(") anchor = anchor - 1;
         return anchor >= 2 && tree.Tokens.At(anchor - 2).Text == "match";
     }
@@ -83,17 +84,7 @@ library BootArmReferences
                 if (!tree.BootArmBinds(NodeIndex(i), name)) return BootArmBinding.OutsideArm;
                 var subject = previous.Value;
                 while (tree.Nodes.At(subject).Kind == "Arm") subject = tree.Nodes.At(subject).First - 1;
-                var source = tree.BootIndexedPayload(NodeIndex(subject), calls);
-                if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return BootArmBinding.HiddenByArm;
-                var declared = tree.BootCaseName(source);
-                // A nested generic payload still has its declared parameter
-                // name during the sum check. CHK304 owns that diagnostic.
-                if (tree.Nodes.At(subject).Kind == "Name" && tree.Nodes.At(source + 1).Kind == "TypeRef"
-                    && tree.BootSubject(tree.BootSumIds, subject, subject) != declared)
-                    return BootArmBinding.HiddenByArm;
-                var owner = calls.Count > 0 ? tree.BootProductDeclaration(declared, calls) : tree.BootSumId(tree.BootSumIds, declared);
-                if (owner < 0) return BootArmBinding.HiddenByArm;
-                var field = tree.BootPayloadField(NodeIndex(owner), NodeIndex(source), NodeIndex(i), name);
+                var field = tree.BootFlowPayload(NodeIndex(subject), NodeIndex(i), name, calls);
                 return field < 0 ? BootArmBinding.HiddenByArm : BootArmBinding.BoundInArm(NodeIndex(field));
             }
             i = i + 1;

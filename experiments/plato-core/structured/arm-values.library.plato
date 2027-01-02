@@ -7,14 +7,29 @@ library BootArmValues
         var value = tree.BootUngroup(expression);
         if (value.NodeIn(tree).Kind != "Name") return tree.BootValueType(value.Value, calls);
         var name = tree.BootCaseName(value.Value);
-        if (subject.Value >= 0 && subject.NodeIn(tree).Kind == "TypeRef" && tree.BootArmBinds(arm, name))
+        if (tree.BootArmBinds(arm, name))
         {
-            var owner = tree.BootProductDeclaration(tree.BootCaseName(subject.Value), calls);
-            if (owner < 0) return "";
-            var field = tree.BootPayloadField(NodeIndex(owner), subject, arm, name);
-            return field < 0 ? "" : tree.BootDeclaredSimpleType(field);
+            var source = tree.BootFlowPayload(subject, arm, name, calls);
+            return source < 0 ? "" : tree.BootValueType(source, calls);
         }
         return tree.BootSubject(tree.BootSumIds, value.Value, value.Value);
+    }
+
+    // A value supplied by an inferred factory is fixed by overload
+    // resolution after direct arm and guard constraints have been applied.
+    BootArmDeferred(tree: SyntaxTree, subject: NodeIndex, arm: NodeIndex, expression: NodeIndex, calls: Array<Integer>): Boolean
+    {
+        var value = tree.BootUngroup(expression);
+        if (value.NodeIn(tree).Kind == "Name" && tree.BootArmBinds(arm, tree.BootCaseName(value.Value)))
+        {
+            var source = tree.BootIndexedReference(subject.Value, calls);
+            if (source >= 0 && tree.Nodes.At(source).Kind == "Call")
+            {
+                var target = NodeIndex(tree.BootChildrenOf(source).At(0));
+                if (tree.BootCallName(target) == tree.BootCaseName(arm.Value)) return true;
+            }
+        }
+        return tree.BootValueDeferred(expression.Value, expression.Value) >= 0;
     }
 
     // Reuse ordinary scalar operator selection with the arm's binding
@@ -28,7 +43,7 @@ library BootArmValues
             var actual = tree.BootArmOperand(subject, arm, guard, calls);
             if (actual.BootOwnerScalar && actual != "Boolean")
             {
-                var deferred = tree.BootValueDeferred(guard.Value, guard.Value) >= 0;
+                var deferred = tree.BootArmDeferred(subject, arm, guard, calls);
                 var left = deferred ? "Boolean" : actual;
                 var right = deferred ? actual : "Boolean";
                 return Result.Err(tree.BootConstraintProblem(body.Value, ["CHK101: Cannot unify '", left, "' with '", right, "'"].CoreCppJoin));

@@ -1,0 +1,91 @@
+library BootArmFlow
+{
+    // Infer a direct type parameter from the argument that built this
+    // case. The formal type remains authoritative for concrete fields.
+    BootConstructedPayload(tree: SyntaxTree, ids: Array<Integer>, arm: NodeIndex, name: String,
+        calls: Array<Integer>): Integer
+    {
+        var target = NodeIndex(ids.At(0));
+        var label = tree.BootCallName(target);
+        if (tree.BootCaseName(arm.Value) != label) return -1;
+        var owner = -1;
+        if (target.NodeIn(tree).Kind == "Member")
+        {
+            var prefix = target.Value - 1;
+            if (tree.Nodes.At(prefix).Kind != "Name" || tree.BootValueBinding(prefix) >= 0) return -1;
+            owner = tree.BootProductDeclaration(tree.BootCaseName(prefix), calls);
+        }
+        else if (target.NodeIn(tree).Kind == "Name" && !tree.BootBindsName(calls, label)
+            && tree.BootValueBinding(target.Value) < 0)
+        {
+            foreach (var sum in tree.BootSumIds)
+            {
+                var cases = tree.BootMembers(tree.BootChildrenOf(sum));
+                if (tree.BootFindCase(cases, 0, cases.Count, label) >= 0)
+                {
+                    if (owner >= 0) return -1;
+                    owner = sum;
+                }
+            }
+        }
+        if (owner < 1 || tree.Nodes.At(owner - 1).Kind != "Case") return -1;
+        var tags = tree.BootMembers(tree.BootChildrenOf(owner));
+        var tag = tree.BootFindCase(tags, 0, tags.Count, label);
+        if (tag < 0) return -1;
+        var fields = tree.BootChildrenOf(tag);
+        var args = tree.BootHasLabels(ids) ? tree.BootNamedCandidate(tag, ids, -1) : ids;
+        if (args.Count != fields.Count + 1) return -1;
+        var index = tree.BootBinderIndex(arm, name, fields.Count);
+        if (index < 0) return -1;
+        var field = fields.At(index) - 1;
+        if (tree.BootParameterOrdinal(NodeIndex(owner), tree.BootCaseName(field)) < 0) return field;
+        var actual = tree.BootLiteralArgument(args.At(index + 1));
+        return tree.BootIndexedReference(actual.Value, calls);
+    }
+
+    // A conditional or nested match may select a payload or a nullary
+    // case. Combine only consistent facts from the producing branches.
+    BootFlowPayload(tree: SyntaxTree, subject: NodeIndex, arm: NodeIndex, name: String, calls: Array<Integer>): Integer
+    {
+        var id = tree.BootIndexedReference(subject.Value, calls);
+        if (id < 0) return -1;
+        var kind = tree.Nodes.At(id).Kind;
+        if (calls.Count > 0 && (kind == "Conditional" || kind == "Match"))
+        {
+            var children = tree.BootChildrenOf(id);
+            var result = -1;
+            var i = 1;
+            while (i < children.Count)
+            {
+                var body = children.At(i) - (kind == "Match" ? 1 : 0);
+                var candidate = tree.BootFlowPayload(NodeIndex(body), arm, name, calls);
+                if (candidate >= 0)
+                {
+                    if (result >= 0 && tree.BootValueType(candidate, calls) != tree.BootValueType(result, calls)) return -1;
+                    result = candidate;
+                }
+                i = i + 1;
+            }
+            return result;
+        }
+        var source = kind == "TypeRef" ? id : tree.BootIndexedPayload(subject, calls);
+        if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef")
+        {
+            if (kind == "Call" && calls.Count > 0) return tree.BootConstructedPayload(tree.BootChildrenOf(id), arm, name, calls);
+            return -1;
+        }
+        var declared = tree.BootCaseName(source);
+        if (subject.NodeIn(tree).Kind == "Name" && tree.Nodes.At(source + 1).Kind == "TypeRef"
+            && tree.BootSubject(tree.BootSumIds, subject.Value, subject.Value) != declared) return -1;
+        var owner = calls.Count > 0 ? tree.BootProductDeclaration(declared, calls) : tree.BootSumId(tree.BootSumIds, declared);
+        if (owner < 0) return -1;
+        var field = tree.BootPayloadField(NodeIndex(owner), NodeIndex(source), arm, name);
+        if (field >= 0 && calls.Count > 0 && kind == "Call" && tree.BootVariable(NodeIndex(field)) != "")
+        {
+            var ids = tree.BootChildrenOf(id);
+            var method = tree.BootRefinedMethod(ids, calls);
+            if (method >= 0) return tree.BootRefinedTerm(NodeIndex(method), ids, NodeIndex(field)).Value;
+        }
+        return field;
+    }
+}

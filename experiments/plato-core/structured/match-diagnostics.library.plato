@@ -124,8 +124,10 @@ library BootMatchErrors
                 var parent = id + 1;
                 while (parent < method && (tree.Nodes.At(parent).Kind != "Arm" || tree.Nodes.At(parent).First > id))
                     parent = parent + 1;
-                if (parent == method || tree.Nodes.At(ids.At(0)).Kind != "Name"
-                    || !tree.BootArmBinds(NodeIndex(parent), tree.BootCaseName(ids.At(0)))) return "";
+                if (tree.Nodes.At(ids.At(0)).Kind != "Name") return "";
+                var refId = tree.BootValueReference(ids.At(0));
+                if ((refId < 0 || tree.Nodes.At(refId).Kind != "Member")
+                    && (parent == method || !tree.BootArmBinds(NodeIndex(parent), tree.BootCaseName(ids.At(0))))) return "";
             }
         }
         return BootMatchLine(file, line, "CHK304", scope, CoreCppJoin(["cannot match on value of type '",

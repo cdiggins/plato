@@ -29,8 +29,8 @@ library BootValueFacts
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             if (kind == "Method" || kind == "Library" || kind == "Type") return BootValueLookup.NoBinding;
-            if (kind == "Arm" || ((kind == "Name" || kind == "Group" || kind == "Member" || kind == "Call")
-                && tree.BootSubjectStart(node)))
+            if (kind == "Arm" || ((kind == "Name" || kind == "Group" || kind == "Member" || kind == "Call"
+                || kind == "Conditional" || kind == "Match") && tree.BootSubjectStart(node)))
             {
                 var bound = tree.BootPayloadBinding(NodeIndex(i), NodeIndex(use), name, calls);
                 var shadows = match (bound) { OutsideArm => false; HiddenByArm => true; BoundInArm(index) => true; };

@@ -1,0 +1,46 @@
+library BootArmFlowLaws
+{
+    BootChoiceCheck(body: String): String
+    {
+        var source = ["type Choice<T> = Present(Value:T) | Missing; library Sample { One(n:Integer):Integer => n; ",
+            body, " }"].CoreCppJoin.ToBytes;
+        var problem = source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, problem).ToText;
+    }
+
+    BootBadChoice(body: String): Boolean
+        => body.BootChoiceCheck == ["case.plato:1: CHK201 in Sample.F: No overload of 'One' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+
+    Law_CoreBootArmFactoryChain(): Boolean
+        => ["F(b:Boolean):Integer { var a = Choice.Present(b); var c = a; ",
+            "return match(c) { Present(v) => One(v); Missing => 0; }; }"].CoreCppJoin.BootBadChoice;
+
+    Law_CoreBootArmGenericFactory(): Boolean
+        => ["Copy(i:Integer,x:$T):Choice<$T> => Choice.Present(x); ",
+            "F(b:Boolean):Integer => match(Copy(1,b)) { Present(v) => One(v); Missing => 0; };"].CoreCppJoin.BootBadChoice;
+
+    Law_CoreBootArmMatchResult(): Boolean
+        => ["F(c:Choice<Boolean>):Integer { var a = match(c) { Present(v) => Choice.Present(v); Missing => Choice.Missing; }; ",
+            "return match(a) { Present(v) => One(v); Missing => 0; }; }"].CoreCppJoin.BootBadChoice;
+
+    Law_CoreBootArmConditionalSubject(): Boolean
+        => ["F(c:Choice<Boolean>,b:Boolean):Integer => match(b ? c : Choice.Missing) ",
+            "{ Present(v) => One(v); Missing => 0; };"].CoreCppJoin.BootBadChoice;
+
+    Law_CoreBootArmConditionalValid(): Boolean
+        => ["F(c:Choice<Integer>,b:Boolean):Integer { var a = b ? c : Choice.Missing; ",
+            "return match(a) { Present(v) => One(v); Missing => 0; }; }"].CoreCppJoin.BootChoiceCheck == "";
+
+    Law_CoreBootArmNullaryObligation(): Boolean
+    {
+        var source = "type Choice<T> = Present(Value:T) | Missing; library L { F():Integer { var x = Choice.Missing; return 0; } }".ToBytes;
+        var none = SyntaxProblem("", "", 0, 0);
+        return source.BootCheckSource.ErrorOr(none).Expected == ""
+            && source.BootCompile.ErrorOr(none).Expected == "generic sum result type"
+            && "F():Integer => Choice.Missing;".BootChoiceCheck != ""
+            && "F(b:Boolean):Integer { var a = b ? Choice.Missing : 1; return 0; }".BootChoiceCheck != ""
+            && "F():Integer { var x = Choice.Missing; return x; }".BootChoiceCheck != "";
+    }
+}
