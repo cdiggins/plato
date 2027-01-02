@@ -126,6 +126,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-726](issues/compiler-726.md) | Do not silently drop source files containing character literals during CPU generation | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-729](issues/compiler-729.md) | Repeated interface parameters accept different concrete implementations and refine the result to the last one | bug | p1 | M | med | compiler | idea |  |
 | [compiler-730](issues/compiler-730.md) | Reject an incomplete new expression without dropping its source file | bug | p1 | S | ? | compiler | idea |  |
+| [compiler-731](issues/compiler-731.md) | Emit explicit template arguments for callback results on generic record receivers | bug | p1 | S | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |
 | [stdlib-528](issues/stdlib-528.md) | Point-cloud deformation leaves normals unchanged under rotation | bug | p1 | M | med | stdlib | idea |  |
 | [compiler-416](issues/compiler-416.md) | Library functions taking Buffer<T> as first parameter are silently dropped from emitted C# | problem | p2 | M | med | compiler | idea |  |
