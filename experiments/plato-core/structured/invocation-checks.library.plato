@@ -26,16 +26,16 @@ library BootInvocationChecks
                 ordinal = ordinal + 1;
             i = i + 1;
         }
-        var text = new List<String>().Add("Function").Add((ids.Count - 1).DecimalText).Add("<");
+        var types = new List<String>();
         i = 1;
         while (i < ids.Count)
         {
             var value = tree.BootShapeArgumentName(ids.At(i), calls);
             if (value == "") return "";
-            text = text.Add(value).Add(",");
+            types = types.Add(value);
             i = i + 1;
         }
-        return text.Add("$Apply").Add(ordinal.DecimalText).Add(">").Freeze().CoreCppJoin;
+        return types.Add(["$Apply", ordinal.DecimalText].CoreCppJoin).Freeze().BootFunctionSpelling;
     }
 
     BootInvocationErrors(tree: SyntaxTree, method: NodeIndex, call: NodeIndex, calls: Array<Integer>): Array<BootValueIssue>

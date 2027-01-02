@@ -1,0 +1,91 @@
+// A signature or typed local supplies the lambda input types. Keep
+// binder names separate from enclosing locals, including shadowed names.
+library BootLambdaConstraints
+{
+    BootLambdaParameters(tree: SyntaxTree, lambda: NodeIndex): Array<String>
+    {
+        var names = new List<String>();
+        var i = lambda.NodeIn(tree).Anchor;
+        if (tree.Tokens.At(i).Text == "(") i = i + 1;
+        while (tree.Tokens.At(i).Kind == "name")
+        {
+            names = names.Add(tree.Tokens.At(i).Text);
+            if (tree.Tokens.At(i + 1).Text != ",") return names.Freeze();
+            i = i + 2;
+        }
+        return names.Freeze();
+    }
+
+    BootLambdaOrdinal(tree: SyntaxTree, method: NodeIndex, lambda: NodeIndex): Integer
+    {
+        var count = 0;
+        var i = tree.Nodes.At(method.Value - 1).First;
+        while (i < lambda.NodeIn(tree).First)
+        {
+            if (tree.Nodes.At(i).Kind == "Lambda") count = count + tree.BootLambdaParameters(NodeIndex(i)).Count;
+            i = i + 1;
+        }
+        return count;
+    }
+
+    BootLambdaOutput(tree: SyntaxTree, lambda: NodeIndex, names: Array<String>, kinds: Array<String>,
+        references: Array<Integer>, calls: Array<Integer>): String
+    {
+        var body = tree.BootUngroup(NodeIndex(lambda.Value - 1));
+        var member = body.NodeIn(tree).Kind == "Member";
+        var value = member ? NodeIndex(body.Value - 1) : body;
+        if (value.NodeIn(tree).Kind == "Name")
+        {
+            foreach (var i in names.Count.Range)
+            {
+                if (tree.BootCaseName(value.Value) == names.At(i))
+                {
+                    if (!member) return kinds.At(i);
+                    if (references.Count <= i) return "";
+                    var field = tree.BootProductFieldReference(NodeIndex(references.At(i)), tree.BootSumName(body.Value), calls);
+                    return field < 0 ? "" : tree.BootGroundName(field);
+                }
+            }
+        }
+        if (!member && (value.NodeIn(tree).Kind == "Name" || value.NodeIn(tree).Kind == "Literal"))
+            return tree.BootShapeArgumentName(value.Value, calls);
+        return "";
+    }
+
+    // A failed overload or arity check displays fresh lambda variables
+    // before any contextual input types have been committed.
+    BootLambdaSpelling(tree: SyntaxTree, method: NodeIndex, lambda: NodeIndex, calls: Array<Integer>): String
+    {
+        var names = tree.BootLambdaParameters(lambda);
+        var first = tree.BootLambdaOrdinal(method, lambda);
+        var kinds = new List<String>();
+        foreach (var i in names.Count.Range) kinds = kinds.Add(["$LP", (first + i).DecimalText].CoreCppJoin);
+        var args = kinds.Freeze();
+        var result = tree.BootLambdaOutput(lambda, names, args, new List<Integer>().Freeze(), calls);
+        return result == "" ? "" : new List<String>().AddRange(args).Add(result).Freeze().BootFunctionSpelling;
+    }
+
+    BootLambdaConstraint(tree: SyntaxTree, site: BootConstraintSite, lambda: NodeIndex, target: NodeIndex,
+        calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var refs = tree.BootChildrenOf(target.Value);
+        if (!tree.BootCaseName(target.Value).BootFunctionShape(refs.Count)) return none;
+        var names = tree.BootLambdaParameters(lambda);
+        if (names.Count + 1 != refs.Count)
+        {
+            var actual = tree.BootLambdaSpelling(site.Method, lambda, calls);
+            var expected = tree.BootGroundName(target.Value);
+            if (actual == "" || expected == "") return none;
+            return tree.BootUnification(site.Method.Value, site.Origin.Value, actual, expected, false);
+        }
+        var inputs = new List<String>();
+        foreach (var i in names.Count.Range) inputs = inputs.Add(tree.BootGroundName(refs.At(i)));
+        var value = tree.BootLambdaOutput(lambda, names, inputs.Freeze(), refs, calls);
+        var result = tree.BootGroundName(target.Value - 1);
+        if (!value.BootOwnerScalar || !result.BootOwnerScalar || value == result) return none;
+        if (tree.Nodes.At(lambda.Value - 1).Kind == "Member")
+            return tree.BootUnification(site.Method.Value, site.Origin.Value, result, value, false);
+        return tree.BootUnification(site.Method.Value, site.Origin.Value, value, result, false);
+    }
+}

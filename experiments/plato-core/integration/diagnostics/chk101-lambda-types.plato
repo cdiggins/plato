@@ -1,0 +1,27 @@
+type SamplePoint { Amount: Integer; }
+library LambdaTypes {
+    ReturnValue(x: Integer): Function1<Integer,Integer> => n => true;
+    ReturnArg(x: Integer): Function1<Boolean,Integer> => n => n;
+    ReturnArity(x: Integer): Function1<Integer,Integer> => (a,b) => a;
+    ReturnProjection(x: Integer): Function1<SamplePoint,Boolean> => p => p.Amount;
+    ReturnCaptured(x: Integer): Function1<SamplePoint,Boolean> => p => x;
+    WrongLocal(x: Integer): Integer
+    {
+        Function1<Boolean,Integer> local = n => n;
+        return local(true);
+    }
+    WrongAssigned(x: Integer): Integer
+    {
+        Function1<Integer,Integer> local = n => true;
+        return local(x);
+    }
+    Correct(x: Integer): Function1<Boolean,Boolean> => x => x;
+    CorrectProjection(x: Integer): Function1<SamplePoint,Integer> => p => p.Amount;
+    ArityResult(x: Integer): Function2<Boolean,Integer,Boolean> => n => true;
+    FromSecond(x: Integer): Function2<Boolean,Integer,Boolean> => (a,b) => b;
+    FromBlock(x: Integer): Function1<Integer,Boolean>
+    {
+        return n => n;
+    }
+    Empty(x: Integer): Function0<Integer> => () => false;
+}

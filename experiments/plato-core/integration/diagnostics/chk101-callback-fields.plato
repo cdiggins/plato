@@ -1,0 +1,20 @@
+type CallbackHolder { ChooseValue: Function1<Integer, Boolean>; }
+type CallbackPair<T> { ProcessValue: Function1<T, T>; }
+type CallbackSource { FetchValue: Function0<Integer>; }
+library CheckFields {
+    Good(h: CallbackHolder): Boolean => h.ChooseValue(1);
+    ReadReturn(h: CallbackHolder): Integer => h.ChooseValue(1);
+    ReadInput(h: CallbackHolder): Boolean => h.ChooseValue(true);
+    ReadBoth(h: CallbackHolder): Integer => h.ChooseValue(false);
+    ReadZero(h: CallbackHolder): Boolean => h.ChooseValue();
+    ReadExtra(h: CallbackHolder): Boolean => h.ChooseValue(1, 2);
+    ReadGeneric(h: CallbackPair<Integer>): Boolean => h.ProcessValue(1);
+    ReadGenericWrong(h: CallbackPair<Integer>): Integer => h.ProcessValue(true);
+    FieldValue(h: CallbackHolder): Boolean => h.ChooseValue;
+    Closure(h: CallbackHolder): Function1<Integer,Boolean> => h.ChooseValue;
+    Empty(h: CallbackSource): Boolean => h.FetchValue();
+    Nested(h: CallbackHolder): Boolean
+    {
+        return h.ChooseValue(true);
+    }
+}

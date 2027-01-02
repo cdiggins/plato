@@ -1,0 +1,73 @@
+// A stored FunctionN field is a getter with no explicit arguments and
+// an invocation with arguments. A competing method requires full lookup.
+type BootStoredCallback { Result: String; Error: String; }
+
+library BootStoredCallbacks
+{
+    // FunctionN lists the input types followed by the result.
+    BootFunctionSpelling(types: Array<String>): String
+    {
+        var parts = new List<String>().Add("Function").Add((types.Count - 1).DecimalText).Add("<");
+        foreach (var kind in types)
+        {
+            if (parts.Count > 3) parts = parts.Add(",");
+            parts = parts.Add(kind);
+        }
+        return parts.Add(">").Freeze().CoreCppJoin;
+    }
+
+    BootStoredSignature(tree: SyntaxTree, member: NodeIndex, calls: Array<Integer>): Array<String>
+    {
+        var empty = new List<String>().Freeze();
+        var name = tree.BootSumName(member.Value);
+        var field = tree.BootFieldCandidate(name, calls, true);
+        if (field < 0 || tree.BootCaseName(field).Count != 9) return empty;
+        var parts = tree.BootChildrenOf(field);
+        if (!tree.BootCaseName(field).BootFunctionShape(parts.Count)) return empty;
+        var slot = name.BootNameHash(calls.Count);
+        while (calls.At(slot) != 0)
+        {
+            var id = calls.At(slot) - 1;
+            if (tree.Nodes.At(id).Kind == "Method" && tree.BootCaseName(id) == name) return empty;
+            slot = (slot + 1) % calls.Count;
+        }
+        var reference = tree.BootValueReference(member.Value - 1);
+        if (reference < 0 || tree.Nodes.At(reference).Kind != "TypeRef") return empty;
+        var owner = tree.BootProductDeclaration(tree.BootCaseName(reference), calls);
+        if (owner < 0 || tree.BootObligationOwner(field) != owner) return empty;
+        var types = new List<String>();
+        foreach (var part in parts)
+        {
+            var id = tree.BootFieldArgument(NodeIndex(owner), NodeIndex(reference), NodeIndex(part));
+            if (id < 0) return empty;
+            var kind = tree.BootGroundName(id);
+            if (kind == "") return empty;
+            types = types.Add(kind);
+        }
+        return types.Freeze();
+    }
+
+    BootStoredInvocation(tree: SyntaxTree, source: NodeIndex, calls: Array<Integer>): BootStoredCallback
+    {
+        var unknown = BootStoredCallback("", "");
+        var invoke = source.NodeIn(tree).Kind == "Call";
+        var ids = invoke ? tree.BootChildrenOf(source.Value) : [source.Value];
+        var member = NodeIndex(ids.At(0));
+        if (member.NodeIn(tree).Kind != "Member") return unknown;
+        var types = tree.BootStoredSignature(member, calls);
+        if (types.Count == 0) return unknown;
+        if (ids.Count == 1) return BootStoredCallback(types.BootFunctionSpelling, "");
+        var fits = ids.Count == types.Count;
+        var i = 1;
+        while (fits && i < ids.Count)
+        {
+            var kind = tree.BootShapeArgumentName(ids.At(i), calls);
+            if (kind == "") return unknown;
+            fits = kind == types.At(i - 1);
+            i = i + 1;
+        }
+        if (fits) return BootStoredCallback(types.At(types.Count - 1), "");
+        var name = tree.BootSumName(member.Value);
+        return BootStoredCallback("", tree.BootCallMismatch(name, ids, member.Value - 1, calls));
+    }
+}

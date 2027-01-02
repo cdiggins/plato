@@ -122,6 +122,11 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
+            if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Lambda" && tree.Nodes.At(b).Kind == "TypeRef")
+            {
+                var site = BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert);
+                return tree.BootLambdaConstraint(site, NodeIndex(a), NodeIndex(b), calls).BootIssues(convert);
+            }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Call" && tree.Nodes.At(b).Kind == "TypeRef"
                 && tree.Nodes.At(b).First < b && target != "Array")
             {
@@ -172,9 +177,16 @@ library BootValueChecks
                     return tree.BootScalarArrayProblem(method, origin, item, tree.BootArrayFormal(NodeIndex(b))).BootIssues(convert);
             }
             var value = BootValueType(tree, a, calls);
-            if (value == "" && a >= 0 && tree.Nodes.At(a).Kind == "Call")
+            if (value == "" && a >= 0 && (tree.Nodes.At(a).Kind == "Call" || tree.Nodes.At(a).Kind == "Member"))
             {
-                var result = tree.BootInvocationResult(NodeIndex(a), calls);
+                var result = "";
+                if (tree.Nodes.At(a).Kind == "Call") result = tree.BootInvocationResult(NodeIndex(a), calls);
+                if (result == "")
+                {
+                    var stored = tree.BootStoredInvocation(NodeIndex(a), calls);
+                    if (stored.Error != "") return tree.BootTypeIssue(NodeIndex(method), NodeIndex(a), stored.Error).BootIssues(false);
+                    result = stored.Result;
+                }
                 if (result != "" && result != target && target.BootOwnerScalar
                     && !(convert && tree.BootValueConversion(result, target, calls)))
                     return tree.BootUnification(method, origin, result, target, false).BootIssues(convert);
