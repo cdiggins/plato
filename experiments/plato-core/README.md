@@ -161,11 +161,12 @@ CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
-Generic records can combine parameter fields with concrete scalars and
-stored products. Closed uses with scalar or ordinary record arguments share one template
-definition. The checker keeps
-each distinct field layout in the receiver index so a projection or
-constructor uses the type arguments of that particular instance.
+Generic records can store scalar values, ordinary products and
+[nested generic products](integration/cpu/generic-deep-fields/methods.plato).
+Closed uses share one template definition. The checker substitutes the
+enclosing record's type arguments into each field, resolves inner types
+first and indexes each distinct layout. This also covers a layout needed
+only by a field, even when no function names that layout directly.
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls, including conversions between numeric and character
@@ -173,9 +174,9 @@ values. Blocks accept locals with inferred or explicit types,
 early returns and nested conditionals that return on every path. The
 writer can move a computed local into the only branch that reads it.
 This analysis uses syntax, so optimization can differ after inlining.
-Assignments to scalar locals preserve the original type. A method with
-assignments keeps the original binding order, and copying a mutable string
-preserves its value across later writes. Nested `while` and `do/while` loops support
+Assignments to scalar and record locals preserve the original type. A method with
+assignments keeps the original binding order. A copy retains its value
+when the original local is reassigned. Nested `while` and `do/while` loops support
 scalar updates and branch-local declarations. Return after the loop.
 Scoped `for` loops take a scalar initializer, a Boolean guard and an
 optional assignment step. A `foreach` loop can iterate a scalar array
@@ -196,8 +197,7 @@ See [the executable examples](integration/cpu/) for
 the supported forms. The writer orders records by field dependencies,
 rejects circular layouts, groups methods by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
-General method bodies, fields with applied generic types and generic type inference
-remain incomplete.
+General method bodies and generic type inference remain incomplete.
 The single translation unit produced by `--structured` remains the
 self-hosting representation.
 

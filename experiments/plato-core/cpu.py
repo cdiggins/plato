@@ -116,6 +116,8 @@ def workloads():
 
     for fixture, entry in (("while-nested", "Area"), ("assign-alias", "ReadOld"),
                            ("assign-record", "Before"), ("generic-nested", "Deep"),
+                           ("generic-field-values", "Pick"), ("generic-field-parameters", "OnRight"),
+                           ("generic-deep-fields", "Read"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
