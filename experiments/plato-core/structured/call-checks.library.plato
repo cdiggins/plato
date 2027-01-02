@@ -22,7 +22,16 @@ library BootCallChecks
             var formal = BootCaseName(tree, fields.At(j) - 1);
             var argument = args.BootArgumentAt(receiver, j);
             var kind = tree.Nodes.At(argument).Kind;
-            if (formal != "$" && (kind == "Name" || kind == "NamedArgument" || kind == "Group" || tree.BootTupleSyntax(NodeIndex(argument))))
+            // Resolve an ordinary name once for both structural and nominal checks.
+            var source = argument;
+            if (kind == "Name" && formal != "$" && formal != "Self")
+            {
+                source = tree.BootValueReference(argument);
+                if (source >= 0 && tree.BootTupleSource(NodeIndex(source)) && !tree.BootNestedArrayScope(argument)
+                    && tree.BootTupleMismatch(NodeIndex(source), NodeIndex(fields.At(j) - 1), calls) != "")
+                    return false;
+            }
+            else if (formal != "$" && (kind == "NamedArgument" || kind == "Group" || tree.BootTupleSyntax(NodeIndex(argument))))
             {
                 var value = tree.BootTupleArgument(argument);
                 if (tree.BootTupleSource(value) && tree.BootTupleMismatch(value, NodeIndex(fields.At(j) - 1), calls) != "")
@@ -32,7 +41,7 @@ library BootCallChecks
                 && !tree.BootArrayFits(NodeIndex(fields.At(j) - 1), argument, calls)) return false;
             if (BootClosedArgument(tree, names, formal))
             {
-                var actual = BootValueType(tree, argument, calls);
+                var actual = BootValueType(tree, source, calls);
                 // A value declared as an interface cannot select an overload
                 // requiring one particular implementation of that interface.
                 if (actual != formal && actual != ""
