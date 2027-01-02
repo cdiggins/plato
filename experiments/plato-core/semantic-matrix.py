@@ -10,7 +10,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CHECKING = ROOT / "tests/PlatoTests/Checking"
 CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
-SUITES = ("NamedArgumentTests", "CaseConstructionTests", "LambdaParameterTests")
+ONE_FUNCTION = ("NamedArgumentTests", "CaseConstructionTests", "LambdaParameterTests")
+SUITES = ONE_FUNCTION + (
+    "ConstructionCheckerTests", "ForEachResolutionTests", "FunctionConstraintTests",
+    "GenericSignatureVariableTests", "OverloadChoiceTests", "SealedConstructionTests",
+    "StructuralEqualityTests", "TypeConstraintCheckingTests",
+)
 
 
 def fixtures():
@@ -34,8 +39,8 @@ def invoke(command, folder, name):
 
 
 def compare(case, reference, native):
-    # The NUnit suites inspect just One. The CLI must independently agree
-    # with that expectation before the whole diagnostic stream is compared.
+    # Confirm the reference case before comparing every diagnostic, including
+    # those from sibling methods in the shared construction fixtures.
     if case["expected"] == "accept":
         if (reference.returncode or b"compiled 1 files," not in reference.stdout
                 or b"Type check: 0 error(s)" not in reference.stdout or reference.stderr):
@@ -43,10 +48,12 @@ def compare(case, reference, native):
         if not native.returncode and not native.stdout and not native.stderr:
             return "pass-positive"
     else:
-        lines = [line for line in reference.stderr.splitlines() if not line.startswith(b"Type check: ")]
+        # As in check.py, discard only CLI timing and CLR implementation frames.
+        lines = [line for line in reference.stderr.splitlines() if not line.startswith(
+            (b"Type check: ", b"   at Ara3D.Geometry.Compiler.Symbols.SymbolFactory."))]
         code = case["expected"].encode()
-        if (reference.returncode != 1 or not lines
-                or not any(code in line and b" in L.One:" in line for line in lines)):
+        scope = b" in L.One:" if case["suite"] in ONE_FUNCTION else b""
+        if reference.returncode != 1 or not any(code in line and scope in line for line in lines):
             return "reference-disagrees"
         if native.returncode == 1 and not native.stdout and native.stderr.splitlines() == lines:
             return "pass-negative"
@@ -79,10 +86,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bootstrap", type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--suite", choices=SUITES, action="append", help="select a suite, repeatable")
-    parser.add_argument("--sample", action="store_true", help="one positive and one negative per suite")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--suite", choices=SUITES, action="append", help="select a suite, repeatable")
+    group.add_argument("--all", action="store_true", help="include exploratory suites with known failures")
+    parser.add_argument("--sample", action="store_true", help="first positive and negative where available per suite")
     args = parser.parse_args()
-    rows = [row for row in fixtures() if row["suite"] in (args.suite or SUITES)]
+    selected = SUITES if args.all else args.suite or ONE_FUNCTION
+    rows = [row for row in fixtures() if row["suite"] in selected]
     if args.sample:
         selection = {}
         for row in rows:

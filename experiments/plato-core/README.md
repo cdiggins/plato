@@ -119,8 +119,12 @@ bodies or recognized runtime operations.
 With PowerShell 7 and a Release build of the shipping CLI, run
 `python experiments/plato-core/semantic-matrix.py .temp/parser/bootstrap.exe --out .temp/checker`.
 The runner extracts Plato programs from the named argument, case construction
-and lambda parameter NUnit suites using Roslyn. It checks each program with
-both compilers, compares all diagnostic lines in order except the CLI summary,
+and lambda parameter NUnit suites using Roslyn. Add `--all` for the wider
+comparison, including the bare receiver that throws in the shipping CLI
+([compiler-530](../../tracker/issues/compiler-530.md)). A reference exception
+fails the comparison. Use `--suite` to select a fixture class.
+The runner checks each program with both compilers, compares diagnostic lines
+in order except the CLI summary and CLR symbol resolution stack frames,
 and saves the source and both output streams per case. This checks acceptance
 and diagnostics only. It does not compare the typed IR or emitted code.
 
