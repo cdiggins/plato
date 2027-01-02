@@ -109,8 +109,9 @@ library BootProgram
         if (missing.Count > 0)
         {
             var body = missing.At(0);
-            var token = tree.BootCallToken(tree.BootCallTarget(body)).TokenIn(tree);
-            return Result.Err(token.ByteSpan.ProblemAt(closed ? "declared symbol" : "declared value", token.Text));
+            var target = tree.BootCallTarget(body);
+            var token = tree.BootCallToken(target).TokenIn(tree);
+            return Result.Err(token.ByteSpan.ProblemAt(closed ? "declared symbol" : "declared value", tree.BootCallName(target)));
         }
         var declarations = new List<String>();
         var memberships = new List<String>();

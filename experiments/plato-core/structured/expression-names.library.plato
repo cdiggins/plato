@@ -31,7 +31,7 @@ library BootNestedResolution
     {
         var kind = scope.NodeIn(tree).Kind;
         if (kind != "Lambda" && kind != "Arm") return false;
-        var name = tree.BootCallToken(tree.BootCallTarget(value)).TokenIn(tree).Text;
+        var name = tree.BootCallName(tree.BootCallTarget(value));
         if (kind == "Arm") return tree.BootArmBinds(scope, name);
         if (tree.BootLambdaBinds(scope, name)) return true;
         return tree.Nodes.At(scope.Value - 1).Kind == "Block" && tree.BootLoopBinding(value, scope);
@@ -63,7 +63,7 @@ library BootNestedResolution
                     && !tree.BootScopeBinds(body, id) && !tree.BootBoundReturn(id, roots, calls, factories))
                     pending = pending.Add(id);
             }
-            else if ((item.Kind == "Call" || (item.Kind == "Member"
+            else if ((item.Kind == "Call" || item.BootIsOperator || (item.Kind == "Member"
                 && tree.BootCallToken(id).FollowingToken.TokenIn(tree).Text != "("))
                 && tree.BootUnboundCall(id, roots, calls, factories) && !tree.BootScopeBinds(body, id))
                 pending = pending.Add(id);

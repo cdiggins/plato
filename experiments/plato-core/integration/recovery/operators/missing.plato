@@ -1,0 +1,13 @@
+primitive Integer {}
+primitive Boolean {}
+library Arithmetic {
+    F(x: Integer, y: Integer): Integer => x + y;
+    G(x: Integer, y: Integer): Integer => x + y * 2;
+    H(x: Integer, y: Integer): Integer => x / y - x % y;
+    I(x: Integer, y: Integer): Boolean => x < y || x <= y && y >= x;
+    J(x: Integer, y: Integer): Boolean => x != y || x == y && x > y;
+    K(x: Integer, y: Integer): Integer => x & y | x ^ y;
+    L(x: Integer): Integer { var a = x + missing; return (a * lost); }
+    M(x: Integer): Integer => -x;
+    N(x: Boolean): Boolean => !x;
+}

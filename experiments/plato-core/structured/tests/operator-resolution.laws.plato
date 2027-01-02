@@ -1,0 +1,34 @@
+library BootOperatorResolutionLaws
+{
+    Law_CoreBootClosedOperator(): Boolean
+    {
+        var source = "primitive Integer {} library A { F(x: Integer): Integer => x + x; }".ToBytes;
+        var issue = source.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return issue.Expected == "declared symbol" && issue.Found == "Add"
+            && source.Slice(issue.Start, issue.End).ToText == "+"
+            && source.BootCompile.ValueOr("").Count > 0;
+    }
+
+    Law_CoreBootOperatorReplay(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = ["library A { F(x: Integer): Integer => (x", nl, "+ x", nl, "* y); }"].CoreCppJoin.ToBytes;
+        var tree = source.ParseSource;
+        var errors = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true);
+        return errors.Count == 8 && errors.At(0).Found == "y"
+            && errors.At(1).Expected == "Could not find symbol Multiply"
+            && errors.At(2).Expected == "Could not find function (AstIdentifier=Multiply)"
+            && source.Slice(errors.At(2).Start, errors.At(2).End).ToText == "*"
+            && errors.At(4).Found == "Add" && errors.At(7).Expected == "Unexpected missing body"
+            && source.At(errors.At(7).Start) == 40;
+    }
+
+    Law_CoreBootOperatorBindings(): Boolean
+    {
+        var text = ["library A { F(Add: Integer, x: Integer): Integer => x + 1; ",
+            "G(x: Integer): Integer { var Multiply = x; return x * 2; } ",
+            "H(x: Integer): Integer => x ^ x; XOr(a: Integer, b: Integer): Integer => a; }"].CoreCppJoin;
+        var tree = text.ToBytes.ParseSource;
+        return tree.Problems.Count == 0 && tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true).Count == 0;
+    }
+}

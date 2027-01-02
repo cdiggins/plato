@@ -2,7 +2,8 @@ library BootNestedNameLaws
 {
     BootNestedNames(source: String, closed: Boolean): String
     {
-        var text = ["library N { Pair(a: Integer, b: Integer): Integer => a + b; F(x: Integer): Integer => ", source, "; }"].CoreCppJoin;
+        var text = ["library Intrinsics { Add(x: Integer, y: Integer): Integer; Multiply(x: Integer, y: Integer): Integer; ",
+            "Negative(x: Integer): Integer; } library N { Pair(a: Integer, b: Integer): Integer => a + b; F(x: Integer): Integer => ", source, "; }"].CoreCppJoin;
         var tree = text.ToBytes.ParseSource;
         if (tree.Problems.Count != 0) return "parse";
         var issues = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), closed);
@@ -55,7 +56,7 @@ library BootNestedNameLaws
 
     Law_CoreBootLambdaMessages(): Boolean
     {
-        var source = "library A { F(x: Integer): Function1<Integer, Integer> => n => unknown + n; }".ToBytes;
+        var source = "library A { F(x: Integer): Function1<Integer, Integer> => n => unknown + n; } library Intrinsics { Add(x: Integer, y: Integer): Integer; }".ToBytes;
         var issue = source.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0));
         var nl = FromCharacters([10.ToCharacter]);
         return issue.Found == "unknown"

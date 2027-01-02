@@ -322,19 +322,24 @@ def check_program_diagnostics(cli, bootstrap):
 
 def check_closed_calls(cli, bootstrap):
     """Compare resolution messages separately from build-specific CLR stack frames."""
-    root = HERE / "integration/recovery/calls"
+    recovery = HERE / "integration/recovery"
     foundation = ROOT / "stdlib/foundation"
-    files = [*sorted(foundation.glob("*.plato")), *sorted(root.glob("*.plato"))]
-    reference = subprocess.run(["dotnet", cli, "run", foundation, root,
+    compare_resolution(cli, bootstrap, [foundation, recovery / "calls"], missing=22)
+    compare_resolution(cli, bootstrap, [recovery / "operators"], missing=32)
+
+
+def compare_resolution(cli, bootstrap, folders, missing):
+    files = [path for folder in folders for path in sorted(folder.glob("*.plato"))]
+    reference = subprocess.run(["dotnet", cli, "run", *folders,
                                 "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
     native = subprocess.run([bootstrap, "--closed", *files], capture_output=True, timeout=60)
     expected = [line for line in reference.stderr.splitlines()
                 if not line.startswith(b"   at Ara3D.Geometry.Compiler.Symbols.SymbolFactory.")]
     if (reference.returncode != 1 or native.returncode != 1 or native.stdout
-            or sum(b"Could not find symbol" in line for line in expected) != 22
+            or sum(b"Could not find symbol" in line for line in expected) != missing
             or native.stderr.splitlines() != expected):
         raise RuntimeError(f"Closed calls: expected {expected!r}, got {native.stderr!r}")
-    print("Unknown call messages matched the shipping CLI excluding CLR stack frames")
+    print(f"{folders[-1].name} resolution messages matched the shipping CLI excluding CLR stack frames")
 
 
 def check_match_diagnostics(cli, bootstrap, folder):

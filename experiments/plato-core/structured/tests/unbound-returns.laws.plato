@@ -83,7 +83,7 @@ library BootReturnResolutionLaws
     Law_CoreBootBlockInitializers(): Boolean
     {
         var text = CoreCppJoin(["library A { F(): Integer { var x = first; Integer y = x + second; ",
-            "if (flag) return y; foreach (var item in item) return item; return x; } }"]);
+            "if (flag) return y; foreach (var item in item) return item; return x; } } library Intrinsics { Add(x: Integer, y: Integer): Integer; }"]);
         var tree = text.ToBytes.ParseSource;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var issues = tree.BootResolutionProblems(roots, true);
@@ -94,7 +94,7 @@ library BootReturnResolutionLaws
 
     Law_CoreBootBlockNestedNames(): Boolean
     {
-        var text = "library A { F(xs: Array<Integer>): Integer { foreach (var i in xs) return i + lost; return i; } }";
+        var text = "library A { F(xs: Array<Integer>): Integer { foreach (var i in xs) return i + lost; return i; } } library Intrinsics { Add(x: Integer, y: Integer): Integer; }";
         var tree = text.ToBytes.ParseSource;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var issues = tree.BootResolutionProblems(roots, true);

@@ -11,14 +11,32 @@ library BootCallResolution
     BootCallTarget(tree: SyntaxTree, body: NodeIndex): NodeIndex
         => body.NodeIn(tree).Kind == "Call" ? NodeIndex(tree.BootChildrenOf(body.Value).At(0)) : body;
 
+    BootIsOperator(node: SyntaxNode): Boolean => node.Kind == "Binary" || node.Kind == "Prefix";
+
+    // Name resolution uses every AST operator, including the comparisons
+    // that the scalar checker derives from other operations.
+    BootCallName(tree: SyntaxTree, target: NodeIndex): String
+    {
+        var node = target.NodeIn(tree);
+        var text = tree.BootCallToken(target).TokenIn(tree).Text;
+        if (!node.BootIsOperator) return text;
+        if (text == "<") return "LessThan";
+        if (text == ">") return "GreaterThan";
+        if (text == ">=") return "GreaterThanOrEquals";
+        if (text == "!=") return "NotEquals";
+        if (text == "^") return "XOr";
+        if (text == "~") return "Complement";
+        return text.BootOperatorName(node.Kind == "Prefix");
+    }
+
     BootUnboundProblems(tree: SyntaxTree, body: NodeIndex, methodBody: NodeIndex): Array<SyntaxProblem>
     {
         var target = tree.BootCallTarget(body);
         var kind = target.NodeIn(tree).Kind;
         var indirect = kind == "Group" || kind == "Call";
         var token = tree.BootCallToken(target).TokenIn(tree);
-        var name = token.Text;
-        var span = body.NodeIn(tree).ByteSpan;
+        var name = tree.BootCallName(target);
+        var span = target.NodeIn(tree).BootIsOperator ? token.ByteSpan : body.NodeIn(tree).ByteSpan;
         var errors = new List<SyntaxProblem>();
         if (!indirect) errors = errors.Add(token.ByteSpan.ProblemAt(CoreCppJoin(["Could not find symbol ", name]), name));
         if (body.NodeIn(tree).Kind != "Name")
@@ -31,7 +49,10 @@ library BootCallResolution
             errors = errors.Add(span.ProblemAt(CoreCppJoin(["Exception occurred System.Exception: ", text]), name));
         }
         if (tree.BootUngroup(methodBody).Value == body.Value)
-            errors = errors.Add(span.ProblemAt("Unexpected missing body", name));
+        {
+            var location = methodBody.Value == body.Value ? span : methodBody.NodeIn(tree).ByteSpan;
+            errors = errors.Add(location.ProblemAt("Unexpected missing body", name));
+        }
         return errors.Freeze();
     }
 
@@ -39,11 +60,11 @@ library BootCallResolution
         factories: Array<Integer>): Boolean
     {
         var kind = body.NodeIn(tree).Kind;
-        if (kind != "Member" && kind != "Call") return false;
+        if (kind != "Member" && kind != "Call" && !body.NodeIn(tree).BootIsOperator) return false;
         var target = tree.BootCallTarget(body);
         var node = target.NodeIn(tree);
-        if (node.Kind != "Member" && node.Kind != "Name") return false;
-        var name = tree.BootCallToken(target).TokenIn(tree).Text;
+        if (node.Kind != "Member" && node.Kind != "Name" && !node.BootIsOperator) return false;
+        var name = tree.BootCallName(target);
         if (node.Kind == "Name") return !tree.BootBoundReturn(target, roots, calls, factories);
         if (tree.BootBindsName(calls, name) || tree.BootBindsName(factories, name)) return false;
         foreach (Integer root in roots)

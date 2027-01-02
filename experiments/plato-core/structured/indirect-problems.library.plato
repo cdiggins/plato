@@ -79,7 +79,7 @@ library BootIndirectProblems
         if (node.Kind == "Binary") return "(AstBinaryOp)";
         if (node.Kind == "Prefix")
         {
-            var op = tree.BootCaseName(value.Value).BootOperatorName(true);
+            var op = tree.BootCallName(value);
             var inner = tree.BootFailedTarget(NodeIndex(value.Value - 1));
             return op == "" || inner == "" ? "" : CoreCppJoin([op.BootAstIdentifier, "(", inner, ")"]);
         }

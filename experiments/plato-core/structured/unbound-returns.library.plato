@@ -39,7 +39,7 @@ library BootReturnResolution
     BootLoopBinding(tree: SyntaxTree, value: NodeIndex, body: NodeIndex): Boolean
     {
         var target = tree.BootCallTarget(value);
-        var name = tree.BootCallToken(target).TokenIn(tree).Text;
+        var name = tree.BootCallName(target);
         var i = value.Value + 1;
         while (i < body.Value)
         {

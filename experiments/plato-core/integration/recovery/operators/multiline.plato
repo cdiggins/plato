@@ -1,0 +1,20 @@
+library Multi {
+    F(x: Integer): Integer =>
+        x
+        +
+        x
+        *
+        3;
+    G(x: Integer): Integer =>
+        (
+            x
+            -
+            7
+        );
+    H(x: Integer): Integer => -
+        x;
+    I(Add: Integer, x: Integer): Integer => x + 1;
+    J(x: Integer): Integer { var Multiply = x; return x * 2; }
+    K(x: Integer): Integer => ~x;
+    L(x: Integer): Integer => (x.Lost(~x))(x);
+}
