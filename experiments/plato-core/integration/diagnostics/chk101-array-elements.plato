@@ -1,6 +1,7 @@
 type ArrayPoint { X: Integer; Y: Integer; }
 type ArraySwitch { Value: Boolean; }
 type ArrayCell<T> { Value: T; }
+type PointSource { PointValues: Array<ArrayPoint>; }
 
 library ArrayElementProbe
 {
@@ -22,4 +23,9 @@ library ArrayElementProbe
     Same(x: ArrayCell<Integer>, y: ArrayCell<Boolean>): Array<ArrayCell<Integer>> => [x, y];
     Local(p: ArrayPoint): Array<Boolean> { var a = p; return [a]; }
     Bad(p: ArrayPoint): Array<ArrayPoint> => [p, 1];
+    PointValues(p: ArrayPoint): Array<ArrayPoint> => [p];
+    FromCall(p: ArrayPoint): Array<ArraySwitch> => PointValues(p);
+    NestedCall(p: ArrayPoint): Array<Array<ArraySwitch>> => [PointValues(p)];
+    FromField(x: PointSource): Array<Array<ArraySwitch>> => [x.PointValues];
+    FromIndex(xs: Array<ArrayPoint>): ArraySwitch => xs[0];
 }

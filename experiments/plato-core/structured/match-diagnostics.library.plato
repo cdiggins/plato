@@ -111,7 +111,8 @@ library BootMatchErrors
         }
         else if (code == "CHK302")
             return BootDuplicateArm(file, line, scope, tag, subject);
-        else if (code != "CHK304" && !BootOwnerScalar(subject) && subject != "Array")
+        else if (code != "CHK304" && !BootOwnerScalar(subject) && subject != "Array"
+            && !(subject.Substring(0, 1) == "$" && tree.Nodes.At(ids.At(0)).Kind == "Name"))
         {
             var roots = BootChildrenOf(tree, tree.Nodes.Count - 1);
             var j = 0;

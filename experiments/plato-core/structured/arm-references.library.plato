@@ -23,7 +23,8 @@ library BootArmReferences
 
     BootSubjectStart(tree: SyntaxTree, node: SyntaxNode): Boolean
     {
-        var anchor = node.Kind == "Member" ? tree.Nodes.At(node.First).Anchor : node.Anchor;
+        var anchor = node.Kind == "Member" || node.Kind == "Call" ? tree.Nodes.At(node.First).Anchor : node.Anchor;
+        while (anchor >= 2 && tree.Tokens.At(anchor - 2).Text == "(") anchor = anchor - 1;
         return anchor >= 2 && tree.Tokens.At(anchor - 2).Text == "match";
     }
 
@@ -31,10 +32,33 @@ library BootArmReferences
     // Resolve projections only when a payload name actually needs its type.
     BootPayloadSource(tree: SyntaxTree, expression: NodeIndex): Integer
     {
-        var id = tree.BootValueReference(expression.Value);
-        if (id < 0 || tree.Nodes.At(id).Kind != "Member") return id;
-        var receiver = tree.BootPayloadSource(NodeIndex(id - 1));
+        return tree.BootIndexedPayload(expression, new List<Integer>().Freeze());
+    }
+
+    // An ordinary call can return its argument's entire applied type.
+    // Only resolve it when the enclosing pass already owns a call index.
+    BootIndexedPayload(tree: SyntaxTree, expression: NodeIndex, calls: Array<Integer>): Integer
+    {
+        var id = tree.BootIndexedReference(expression.Value, calls);
+        if (id < 0) return -1;
+        if (tree.Nodes.At(id).Kind == "Call" && calls.Count > 0)
+        {
+            var ids = tree.BootChildrenOf(id);
+            var method = tree.BootRefinedMethod(ids, calls);
+            if (method < 0) return -1;
+            var fields = tree.BootChildrenOf(method);
+            var result = tree.BootResultIndex(fields);
+            if (result >= fields.Count) return -1;
+            var term = NodeIndex(fields.At(result));
+            // An inferred local retains the declared type of its initializer
+            // in the sum checker. Direct calls use the specialized type.
+            if (tree.BootUngroup(expression).NodeIn(tree).Kind == "Name" && tree.BootVariable(term) != "") return -1;
+            return tree.BootRefinedTerm(NodeIndex(method), ids, term).Value;
+        }
+        if (tree.Nodes.At(id).Kind != "Member") return id;
+        var receiver = tree.BootIndexedPayload(NodeIndex(id - 1), calls);
         if (receiver < 0 || tree.Nodes.At(receiver).Kind != "TypeRef") return -1;
+        if (calls.Count > 0) return tree.BootProductFieldReference(NodeIndex(receiver), tree.BootSumName(id), calls);
         var owner = tree.BootCaseName(receiver);
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         foreach (var root in roots)
@@ -46,7 +70,7 @@ library BootArmReferences
     // The first arm follows the subject. Later arms follow another arm.
     // Scan forward only at that boundary. An absent binding continues the
     // outward lookup, while an unresolved payload hides outer declarations.
-    BootPayloadBinding(tree: SyntaxTree, previous: NodeIndex, use: NodeIndex, name: String): BootArmBinding
+    BootPayloadBinding(tree: SyntaxTree, previous: NodeIndex, use: NodeIndex, name: String, calls: Array<Integer>): BootArmBinding
     {
         var i = use.Value + 1;
         while (i < tree.Nodes.Count)
@@ -59,16 +83,15 @@ library BootArmReferences
                 if (!tree.BootArmBinds(NodeIndex(i), name)) return BootArmBinding.OutsideArm;
                 var subject = previous.Value;
                 while (tree.Nodes.At(subject).Kind == "Arm") subject = tree.Nodes.At(subject).First - 1;
-                var source = tree.BootPayloadSource(NodeIndex(subject));
+                var source = tree.BootIndexedPayload(NodeIndex(subject), calls);
                 if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return BootArmBinding.HiddenByArm;
-                var sums = tree.BootSumIds;
                 var declared = tree.BootCaseName(source);
                 // A nested generic payload still has its declared parameter
                 // name during the sum check. CHK304 owns that diagnostic.
                 if (tree.Nodes.At(subject).Kind == "Name" && tree.Nodes.At(source + 1).Kind == "TypeRef"
-                    && tree.BootSubject(sums, subject, subject) != declared)
+                    && tree.BootSubject(tree.BootSumIds, subject, subject) != declared)
                     return BootArmBinding.HiddenByArm;
-                var owner = tree.BootSumId(sums, declared);
+                var owner = calls.Count > 0 ? tree.BootProductDeclaration(declared, calls) : tree.BootSumId(tree.BootSumIds, declared);
                 if (owner < 0) return BootArmBinding.HiddenByArm;
                 var field = tree.BootPayloadField(NodeIndex(owner), NodeIndex(source), NodeIndex(i), name);
                 return field < 0 ? BootArmBinding.HiddenByArm : BootArmBinding.BoundInArm(NodeIndex(field));

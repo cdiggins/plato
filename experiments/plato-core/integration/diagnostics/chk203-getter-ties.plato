@@ -1,0 +1,30 @@
+type TieProbeHolder { Badge: Integer; Same: Integer; Other: Integer; Over: Integer; }
+type TieProbeApart { Badge: Boolean; }
+type TieProbeParcel<T> { ParcelItem: T; }
+library CheckTie
+{
+    Badge(x: TieProbeHolder): Boolean => true;
+    Same(x: TieProbeHolder): Integer => 2;
+    Other(x: TieProbeApart): Boolean => true;
+    Over(x: TieProbeHolder): Boolean => true;
+    Over(y: TieProbeHolder): Array<Integer> => [1];
+    ParcelItem(x: TieProbeParcel<Integer>): Boolean => true;
+    Implicit(x: TieProbeHolder): Integer => x.Badge;
+    Explicit(x: TieProbeHolder): Integer => x.Badge();
+    Free(x: TieProbeHolder): Integer => Badge(x);
+    SameType(x: TieProbeHolder): Integer => x.Same;
+    NoConflict(x: TieProbeHolder): Integer => x.Other;
+    Elsewhere(x: TieProbeApart): Boolean => x.Badge;
+    Generic(x: TieProbeParcel<Integer>): Integer => x.ParcelItem;
+    Many(x: TieProbeHolder): Integer => x.Over;
+    WrongTarget(x: TieProbeHolder): Array<Boolean> => [x.Badge];
+    Local(x: TieProbeHolder): Integer
+    {
+        var y = x.Badge;
+        return y;
+    }
+    Return(x: TieProbeHolder): Integer
+    {
+        return x.Badge;
+    }
+}

@@ -7,16 +7,21 @@ library BootValueFacts
 
     BootValueBindingNamed(tree: SyntaxTree, use: Integer, name: String): Integer
     {
+        return tree.BootIndexedBinding(use, name, new List<Integer>().Freeze());
+    }
+
+    BootIndexedBinding(tree: SyntaxTree, use: Integer, name: String, calls: Array<Integer>): Integer
+    {
         var i = use - 1;
         while (i >= 0)
         {
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             if (kind == "Method" || kind == "Library" || kind == "Type") return -1;
-            if (kind == "Arm" || ((kind == "Name" || kind == "Group" || kind == "Member")
+            if (kind == "Arm" || ((kind == "Name" || kind == "Group" || kind == "Member" || kind == "Call")
                 && tree.BootSubjectStart(node)))
             {
-                var bound = tree.BootPayloadBinding(NodeIndex(i), NodeIndex(use), name);
+                var bound = tree.BootPayloadBinding(NodeIndex(i), NodeIndex(use), name, calls);
                 var shadows = match (bound) { OutsideArm => false; HiddenByArm => true; BoundInArm(index) => true; };
                 if (shadows) return match (bound) { OutsideArm => -1; HiddenByArm => -1; BoundInArm(index) => index.Value; };
             }
@@ -63,7 +68,7 @@ library BootValueFacts
         }
         if (kind == "Match") return tree.BootMatchFacts(NodeIndex(id), calls).ResultType;
         if (kind == "Call" || kind == "Member") return BootDeclaredResult(tree, id, calls);
-        if (kind == "Name") return BootValueType(tree, BootValueBinding(tree, id), calls);
+        if (kind == "Name") return BootValueType(tree, tree.BootIndexedBinding(id, tree.BootCaseName(id), calls), calls);
         if (kind == "TypeRef")
         {
             var typeName = BootCaseName(tree, id);

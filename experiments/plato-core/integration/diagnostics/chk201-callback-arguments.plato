@@ -1,0 +1,27 @@
+type ClosureProbeDot { Size: Integer; }
+library CallingLambdas {
+    RunClosure(x: Integer, f: Function1<Integer,Integer>): Integer => f(x);
+    FoldClosure(x: Integer, f: Function1<Integer,Integer>, g: Function1<Integer,Integer>): Integer => g(f(x));
+    MapClosure(x: Integer, y: $T, f: Function1<$T,$R>): $R => f(y);
+    SelectClosure(x: Integer, f: Function1<ClosureProbeDot,Boolean>): Boolean => f(ClosureProbeDot(x));
+    WrongBody(x: Integer): Integer => RunClosure(x, n => true);
+    WrongArity(x: Integer): Integer => RunClosure(x, (a,b) => a);
+    WrongFirst(x: Integer): Integer => FoldClosure(x, n => true, m => m);
+    WrongLast(x: Integer): Integer => FoldClosure(x, n => n, m => false);
+    WrongMapped(x: Integer): Integer => MapClosure(x, x, n => true);
+    WrongInput(x: Integer): Integer => MapClosure(x, true, n => n);
+    Supplied(x: Integer, f: Function1<Integer, Boolean>): Integer => RunClosure(x, f);
+    BadInput(x: Integer, f: Function1<Boolean,Integer>): Integer => RunClosure(x, f);
+    WrongProjection(x: Integer): Boolean => SelectClosure(x, p => p.Size);
+    WrongMember(x: Integer): Integer => x.RunClosure(n => false);
+    WrongNamed(x: Integer): Integer => RunClosure(f: n => false, x: x);
+    WrongLabel(x: Integer): Integer => RunClosure(x: x, f: n => false);
+    WrongConstant(x: Integer): Integer => RunClosure(x, n => false);
+    Blocked(x: Integer): Integer
+    {
+        return RunClosure(x, n => true);
+    }
+    Good(x: Integer): Integer => RunClosure(x, n => n);
+    GoodGeneric(x: Integer): Boolean => MapClosure(x, true, n => n);
+    WrongCapture(x: Integer, b: Boolean): Integer => RunClosure(x, n => b);
+}

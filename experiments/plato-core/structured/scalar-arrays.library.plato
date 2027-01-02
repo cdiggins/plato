@@ -49,6 +49,27 @@ library BootScalarArrays
         return new BootScalarShape(tree.BootGroundName(leaf.Value), id.Value - leaf.Value, leaf);
     }
 
+    BootArrayValueName(tree: SyntaxTree, name: String, calls: Array<Integer>): Boolean
+        => calls.Count == 0 ? name.BootOwnerScalar : tree.BootConcreteValue(name, calls);
+
+    // Method results and stored fields can introduce an array even with
+    // no array syntax at the use site. An ambiguous getter supplies no fact.
+    BootArrayResult(tree: SyntaxTree, expr: NodeIndex, calls: Array<Integer>): BootScalarShape
+    {
+        var element = tree.BootArrayElement(expr, calls);
+        if (tree.BootArrayValueName(element, calls)) return BootScalarShape(element, 1);
+        if (calls.Count > 0)
+        {
+            if (expr.NodeIn(tree).Kind == "Member"
+                && tree.BootGetterTie(NodeIndex(expr.Value - 1), tree.BootSumName(expr.Value), calls) != "")
+                return BootScalarShape("", 0);
+            var result = tree.BootIndexedPayload(expr, calls);
+            if (result >= 0 && tree.Nodes.At(result).Kind == "TypeRef" && tree.BootCaseName(result) == "Array")
+                return tree.BootArrayTerm(NodeIndex(result), calls);
+        }
+        return BootScalarShape("", 0);
+    }
+
     // Direct constraints bind the fresh element variable before calls.
     // Calls supply the first known shape only in the absence of a direct one.
     BootScalarItem(tree: SyntaxTree, expr: NodeIndex, calls: Array<Integer>): BootScalarShape
@@ -63,7 +84,10 @@ library BootScalarArrays
             if (source >= 0 && tree.Nodes.At(source).Kind == "Array")
                 return tree.BootScalarItem(NodeIndex(source), calls);
             var name = tree.BootValueType(item.Value, calls);
-            return BootScalarShape(name.BootOwnerScalar ? name : "", 0);
+            if (tree.BootArrayValueName(name, calls)) return BootScalarShape(name, 0);
+            if (source >= 0 && (tree.Nodes.At(source).Kind == "Call" || tree.Nodes.At(source).Kind == "Member"))
+                return tree.BootArrayResult(NodeIndex(source), calls);
+            return BootScalarShape("", 0);
         }
         var deferred = BootScalarShape("", 0);
         foreach (Integer child in tree.BootChildrenOf(item.Value))

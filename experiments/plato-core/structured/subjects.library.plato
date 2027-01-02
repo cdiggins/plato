@@ -39,6 +39,7 @@ library BootSubjects
                         if (BootResultIndex(tree, ids) == arity && ids.Count > arity)
                         {
                             var result = BootCaseName(tree, ids.At(arity));
+                            if (result == "$") result = tree.BootResultParameter(NodeIndex(ids.At(arity)));
                             if (answer != "" && answer != result) return "";
                             answer = result;
                         }

@@ -86,6 +86,8 @@ library BootLambdaFields
         if (member.NodeIn(tree).Kind != "Member") return none;
         var receiver = NodeIndex(member.Value - 1);
         if (receiver.NodeIn(tree).Kind != "Name" || !tree.BootLambdaBinds(lambda, tree.BootCaseName(receiver.Value))) return none;
+        var constraint = tree.BootProjectionConstraint(lambda, calls);
+        if (constraint.Expected != "") return constraint;
         var input = tree.BootReturnedInput(body, target, calls);
         if (input < 0 || tree.BootCaseName(input) != "$") return none;
         var name = tree.BootSumName(member.Value);

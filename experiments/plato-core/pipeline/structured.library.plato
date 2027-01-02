@@ -52,7 +52,7 @@ library BootProgram
             return tree.BootConstruct(NodeIndex(i), ids, parts, calls);
         if (kind == "Case") return Result.Ok(BootVariant(tree, i, ids, parts));
         if (kind == "Arm") return Result.Ok("");
-        if (kind == "Match") return BootMatch(tree, sums, i, ids, parts);
+        if (kind == "Match") return BootMatch(tree, sums, i, ids, parts, calls);
         if (kind == "Type" || kind == "Concept") return BootDeclaredType(tree, i, ids, parts, concepts, BootRecordName(tree, names, BootSumName(tree, i)));
         if (kind == "Method" && BootIsConversion(tree, i, ids))
             return BootDefinition(tree, ids.At(2), BootConversionSignature(tree, i, ids, parts, false), "", parts);

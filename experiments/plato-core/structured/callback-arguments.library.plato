@@ -1,0 +1,94 @@
+library BootCallbackArguments
+{
+    BootLambdaMethod(tree: SyntaxTree, lambda: NodeIndex): NodeIndex
+    {
+        var i = lambda.Value + 1;
+        while (i < tree.Nodes.Count && tree.Nodes.At(i).Kind != "Method") i = i + 1;
+        return NodeIndex(i < tree.Nodes.Count ? i : -1);
+    }
+
+    BootCallbackArgumentFits(tree: SyntaxTree, target: NodeIndex, arg: Integer, calls: Array<Integer>): Boolean
+    {
+        var refs = tree.BootChildrenOf(target.Value);
+        if (!tree.BootCaseName(target.Value).BootFunctionShape(refs.Count)) return true;
+        var value = tree.BootLiteralArgument(arg);
+        if (value.NodeIn(tree).Kind != "Lambda")
+        {
+            if (value.NodeIn(tree).Kind != "Name") return true;
+            var source = tree.BootValueReference(value.Value);
+            if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return true;
+            var actual = tree.BootGroundName(source);
+            var expected = tree.BootGroundName(target.Value);
+            return actual == "" || expected == "" || actual == expected;
+        }
+        var names = tree.BootLambdaParameters(value);
+        if (names.Count + 1 != refs.Count) return false;
+        // Member accesses are resolved after the lambda is contextualized.
+        if (tree.Nodes.At(value.Value - 1).Kind == "Member") return true;
+        var result = tree.BootGroundName(target.Value - 1);
+        if (!result.BootOwnerScalar) return true;
+        var inputs = new List<String>();
+        foreach (var i in names.Count.Range) inputs = inputs.Add(tree.BootGroundName(refs.At(i)));
+        var output = tree.BootLambdaOutput(value, names, inputs.Freeze(), refs, calls);
+        return output == "" || result == output;
+    }
+
+    // A generic callback can determine a method result through a
+    // literal, a capture, or a binder typed by an ordinary argument.
+    BootCallbackResult(tree: SyntaxTree, name: String, fields: Array<Integer>, args: Array<Integer>,
+        receiver: Integer, calls: Array<Integer>): String
+    {
+        var arity = tree.BootResultIndex(fields);
+        var chosen = "";
+        foreach (var i in arity.Range)
+        {
+            var formal = fields.At(i) - 1;
+            if (tree.BootCaseName(formal).Count == 9 && tree.Nodes.At(formal).First < formal
+                && tree.BootResultParameter(NodeIndex(formal - 1)) == name)
+            {
+                var refs = tree.BootChildrenOf(formal);
+                if (!tree.BootCaseName(formal).BootFunctionShape(refs.Count)) return "";
+                var lambda = tree.BootLiteralArgument(args.BootArgumentAt(receiver, i));
+                if (lambda.NodeIn(tree).Kind != "Lambda") return "";
+                var names = tree.BootLambdaParameters(lambda);
+                if (names.Count + 1 != refs.Count) return "";
+                var inputs = new List<String>();
+                foreach (var k in names.Count.Range)
+                {
+                    var part = NodeIndex(refs.At(k));
+                    var kind = tree.BootGroundName(part.Value);
+                    var variable = tree.BootVariable(part);
+                    if (variable != "")
+                    {
+                        foreach (var j in arity.Range)
+                            if (tree.BootVariable(NodeIndex(fields.At(j) - 1)) == variable)
+                                kind = tree.BootShapeArgumentName(args.BootArgumentAt(receiver, j), calls);
+                    }
+                    inputs = inputs.Add(kind);
+                }
+                var output = tree.BootLambdaOutput(lambda, names, inputs.Freeze(), refs, calls);
+                if (!output.BootOwnerScalar || (chosen != "" && chosen != output)) return "";
+                chosen = output;
+            }
+        }
+        return chosen;
+    }
+
+    BootProjectionConstraint(tree: SyntaxTree, lambda: NodeIndex, calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var call = lambda.Value + 1;
+        if (tree.Nodes.At(call).Kind != "Call") return none;
+        var ids = tree.BootChildrenOf(call);
+        if (ids.Count <= 1 || tree.BootHasLabels(ids)) return none;
+        var method = tree.BootRefinedMethod(ids, calls);
+        if (method < 0) return none;
+        var fields = tree.BootChildrenOf(method);
+        var n = tree.BootResultIndex(fields);
+        if (n < 1) return none;
+        var owner = tree.BootLambdaMethod(lambda);
+        if (owner.Value < 0) return none;
+        var site = BootConstraintSite(owner, lambda, true);
+        return tree.BootLambdaConstraint(site, lambda, NodeIndex(fields.At(n - 1) - 1), calls);
+    }
+}

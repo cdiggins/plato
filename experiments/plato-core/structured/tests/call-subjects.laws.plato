@@ -1,0 +1,35 @@
+library BootCallSubjectLaws
+{
+    BootCallSubjectReport(body: String): String
+        => ["Pick(k:Integer,v:$T):$T => v; ", body].CoreCppJoin.BootNestedArmReport;
+
+    Law_CoreBootArmGenericCall(): Boolean
+    {
+        var body = "F(x:Box<Boolean>):Integer => match (Pick(1,x)) { Full(a) => Take(a); Empty => 0; };";
+        return body.BootCallSubjectReport == [
+            "case.plato:1: CHK201 in Checks.F: No overload of 'Take' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmGenericCallValid(): Boolean
+    {
+        var body = "F(x:Box<Integer>):Integer => match (Pick(1,x)) { Full(a) => Take(a); Empty => 0; };";
+        return body.BootCallSubjectReport == "";
+    }
+
+    Law_CoreBootArmFluentCall(): Boolean
+    {
+        var body = "F(x:Box<Boolean>):Integer => match ((0).Pick(x)) { Full(a) => Take(a); Empty => 0; };";
+        return body.BootCallSubjectReport == [
+            "case.plato:1: CHK201 in Checks.F: No overload of 'Take' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmGenericLocal(): Boolean
+    {
+        var body = "F(x:Box<Boolean>):Integer { var y = Pick(1,x); return match (y) { Full(a) => Take(a); Empty => 0; }; }";
+        return body.BootCallSubjectReport == [
+            "case.plato:1: CHK304 in Checks.F: cannot match on value of type '$T': match requires a sum type",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+}

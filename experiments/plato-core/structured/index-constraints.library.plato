@@ -21,11 +21,12 @@ library BootIndexConstraints
         var sourceId = tree.BootValueReference(tree.Nodes.At(receiver).Kind == "NamedArgument" ? receiver - 1 : receiver);
         if (sourceId < 0) return BootScalarShape("", 0);
         var kind = tree.Nodes.At(sourceId).Kind;
-        if (kind == "TypeRef") return tree.BootArrayFormal(NodeIndex(sourceId));
+        if (kind == "TypeRef") return tree.BootCaseName(sourceId) == "Array"
+            ? tree.BootArrayTerm(NodeIndex(sourceId), calls) : tree.BootArrayFormal(NodeIndex(sourceId));
         if (kind == "Call" || kind == "Member")
         {
-            var item = tree.BootArrayElement(NodeIndex(sourceId), calls);
-            if (item.BootOwnerScalar) return BootScalarShape(item, 1);
+            var item = tree.BootArrayResult(NodeIndex(sourceId), calls);
+            if (item.Depth > 0) return item;
         }
         return tree.BootScalarItem(NodeIndex(sourceId), calls);
     }
@@ -36,7 +37,7 @@ library BootIndexConstraints
         if (receiver < 0 || tree.BootValueType(expr.Value - 1, calls) != "Integer"
             || tree.BootNestedArrayScope(expr.Value)) return unknown;
         var source = tree.BootIndexSource(receiver, calls);
-        if (source.Depth > 0) return BootScalarShape(source.Scalar, source.Depth - 1);
+        if (source.Depth > 0) return source.BootArrayDepth(source.Depth - 1);
         if (source.Scalar == "String") return BootScalarShape("Character", 0);
         if (source.Scalar == "Bytes") return BootScalarShape("Integer", 0);
         return unknown;
@@ -101,7 +102,11 @@ library BootIndexConstraints
             var text = BootOverloadMismatch("At", [inferred, ", ", index].CoreCppJoin);
             return BootValueIssue(tree.BootConstraintProblem(expr.Value, text), true);
         }
-        if (source.Depth > 0 || source.Scalar == "String" || source.Scalar == "Bytes")
+        if (source.Depth > 0)
+        {
+            if (!tree.BootBindsName(calls, "At") && (index == "Integer" || tree.BootValueConversion(index, "Integer", calls))) return none;
+        }
+        else if (source.Scalar == "String" || source.Scalar == "Bytes")
         {
             if (index == "Integer" || tree.BootValueConversion(index, "Integer", calls)) return none;
         }

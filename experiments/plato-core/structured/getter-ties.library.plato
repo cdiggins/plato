@@ -1,0 +1,78 @@
+// A stored field contributes one exact unary overload after the library
+// methods. A disagreement must not leak either result to the enclosing
+// expression, which would cause a second, unrelated diagnostic.
+library BootGetterTies
+{
+    BootGetterTie(tree: SyntaxTree, receiver: NodeIndex, name: String, calls: Array<Integer>): String
+    {
+        var id = tree.BootValueReference(receiver.Value);
+        if (id < 0 || tree.Nodes.At(id).Kind != "TypeRef") return "";
+        return tree.BootGetterConflict(NodeIndex(id), name, calls);
+    }
+
+    // Probe by spelling first. Resolve the record only when this bucket
+    // actually contains both a method and a stored field.
+    BootGetterConflict(tree: SyntaxTree, reference: NodeIndex, name: String, calls: Array<Integer>): String
+    {
+        if (calls.Count == 0) return "";
+        var start = name.BootNameHash(calls.Count);
+        var pos = start;
+        var getter = false;
+        var method = false;
+        while (calls.At(pos) != 0 && !(getter && method))
+        {
+            var id = calls.At(pos) - 1;
+            if (tree.BootCaseName(id) == name)
+            {
+                if (tree.Nodes.At(id).Kind == "Method") method = true;
+                if (tree.Nodes.At(id).Kind == "Parameter") getter = true;
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        if (!getter || !method) return "";
+        var owner = tree.BootProductDeclaration(tree.BootCaseName(reference.Value), calls);
+        if (owner < 0) return "";
+        var actual = tree.BootGroundName(reference.Value);
+        if (actual == "") return "";
+        var results = new List<String>();
+        var count = 0;
+        var field = -1;
+        pos = start;
+        while (calls.At(pos) != 0)
+        {
+            var id = calls.At(pos) - 1;
+            if (tree.BootCaseName(id) == name)
+            {
+                var kind = tree.Nodes.At(id).Kind;
+                if (kind == "Parameter" && tree.Nodes.At(owner).First <= id && id < owner) field = id - 1;
+                if (kind == "Method")
+                {
+                    var fields = tree.BootChildrenOf(id);
+                    if (tree.BootResultIndex(fields) == 1 && tree.BootGroundName(fields.At(0) - 1) == actual)
+                    {
+                        var result = tree.BootGroundName(fields.At(1));
+                        if (result == "") return "";
+                        count = count + 1;
+                        var i = 0;
+                        while (i < results.Count && results.At(i) != result) i = i + 1;
+                        if (i == results.Count) results = results.Add(result);
+                    }
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        if (field < 0 || count == 0) return "";
+        // The solver displays the getter's fresh variables before its
+        // candidate-specific substitution has been committed.
+        var variables = new List<String>();
+        foreach (var i in tree.BootChildrenOf(reference.Value).Count.Range)
+            variables = variables.Add(["$G", (i + 1).DecimalText].CoreCppJoin);
+        var value = tree.BootBoundType(field, owner, variables.Freeze());
+        if (value == "") return "";
+        var j = 0;
+        while (j < results.Count && results.At(j) != value) j = j + 1;
+        if (j == results.Count) results = results.Add(value);
+        var types = results.Freeze();
+        return name.BootTieMessage(count + 1, types, types.Count);
+    }
+}

@@ -85,6 +85,11 @@ library BootValueChecks
     // Calls and inferred expressions can supply a name without a complete type.
     BootValueReference(tree: SyntaxTree, expr: Integer): Integer
     {
+        return tree.BootIndexedReference(expr, new List<Integer>().Freeze());
+    }
+
+    BootIndexedReference(tree: SyntaxTree, expr: Integer, calls: Array<Integer>): Integer
+    {
         var id = expr;
         while (id >= 0)
         {
@@ -92,7 +97,7 @@ library BootValueChecks
             var kind = tree.Nodes.At(id).Kind;
             if (kind == "New") return BootChildrenOf(tree, id).At(0);
             if (kind != "Name") return id;
-            id = BootValueBinding(tree, id);
+            id = tree.BootIndexedBinding(id, tree.BootCaseName(id), calls);
         }
         return -1;
     }
@@ -162,13 +167,10 @@ library BootValueChecks
             if (target == "Array" && a >= 0 && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).Kind == "Call" || tree.Nodes.At(a).Kind == "Member"))
             {
-                var required = tree.BootArrayElement(NodeIndex(b), calls);
-                if (required.BootOwnerScalar)
-                {
-                    var element = tree.BootArrayElement(NodeIndex(a), calls);
-                    if (element.BootOwnerScalar && element != required)
-                        return tree.BootUnification(method, origin, element, required, false).BootIssues(convert);
-                }
+                var shape = tree.BootArrayResult(NodeIndex(a), calls);
+                if (shape.Depth > 0)
+                    return tree.BootArrayIssues(BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert),
+                        shape, tree.BootArrayTerm(NodeIndex(b), calls));
             }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Index" && tree.Nodes.At(b).Kind == "TypeRef")
             {

@@ -49,6 +49,7 @@ library BootDeclaredResults
             binding = tree.BootProductFieldReference(NodeIndex(binding), tree.BootSumName(current.Value), calls);
             if (binding < 0) return "";
         }
+        if (tree.BootGetterConflict(NodeIndex(binding), name, calls) != "") return "";
         var field = tree.BootProductFieldReference(NodeIndex(binding), name, calls);
         return field < 0 ? "" : tree.BootDeclaredSimpleType(field);
     }
@@ -165,6 +166,8 @@ library BootDeclaredResults
         }
         if (concrete == "" && variableResult)
         {
+            var inferred = tree.BootCallbackResult(name, fields, args, selfId, calls);
+            if (inferred != "") return inferred;
             var term = tree.BootResultTerm(name.Substring(1, name.Count - 1), fields, args, selfId);
             if (term.Value >= 0) return tree.BootDeclaredSimpleType(term.Value);
         }

@@ -48,9 +48,14 @@ library BootMatches
             " = std::get<1>(subject); return ", parts.At(err - 1), "; } })(", parts.At(ids.At(0)), ")"]);
     }
 
-    BootMatch(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    BootMatch(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, calls: Array<Integer>): Result<String, SyntaxProblem>
     {
         var subject = BootSubject(tree, sums, i, ids.At(0));
+        if ((subject == "" || subject.Substring(0, 1) == "$") && tree.BootUngroup(NodeIndex(ids.At(0))).NodeIn(tree).Kind == "Call")
+        {
+            var reference = tree.BootIndexedPayload(NodeIndex(ids.At(0)), calls);
+            if (reference >= 0 && tree.Nodes.At(reference).Kind == "TypeRef") subject = tree.BootCaseName(reference);
+        }
         var sum = BootSumId(tree, sums, subject);
         var node = tree.Nodes.At(ids.At(0));
         if (sum < 0 && subject != "Result")

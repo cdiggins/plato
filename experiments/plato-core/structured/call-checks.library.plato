@@ -11,7 +11,10 @@ library BootCallChecks
         if (kind == "Name")
         {
             var source = tree.BootValueReference(receiver.Value);
-            if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef" || tree.Nodes.At(source).First == source) return none;
+            if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return none;
+            var tie = tree.BootGetterConflict(NodeIndex(source), tree.BootSumName(id.Value), calls);
+            if (tie != "") return tree.BootConstraintProblem(id.Value, tie);
+            if (tree.Nodes.At(source).First == source) return none;
             if (tree.BootProductDeclaration(tree.BootCaseName(source), calls) < 0) return none;
         }
         else if (kind != "Array" && kind != "Index") return none;
@@ -43,11 +46,12 @@ library BootCallChecks
             var formal = BootCaseName(tree, fields.At(j) - 1);
             var argument = args.BootArgumentAt(receiver, j);
             var kind = tree.Nodes.At(argument).Kind;
+            if (formal.Count == 9 && !tree.BootCallbackArgumentFits(NodeIndex(fields.At(j) - 1), argument, calls)) return false;
             // Resolve an ordinary name once for both structural and nominal checks.
             var source = argument;
             if (kind == "Name" && formal != "$" && formal != "Self")
             {
-                source = tree.BootValueReference(argument);
+                source = tree.BootIndexedReference(argument, calls);
                 if (tree.BootArgumentConflict(NodeIndex(fields.At(j) - 1), NodeIndex(source), calls)) return false;
                 if (source >= 0 && tree.BootTupleSource(NodeIndex(source)) && !tree.BootNestedArrayScope(argument)
                     && tree.BootTupleMismatch(NodeIndex(source), NodeIndex(fields.At(j) - 1), calls) != "")
@@ -141,7 +145,16 @@ library BootCallChecks
                 if (tree.Nodes.At(fn).Kind == "Parameter")
                 {
                     // Stored callbacks have a getter as well as a call form.
-                    if (!named) return Result.Ok(ids);
+                    if (!named)
+                    {
+                        if (ids.Count == (receiver < 0 ? 2 : 1))
+                        {
+                            var input = NodeIndex(ids.BootArgumentAt(receiver, 0));
+                            var tie = tree.BootGetterTie(input, name, slots);
+                            if (tie != "") return Result.Err(tree.BootConstraintProblem(call, tie));
+                        }
+                        return Result.Ok(ids);
+                    }
                     getter = true;
                 }
                 else
@@ -215,7 +228,13 @@ library BootCallChecks
         if (matches == 0)
         {
             var message = shape ? BootCallMismatch(tree, name, ids, receiver, slots) : closest;
-            if (message != "") return Result.Err(BootCallProblem(tree, call, message));
+            if (message != "")
+            {
+                foreach (var id in ids)
+                    if (tree.BootLiteralArgument(id).NodeIn(tree).Kind == "Lambda")
+                        return Result.Err(tree.BootConstraintProblem(call, message));
+                return Result.Err(BootCallProblem(tree, call, message));
+            }
             if (named) return Result.Ok(empty);
         }
         if (!named && matches > 1)

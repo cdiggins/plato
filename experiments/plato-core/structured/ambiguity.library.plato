@@ -63,6 +63,11 @@ library BootAmbiguity
             }
             pos = (pos + 1) % calls.Count;
         }
+        return name.BootTieMessage(count, results.Freeze(), distinct);
+    }
+
+    BootTieMessage(name: String, count: Integer, results: Array<String>, distinct: Integer): String
+    {
         if (distinct < 2) return "";
         var text = new List<String>().Add("CHK203: Ambiguous call to '").Add(name).Add("': ").Add(count.DecimalText)
             .Add(" equally-specific overloads with return types ").Add(results.At(0));
