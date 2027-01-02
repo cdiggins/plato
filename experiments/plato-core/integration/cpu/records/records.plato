@@ -1,0 +1,11 @@
+primitive Integer { }
+type Zebra { South: Integer; North: Integer; }
+type Alpha { B: Integer; C: Integer; A: Integer; }
+type Solo { Item: Integer; }
+type Empty { }
+library ProbeCpu {
+    Zulu(a: Alpha): Integer => a.B;
+    West(z: Zebra): Integer => z.South;
+    Apple(a: Alpha): Integer => a.C;
+    Only(s: Solo): Integer => s.Item;
+}

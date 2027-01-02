@@ -1,0 +1,87 @@
+// The profile synthesizes Angle ahead of the source records. All other
+// records here have nonempty Integer fields with unescaped ASCII names.
+library CpuTypeFiles
+{
+    CpuTypePreamble(nl: String): String
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        return CoreCppJoin(["#pragma once", nl, "#include ", q, "plato_cpu.hpp", q, nl,
+            "#include <cstring>", nl, "#include <utility>", nl]);
+    }
+
+    CpuPoolDeclaration(nl: String): String
+        => CoreCppJoin([
+            "// String constants (--cpp-string-pool): one table of the program's distinct constants, each a view of a UTF-16", nl,
+            "// literal (plato_strings.cpp); PLATO_SP(i) reads constant i as a const String&.", nl,
+            "extern const String string_pool[];", nl, "#define PLATO_SP(i) (::plato::string_pool[i])", nl, nl]);
+
+    // Match CppWriter.Cpu.cs's structural helpers, including overloads
+    // for types that are absent from an individual program.
+    CpuStructuralHelpers(nl: String): String
+        => CoreCppJoin([
+            "// Structural equality and hash helpers (arrays compare element-wise).", nl,
+            "template <class T> inline bool eq_(const T& a, const T& b) { return a == b; }", nl,
+            "template <class T> inline bool eq_(const Array<T>& a, const Array<T>& b)", nl,
+            "{", nl,
+            "    if (a.count != b.count) return false;", nl,
+            "    for (int32_t i = 0; i < a.count; i++) if (!eq_(a.data[i], b.data[i])) return false;", nl,
+            "    return true;", nl, "}", nl,
+            "inline int32_t mix_(int32_t h, int32_t v) { return (int32_t)(((uint32_t)h * 16777619u) ^ (uint32_t)v); }", nl,
+            "inline int32_t hash_(double x) { uint64_t u; std::memcpy(&u, &x, sizeof u); return (int32_t)(u ^ (u >> 32)); }", nl,
+            "inline int32_t hash_(int32_t x) { return x; }", nl,
+            "inline int32_t hash_(bool x) { return x ? 1 : 0; }", nl,
+            "inline int32_t hash_(char16_t x) { return (int32_t)x; }", nl,
+            "inline int32_t hash_(const Bytes& b) { return Hash(b); }", nl,
+            "inline int32_t hash_(const String& s) { int32_t h = 17; for (char16_t c : s) h = mix_(h, (int32_t)c); return h; }", nl,
+            "template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }", nl, nl]);
+
+    CpuStruct(item: CpuRecord, nl: String): String
+    {
+        var scalar = item.Name == "Angle" ? "double" : "int32_t";
+        var parts = new List<String>().Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
+        foreach (String field in item.Fields)
+        {
+            parts = parts.Add("    ").Add(scalar).Add(" ").Add(field).Add(";").Add(nl);
+        }
+        if (item.Name != "Angle" && item.Fields.Count == 1)
+        {
+            parts = parts.Add("    operator ").Add(scalar).Add("() const { return ").Add(item.Fields.At(0)).Add("; }").Add(nl);
+        }
+        return CoreCppJoin(parts.Add("};").Add(nl).Add(nl).Freeze());
+    }
+
+    CpuEquality(item: CpuRecord, nl: String): String
+    {
+        var args = CoreCppJoin(["(const ", item.Name, "& a, const ", item.Name, "& b) { return "]);
+        var parts = new List<String>().Add("inline bool operator==").Add(args);
+        var i = 0;
+        while (i < item.Fields.Count)
+        {
+            if (i > 0) parts = parts.Add(" && ");
+            var name = item.Fields.At(i);
+            parts = parts.Add("eq_(a.").Add(name).Add(", b.").Add(name).Add(")");
+            i = i + 1;
+        }
+        parts = parts.Add("; }").Add(nl).Add("inline bool operator!=").Add(args).Add("!(a == b); }").Add(nl);
+        return CoreCppJoin(parts.Freeze());
+    }
+
+    CpuTypes(records: Array<CpuRecord>): String
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var declarations = new List<String>().Add(nl.CpuPoolDeclaration);
+        var definitions = new List<String>().Add(nl);
+        var equality = new List<String>().Add(nl.CpuStructuralHelpers);
+        var json = new List<String>().Add(nl).Add("// JSON (definitions in plato_json.cpp)").Add(nl);
+        foreach (CpuRecord item in records)
+        {
+            declarations = declarations.Add("struct ").Add(item.Name).Add(";").Add(nl);
+            definitions = definitions.Add(item.CpuStruct(nl));
+            equality = equality.Add(item.CpuEquality(nl));
+            json = json.Add(item.CpuFromJson).Add(";").Add(nl).Add(item.CpuToJson).Add(";").Add(nl);
+        }
+        var content = CoreCppJoin([CoreCppJoin(declarations.Freeze()), CoreCppJoin(definitions.Freeze()),
+            CoreCppJoin(equality.Freeze()), CoreCppJoin(json.Freeze())]);
+        return CpuUnit(nl.CpuTypePreamble, content);
+    }
+}

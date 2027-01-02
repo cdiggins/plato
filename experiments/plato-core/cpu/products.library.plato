@@ -1,0 +1,117 @@
+// First cpu64i32 surface: flat integer products and read-only field
+// projections. An empty result leaves unsupported programs to the caller.
+library CpuProducts
+{
+    CpuWord(tree: SyntaxTree, id: NodeIndex): String
+        => id.NodeIn(tree).AnchorToken.TokenIn(tree).Text;
+
+    CpuLabel(tree: SyntaxTree, id: NodeIndex): String
+        => id.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text;
+
+    CpuRecords(tree: SyntaxTree, roots: Array<Integer>): Array<CpuRecord>
+    {
+        var records = new List<CpuRecord>().Add(CpuRecord("Angle", ["Radians"]));
+        foreach (Integer index in roots)
+        {
+            var id = NodeIndex(index);
+            var node = id.NodeIn(tree);
+            if (node.Kind == "Type")
+            {
+                var name = tree.CpuLabel(id);
+                var children = tree.BootChildrenOf(index);
+                if (tree.CpuWord(id) == "primitive")
+                {
+                    if (name != "Integer" || children.Count != 0) return new List<CpuRecord>().Freeze();
+                }
+                else
+                {
+                    if (name == "Angle" || tree.CpuWord(id) != "type"
+                        || node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "{")
+                        return new List<CpuRecord>().Freeze();
+                    var fields = new List<String>();
+                    foreach (Integer child in children)
+                    {
+                        var field = NodeIndex(child);
+                        if (field.NodeIn(tree).Kind != "Parameter" || tree.CpuWord(NodeIndex(child - 1)) != "Integer")
+                            return new List<CpuRecord>().Freeze();
+                        fields = fields.Add(tree.CpuWord(field));
+                    }
+                    if (fields.Count > 0) records = records.Add(CpuRecord(name, fields.Freeze()));
+                }
+            }
+            else if (node.Kind != "Library") return new List<CpuRecord>().Freeze();
+        }
+        return records.Freeze();
+    }
+
+    CpuReadProjection(tree: SyntaxTree, method: NodeIndex, records: Array<CpuRecord>): CpuProjection
+    {
+        var invalid = CpuProjection("", CpuGetter("", ""));
+        if (method.NodeIn(tree).Kind != "Method") return invalid;
+        var ids = tree.BootChildrenOf(method.Value);
+        if (ids.Count != 3 || tree.CpuWord(NodeIndex(ids.At(1))) != "Integer") return invalid;
+        var arg = NodeIndex(ids.At(0));
+        var body = NodeIndex(ids.At(2));
+        if (arg.NodeIn(tree).Kind != "Parameter" || body.NodeIn(tree).Kind != "Member") return invalid;
+        var product = tree.CpuWord(NodeIndex(arg.Value - 1));
+        var name = tree.CpuWord(arg);
+        var receiver = NodeIndex(body.Value - 1);
+        if (receiver.NodeIn(tree).Kind != "Name" || tree.CpuWord(receiver) != name) return invalid;
+        var member = tree.CpuLabel(body);
+        foreach (var record in records)
+        {
+            if (record.Name == product && product != "Angle")
+            {
+                foreach (var field in record.Fields)
+                {
+                    if (field == member)
+                    {
+                        var signature = CoreCppJoin(["int32_t ", tree.CpuWord(method), "(ReadOnlyParameter<", product, "> ", name, ")"]);
+                        return CpuProjection(product, CpuGetter(signature, CoreCppJoin([name, ".", member])));
+                    }
+                }
+            }
+        }
+        return invalid;
+    }
+
+    // Stable grouping follows the declaration order of the receiver types.
+    CpuOrdered(records: Array<CpuRecord>, projections: Array<CpuProjection>): Array<CpuGetter>
+    {
+        var getters = new List<CpuGetter>();
+        foreach (var record in records)
+            foreach (var projection in projections)
+                if (projection.Receiver == record.Name) getters = getters.Add(projection.Getter);
+        return getters.Freeze();
+    }
+
+    CpuWrite(tree: SyntaxTree, defaults: Bytes): Array<CpuArtifact>
+    {
+        var empty = new List<CpuArtifact>().Freeze();
+        if (tree.Problems.Count != 0 || tree.Nodes.Count == 0) return empty;
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var records = tree.CpuRecords(roots);
+        if (records.Count < 2) return empty;
+        var projections = new List<CpuProjection>();
+        foreach (Integer index in roots)
+        {
+            if (tree.Nodes.At(index).Kind == "Library")
+            {
+                foreach (Integer child in tree.BootChildrenOf(index))
+                {
+                    var projection = tree.CpuReadProjection(NodeIndex(child), records);
+                    if (projection.Receiver == "") return empty;
+                    projections = projections.Add(projection);
+                }
+            }
+        }
+        var getters = records.CpuOrdered(projections.Freeze());
+        return [CpuArtifact("plato_config.hpp".ToBytes, defaults.ToText.CpuConfig.ToBytes),
+            CpuArtifact("plato_types.hpp".ToBytes, records.CpuTypes.ToBytes),
+            CpuArtifact("plato_strings.cpp".ToBytes, records.CpuStrings.ToBytes),
+            CpuArtifact("plato_json.cpp".ToBytes, records.CpuJson.ToBytes),
+            CpuArtifact("plato_functions.hpp".ToBytes, records.CpuPrototypes(getters).ToBytes),
+            CpuArtifact("plato_functions_0.cpp".ToBytes, records.CpuDefinitions(getters).ToBytes),
+            CpuArtifact("plato_skipped.txt".ToBytes, "".ToBytes)];
+    }
+}

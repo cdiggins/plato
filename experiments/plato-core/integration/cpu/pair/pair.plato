@@ -1,0 +1,1 @@
+primitive Integer { } type Pair { X: Integer; Y: Integer; } library Ops { First(p: Pair): Integer => p.X; }

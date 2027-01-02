@@ -1,0 +1,33 @@
+// Apply the cpu64i32 writer's default parameter passing policy to the
+// shared prelude. Preserve guard directives and command-line overrides.
+library CpuConfiguration
+{
+    CpuDefault(line: String): String
+    {
+        if (line == "#define PLATO_BORROW_MIN_BYTES 256") return "#define PLATO_BORROW_MIN_BYTES 32";
+        if (line == "#define PLATO_BORROW_NON_TRIVIAL 0") return "#define PLATO_BORROW_NON_TRIVIAL 1";
+        if (line == "#define PLATO_BORROW_READS 0") return "#define PLATO_BORROW_READS 1";
+        return line;
+    }
+
+    CpuConfig(text: String): String
+    {
+        var lines = new List<String>();
+        var start = 0;
+        var i = 0;
+        var nl = FromCharacters([10.ToCharacter]);
+        while (i < text.Count)
+        {
+            if (text.At(i).ToInteger == 10)
+            {
+                var end = i;
+                if (end > start && text.At(end - 1).ToInteger == 13) end = end - 1;
+                lines = lines.Add(text.Substring(start, end - start).CpuDefault).Add(nl);
+                start = i + 1;
+            }
+            i = i + 1;
+        }
+        if (start < text.Count) lines = lines.Add(text.Substring(start, text.Count - start).CpuDefault);
+        return lines.Freeze().CoreCppJoin;
+    }
+}

@@ -1,0 +1,4 @@
+type CpuRecord { Name: String; Fields: Array<String>; }
+type CpuGetter { Signature: String; Expression: String; }
+type CpuProjection { Receiver: String; Getter: CpuGetter; }
+type CpuArtifact { Name: Bytes; Content: Bytes; }

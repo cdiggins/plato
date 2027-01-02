@@ -122,6 +122,26 @@ only after an executable built with that runtime reproduces its input.
 python experiments/plato-core/rebuild.py .temp/parser
 ```
 
+## Compare the cpu64i32 files with the shipping writer
+
+From a C++17 developer shell, use an existing bootstrap bundle. The first
+command builds the [Plato CPU writer](cpu/) and checks every filename and
+byte against the Release CLI. It also compiles and executes the emitted
+projections. The second writes to a new or empty directory.
+
+```sh
+python experiments/plato-core/cpu.py .temp/parser
+python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integration/cpu/pair/pair.plato --out .temp/pair
+```
+
+This experimental backend accepts trusted, validated programs with flat
+Integer products and direct Integer field projections. Use ASCII names
+that need no C++ escaping. The writer groups projections by receiver
+declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
+It does not yet implement general method bodies or generic layouts.
+The single translation unit produced by `--structured` remains the
+self-hosting representation.
+
 ## Compare the native and managed bootstrap
 
 ```powershell

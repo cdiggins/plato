@@ -1,0 +1,1 @@
+primitive Integer { } type Triple { Left: Integer; Center: Integer; Right: Integer; } library Ops { Last(t: Triple): Integer => t.Right; }
