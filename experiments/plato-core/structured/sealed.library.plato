@@ -67,19 +67,51 @@ library BootSealed
         return BootForbidden(tree, decls, id, name, returnsType);
     }
 
-    BootCheckSeal(tree: SyntaxTree, typeId: Integer, first: Integer, decls: Array<Integer>): SyntaxProblem
+    BootMissingFactories(tree: SyntaxTree, typeId: NodeIndex, decls: Array<Integer>): Array<SyntaxProblem>
     {
-        var name = BootSumName(tree, typeId);
-        var t = first;
+        var name = tree.BootSumName(typeId.Value);
+        var t = tree.BootSealStart(typeId.Value);
+        var issues = new List<SyntaxProblem>();
         var more = true;
         while (more)
         {
             var candidate = tree.Tokens.At(t);
             if (!BootHasFactory(tree, decls, candidate.Text, name))
-                return SyntaxProblem("named factory returning the sealed type", candidate.Text, candidate.Start, candidate.End);
+                issues = issues.Add(candidate.ByteSpan.ProblemAt("named factory returning the sealed type", candidate.Text));
             more = tree.BootMoreFactories(t);
             t = t + 2;
         }
+        return issues.Freeze();
+    }
+
+    BootSealProblems(tree: SyntaxTree): Array<SyntaxProblem>
+    {
+        var types = tree.BootSealedTypes;
+        var issues = new List<SyntaxProblem>();
+        if (types.Count == 0) return issues.Freeze();
+        var decls = tree.BootSealDeclarations;
+        var i = types.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            var id = NodeIndex(types.At(i));
+            var name = tree.BootSumName(id.Value);
+            foreach (var missing in tree.BootMissingFactories(id, decls))
+            {
+                var factory = missing.Found;
+                var message = ["Type '", name, "' is sealed by '", factory, "', but no function named '",
+                    factory, "' returns '", name, "'"].CoreCppJoin;
+                issues = issues.Add(id.NodeIn(tree).ByteSpan.ProblemAt(message, factory));
+            }
+        }
+        return issues.Freeze();
+    }
+
+    BootCheckSeal(tree: SyntaxTree, typeId: Integer, first: Integer, decls: Array<Integer>): SyntaxProblem
+    {
+        var missing = tree.BootMissingFactories(NodeIndex(typeId), decls);
+        if (missing.Count > 0) return missing.At(0);
+        var name = BootSumName(tree, typeId);
         var i = 0;
         while (i < decls.Count)
         {

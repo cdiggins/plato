@@ -55,6 +55,7 @@ library BootResolution
         problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, true, none));
         problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, false, missing));
         problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, false, none));
+        problems = problems.AddRange(tree.BootSealProblems);
         var pass = 0;
         while (pass < 2)
         {
@@ -73,7 +74,7 @@ library BootResolution
             }
             pass = pass + 1;
         }
-        return problems.Freeze();
+        return problems.AddRange(tree.BootConstructorConflicts(roots, calls)).Freeze();
     }
 
     BootFormatResolution(source: Bytes, files: Array<BootDiagnosticFile>, problems: Array<SyntaxProblem>): String

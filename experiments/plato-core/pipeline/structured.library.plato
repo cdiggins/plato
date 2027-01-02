@@ -143,6 +143,8 @@ library BootProgram
             if (kind != "Library" && kind != "File")
             {
                 var ids = BootChildrenOf(tree, i);
+                if (kind == "Method" && tree.BootDuplicatesConstructor(NodeIndex(i), ids, calls))
+                    return Result.Err(tree.Nodes.At(i).ByteSpan.ProblemAt(closed ? "declared symbol" : "declared value", tree.BootCaseName(i)));
                 if (sums.Count > 0 && (kind == "Name" || kind == "Member" || kind == "Call"))
                 {
                     var factory = BootCaseUse(tree, i, ids, sums, names, calls, factories);

@@ -1,0 +1,91 @@
+library BootConstructorResolution
+{
+    // A constructor takes the fields in order or, for several fields, a
+    // single tuple. Each field variable must match one distinct variable
+    // throughout the signature, regardless of the variables' spellings.
+    BootDuplicatesConstructor(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, calls: Array<Integer>): Boolean
+    {
+        var owner = tree.BootProductDeclaration(tree.BootCaseName(method.Value), calls);
+        if (owner < 0) return false;
+        var fields = tree.BootMembers(tree.BootChildrenOf(owner));
+        if (fields.Count == 0 || tree.Nodes.At(fields.At(0)).Kind != "Parameter") return false;
+        var count = tree.BootResultIndex(ids);
+        var tuple = count == 1 && fields.Count >= 2 && tree.BootTupleTarget(ids.At(0) - 1);
+        var inputs = tuple ? tree.BootChildrenOf(ids.At(0) - 1) : ids;
+        if (fields.Count != (tuple ? inputs.Count : count)) return false;
+        var variables = new Buffer<String>(tree.BootTypeArity(tree.Nodes.At(owner).Anchor + 2));
+        var i = 0;
+        while (i < fields.Count)
+        {
+            // Subtree widths at corresponding postorder positions encode
+            // the full nesting of type applications without rendering them.
+            var field = fields.At(i) - 1;
+            var input = tuple ? inputs.At(i) : inputs.At(i) - 1;
+            var start = tree.Nodes.At(field).First;
+            if (field - start != input - tree.Nodes.At(input).First) return false;
+            while (field >= start)
+            {
+                if (field - tree.Nodes.At(field).First != input - tree.Nodes.At(input).First) return false;
+                var name = tree.BootCaseName(field);
+                var ordinal = tree.BootParameterOrdinal(NodeIndex(owner), name);
+                if (ordinal < 0)
+                {
+                    if (name != tree.BootCaseName(input)) return false;
+                }
+                else
+                {
+                    var variable = tree.BootVariable(NodeIndex(input));
+                    if (variable == "") return false;
+                    if (variables.At(ordinal) == "")
+                    {
+                        var k = 0;
+                        while (k < variables.Count)
+                        {
+                            if (variables.At(k) == variable) return false;
+                            k = k + 1;
+                        }
+                        variables = variables.Set(ordinal, variable);
+                    }
+                    else if (variables.At(ordinal) != variable) return false;
+                }
+                field = field - 1;
+                input = input - 1;
+            }
+            i = i + 1;
+        }
+        return true;
+    }
+
+    BootConstructorConflicts(tree: SyntaxTree, roots: Array<Integer>, calls: Array<Integer>): Array<SyntaxProblem>
+    {
+        var issues = new List<SyntaxProblem>();
+        foreach (var root in roots)
+        {
+            if (tree.Nodes.At(root).Kind == "Library" || tree.Nodes.At(root).Kind == "Concept")
+            {
+                foreach (var id in tree.BootChildrenOf(root))
+                {
+                    var method = tree.Nodes.At(id);
+                    var ids = tree.BootChildrenOf(id);
+                    if (method.Kind == "Method" && tree.BootDuplicatesConstructor(NodeIndex(id), ids, calls))
+                    {
+                        var name = tree.BootCaseName(id);
+                        var text = new List<String>().Add("Function '").Add(name).Add("(");
+                        var i = 0;
+                        var count = tree.BootResultIndex(ids);
+                        while (i < count)
+                        {
+                            if (i > 0) text = text.Add(", ");
+                            text = text.Add(tree.BootTypeText(NodeIndex(ids.At(i) - 1), -1, new List<String>().Freeze(), true));
+                            i = i + 1;
+                        }
+                        text = text.Add(")' has the same name and argument types as the constructor of type '").Add(name)
+                            .Add("'; delete it to use the constructor, or give it another name");
+                        issues = issues.Add(method.ByteSpan.ProblemAt(CoreCppJoin(text.Freeze()), name));
+                    }
+                }
+            }
+        }
+        return issues.Freeze();
+    }
+}

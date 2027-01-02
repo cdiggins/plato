@@ -1,0 +1,15 @@
+library BootConstructorLaws
+{
+    Law_CoreBootConstructorGeneric(): Boolean
+    {
+        var tree = "type Twin<T> { X: T; Y: T; } library Ops { Twin(x: $A, y: $A): Integer => 1; Twin(x: $A, y: $B): Integer => 2; }".ToBytes.ParseSource;
+        var issues = tree.BootConstructorConflicts(tree.BootChildrenOf(tree.Nodes.Count - 1), tree.BootCallIndex);
+        return issues.Count == 1 && issues.At(0).Expected == "Function 'Twin($A, $A)' has the same name and argument types as the constructor of type 'Twin'; delete it to use the constructor, or give it another name";
+    }
+
+    Law_CoreBootConstructorTuple(): Boolean
+    {
+        var source = "type Integer { } type Tuple2<A,B> { Item0:A; Item1:B; } type Point { X: Integer; Y: Integer; } library Ops { Point(x: Tuple2<Integer,Integer>): Integer => 1; }".ToBytes;
+        return source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0)).Found == "Point";
+    }
+}

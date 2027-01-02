@@ -78,6 +78,7 @@ library BootFileErrors
         var input = files.At(owner);
         var path = input.Path.ToText;
         if (message == "unique type name" || message == "unique library name"
+            || message == "named factory returning the sealed type"
             || message == "declared type" || message == "declared value" || message == "declared symbol")
         {
             var resolution = source.ParseSource.BootResolutionDiagnostics(files, message == "declared symbol");
