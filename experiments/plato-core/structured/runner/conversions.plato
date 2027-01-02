@@ -1,8 +1,11 @@
-type Direction { A: Integer; B: Integer; }
+interface Projectable { Projected(self: Self): Projected; }
+type Projected { Value: Integer; }
+type Direction implements Projectable { A: Integer; B: Integer; }
 type Point { X: Integer; Y: Integer; }
 type Wrapper { Item: Point; }
 library ConversionExamples
 {
+    Projected(v: Direction): Projected => Projected(v.A + v.B);
     Point(v: Direction): Point => Point(v.A + 1, v.B + 2);
     ViaReturn(v: Direction): Point => v;
     ViaDirect(v: Direction): Point => Point(v);
@@ -22,7 +25,8 @@ library ConversionOracle
 {
     Law_ConversionCases(): Boolean => ViaReturn(Direction(3, 5)).X == 4
         && ViaDirect(Direction(3, 5)).Y == 7 && ViaArgument(Direction(3, 5)) == 11
-        && ViaReceiver(Direction(3,5)).X == 4 && ViaExact(Direction(3,5)) == 2;
+        && ViaReceiver(Direction(3,5)).X == 4 && ViaExact(Direction(3,5)) == 2
+        && Direction(3,5).Projected.Value == 8;
     Law_ConversionZero(): Boolean => ZeroPoint().X == 0 && ZeroWrapper().Item.Y == 0
         && ZeroScalar() == 0 && ZeroScore() == 0 && Reset(true).Y == 0 && Reset(false).X == 8;
 }

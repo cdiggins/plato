@@ -22,8 +22,16 @@ library BootConversions
         var args = parts.At(ids.At(0));
         var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(ids.At(1)).End, "");
         var key = CoreCppJoin(["BootConversion<", target, ", ", source, ">"]);
+        // A type sharing its name with an interface operation has a
+        // variadic factory. The interface fallback can outrank that
+        // factory. Publish the exact conversion as an ordinary overload.
+        var name = tree.BootCaseName(i);
+        var exact = prefix == "" && target == ["r_", name].CoreCppJoin;
+        var overload = exact
+            ? [target, " ", name.BootName, "(const ", source, "& value)"].CoreCppJoin : "";
         if (declare) return CoreCppJoin([prefix == "" ? "template<> " : prefix, "struct ", key,
-            " { static ", target, " apply(", args, "); }"]);
-        return CoreCppJoin([prefix, target, " ", key, "::apply(", args, ")"]);
+            " { static ", target, " apply(", args, "); }", exact ? ["; ", overload].CoreCppJoin : ""]);
+        var forward = exact ? [overload, " { return ", key, "::apply(value); } "].CoreCppJoin : "";
+        return CoreCppJoin([forward, prefix, target, " ", key, "::apply(", args, ")"]);
     }
 }
