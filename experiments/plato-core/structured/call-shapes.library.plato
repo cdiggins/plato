@@ -23,7 +23,8 @@ library BootCallShapes
     BootShapeArgumentName(tree: SyntaxTree, arg: Integer, calls: Array<Integer>): String
     {
         var id = BootOwnerArgumentType(tree, arg);
-        return id < 0 ? BootValueType(tree, arg, calls) : BootShapeTypeName(tree, id);
+        var name = id < 0 ? BootValueType(tree, arg, calls) : BootShapeTypeName(tree, id);
+        return name == "" ? tree.BootRigidPayload(NodeIndex(arg)) : name;
     }
 
     // Skip signatures with fewer than two variable occurrences before

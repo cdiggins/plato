@@ -65,6 +65,7 @@ library BootCallChecks
             if (BootClosedArgument(tree, names, formal))
             {
                 var actual = BootValueType(tree, source, calls);
+                if (actual == "" && formal.BootOwnerScalar && tree.BootRigidPayload(NodeIndex(argument)) != "") return false;
                 // A value declared as an interface cannot select an overload
                 // requiring one particular implementation of that interface.
                 if (actual != formal && actual != ""

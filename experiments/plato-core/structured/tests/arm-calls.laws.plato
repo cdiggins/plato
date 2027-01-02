@@ -1,0 +1,38 @@
+library BootArmCallLaws
+{
+    BootArmCallDiagnostic(body: String): String
+    {
+        var source = ["type Box<T> = Full(V:T) | Empty; library Calls { IntOnly(v:Integer):Integer => v; ",
+            body, " }"].CoreCppJoin.ToBytes;
+        var issue = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (issue.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue).ToText;
+    }
+
+    Law_CoreBootArmArgument(): Boolean
+    {
+        var code = "F(x:Box<Boolean>):Integer => match (x) { Full(a) => IntOnly(v:a); Empty => 0; };";
+        return code.BootArmCallDiagnostic == [
+            "case.plato:1: CHK201 in Calls.F: No overload of 'IntOnly' matches argument types (v: Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmRigid(): Boolean
+    {
+        var code = "F(x:Box<$T>):Integer => match (x) { Full(a) => IntOnly(a); Empty => 0; };";
+        return code.BootArmCallDiagnostic == [
+            "case.plato:1: CHK201 in Calls.F: No overload of 'IntOnly' matches argument types ($T)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmImplicitCall(): Boolean
+    {
+        var code = "F(x:Box<Boolean>):Integer => match (x) { Empty => 0; Full(a) => a.IntOnly; };";
+        return code.BootArmCallDiagnostic == [
+            "case.plato:1: CHK201 in Calls.F: No overload of 'IntOnly' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmShadowing(): Boolean
+        => "F(x:Box<Integer>, a:Boolean):Integer => match (x) { Full(a) => IntOnly(a); Empty => a ? 1 : 0; };".BootArmCallDiagnostic == "";
+}

@@ -11,20 +11,8 @@ library BootArmValues
         {
             var owner = tree.BootProductDeclaration(tree.BootCaseName(subject.Value), calls);
             if (owner < 0) return "";
-            var cases = tree.BootMembers(tree.BootChildrenOf(owner));
-            var tag = tree.BootFindCase(cases, 0, cases.Count, tree.BootCaseName(arm.Value));
-            if (tag < 0) return "";
-            var fields = tree.BootChildrenOf(tag);
-            if (fields.Count != tree.BootBinderCount(arm.Value)) return "";
-            var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
-            foreach (var i in fields.Count.Range)
-            {
-                if (TokenIndex(first.Value + 2 * i).TokenIn(tree).Text == name)
-                {
-                    var field = tree.BootFieldArgument(NodeIndex(owner), subject, NodeIndex(fields.At(i) - 1));
-                    return field < 0 ? "" : tree.BootDeclaredSimpleType(field);
-                }
-            }
+            var field = tree.BootPayloadField(NodeIndex(owner), subject, arm, name);
+            return field < 0 ? "" : tree.BootDeclaredSimpleType(field);
         }
         return tree.BootSubject(tree.BootSumIds, value.Value, value.Value);
     }
@@ -43,6 +31,18 @@ library BootArmValues
             var yes = tree.BootArmOperand(subject, arm, NodeIndex(tree.Nodes.At(body.Value - 1).First - 1), calls);
             var no = tree.BootArmOperand(subject, arm, NodeIndex(body.Value - 1), calls);
             return Result.Ok(yes == no ? yes : "");
+        }
+        if (node.Kind == "Member" && tree.Nodes.At(body.Value - 1).Kind == "Name"
+            && tree.BootArmBinds(arm, tree.BootCaseName(body.Value - 1)))
+        {
+            var receiver = body.Value - 1;
+            if (tree.BootValueType(receiver, calls).BootOwnerScalar || tree.BootRigidPayload(NodeIndex(receiver)) != "")
+            {
+                var empty = new List<Integer>().Freeze();
+                var problem = tree.BootResolveCall(body.Value, [body.Value], receiver, tree.BootSumName(body.Value),
+                    false, calls, empty, empty).ErrorOr(SyntaxProblem("", "", 0, 0));
+                if (problem.Expected != "") return Result.Err(problem);
+            }
         }
         if (!node.BootIsOperator) return Result.Ok(tree.BootArmOperand(subject, arm, body, calls));
         var ids = tree.BootChildrenOf(body.Value);

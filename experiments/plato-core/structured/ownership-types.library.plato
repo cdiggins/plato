@@ -11,23 +11,9 @@ library BootOwnershipTypes
         if (tree.Nodes.At(arg).Kind == "Literal") return arg;
         if (tree.Nodes.At(arg).Kind == "New") return BootChildrenOf(tree, arg).At(0);
         if (tree.Nodes.At(arg).Kind != "Name") return -1;
-        var name = BootCaseName(tree, arg);
-        // Completed sibling subtrees are skipped, including nested blocks
-        // whose locals are no longer visible at the use.
-        var i = arg - 1;
-        while (i >= 0)
-        {
-            var node = tree.Nodes.At(i);
-            var kind = node.Kind;
-            if (kind == "Method" || kind == "Library" || kind == "Type") return -1;
-            if (kind == "Parameter" && BootCaseName(tree, i) == name) return i - 1;
-            if ((kind == "TypedLocal" || kind == "ForInit") && BootBuilderName(tree, i) == name)
-                return tree.Nodes.At(i - 1).First - 1;
-            if (kind == "Local" && BootSumName(tree, i) == name)
-                return BootOwnerArgumentType(tree, i - 1);
-            i = node.First - 1;
-        }
-        return -1;
+        var source = tree.BootValueBinding(arg);
+        if (source < 0 || tree.Nodes.At(source).Kind == "TypeRef") return source;
+        return tree.BootOwnerArgumentType(source);
     }
 
     BootOwnerTypeName(tree: SyntaxTree, id: Integer): String

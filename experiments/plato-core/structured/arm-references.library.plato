@@ -1,0 +1,70 @@
+type BootArmBinding = OutsideArm | HiddenByArm | BoundInArm(Reference: NodeIndex);
+
+library BootArmReferences
+{
+    // Use the sum's parameter order rather than the pattern's binder order.
+    BootPayloadField(tree: SyntaxTree, owner: NodeIndex, subject: NodeIndex, arm: NodeIndex, name: String): Integer
+    {
+        var cases = tree.BootMembers(tree.BootChildrenOf(owner.Value));
+        var tag = tree.BootFindCase(cases, 0, cases.Count, tree.BootCaseName(arm.Value));
+        if (tag < 0) return -1;
+        var fields = tree.BootChildrenOf(tag);
+        if (fields.Count != tree.BootBinderCount(arm.Value)) return -1;
+        var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
+        foreach (var i in fields.Count.Range)
+        {
+            if (TokenIndex(first.Value + 2 * i).TokenIn(tree).Text == name)
+            {
+                return tree.BootFieldArgument(owner, subject, NodeIndex(fields.At(i) - 1));
+            }
+        }
+        return -1;
+    }
+
+    // The first arm follows the subject. Later arms follow another arm.
+    // Scan forward only at that boundary. An absent binding continues the
+    // outward lookup, while an unresolved payload hides outer declarations.
+    BootPayloadBinding(tree: SyntaxTree, previous: NodeIndex, use: NodeIndex, name: String): BootArmBinding
+    {
+        var i = use.Value + 1;
+        while (i < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.First <= previous.Value || node.Kind == "Method") return BootArmBinding.OutsideArm;
+            if (node.First <= use.Value && node.Kind == "Lambda" && tree.BootLambdaBinds(NodeIndex(i), name)) return BootArmBinding.HiddenByArm;
+            if (node.Kind == "Arm" && node.First == previous.Value + 1)
+            {
+                if (!tree.BootArmBinds(NodeIndex(i), name)) return BootArmBinding.OutsideArm;
+                var subject = previous.Value;
+                while (tree.Nodes.At(subject).Kind == "Arm") subject = tree.Nodes.At(subject).First - 1;
+                var source = tree.BootValueReference(subject);
+                if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return BootArmBinding.HiddenByArm;
+                var owner = tree.BootSumId(tree.BootSumIds, tree.BootCaseName(source));
+                if (owner < 0) return BootArmBinding.HiddenByArm;
+                var field = tree.BootPayloadField(NodeIndex(owner), NodeIndex(source), NodeIndex(i), name);
+                return field < 0 ? BootArmBinding.HiddenByArm : BootArmBinding.BoundInArm(NodeIndex(field));
+            }
+            i = i + 1;
+        }
+        return BootArmBinding.OutsideArm;
+    }
+
+    // An uninstantiated parameter of the enclosing function is rigid.
+    // Unlike an unresolved expression it cannot become a concrete scalar.
+    BootRigidPayload(tree: SyntaxTree, argument: NodeIndex): String
+    {
+        var value = tree.BootUngroup(NodeIndex(argument.NodeIn(tree).Kind == "NamedArgument" ? argument.Value - 1 : argument.Value));
+        if (value.NodeIn(tree).Kind != "Name") return "";
+        var field = tree.BootValueBinding(value.Value);
+        if (field < 0 || tree.Nodes.At(field).Kind != "TypeRef" || tree.BootCaseName(field) != "$") return "";
+        var i = value.Value + 1;
+        while (i < tree.Nodes.Count && tree.Nodes.At(i).Kind != "Method")
+        {
+            var node = tree.Nodes.At(i);
+            if (node.First <= value.Value && tree.BootScopeBinds(NodeIndex(i), value))
+                return node.Kind == "Arm" ? tree.BootResultParameter(NodeIndex(field)) : "";
+            i = i + 1;
+        }
+        return "";
+    }
+}
