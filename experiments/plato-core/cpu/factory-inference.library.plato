@@ -19,8 +19,7 @@ library CpuFactoryInference
         return CpuScope(scope.Children, extended, scope.Values, scope.Inlining, scope.Locals, scope.Writes, scope.Bindings);
     }
 
-    // Bind each direct type parameter once. The declaration, not the
-    // payload order, determines the positions in the instantiated sum.
+    // The declaration determines the positions in the instantiated sum.
     CpuInferFactory(tree: SyntaxTree, record: CpuRecord, label: String, ids: Array<Integer>, scope: CpuScope): CpuOperand
     {
         var invalid = CpuLeaf("", "");
@@ -35,8 +34,7 @@ library CpuFactoryInference
                     var field = tag.Fields.At(i);
                     var value = tree.CpuExpression(NodeIndex(ids.At(i + 1)), scope);
                     if (value.Kind == "") return invalid;
-                    if (record.Parameters.CpuVariableIndex(field.TypeName) >= 0)
-                        bindings = bindings.CpuBindVariable(field.TypeName, value.Kind);
+                    bindings = scope.Methods.Receivers.CpuBindField(record.Parameters, field, value.Kind, bindings);
                     if (!bindings.Valid) return invalid;
                     values = values.Add(value);
                 }
@@ -55,9 +53,6 @@ library CpuFactoryInference
                 var spelling = record.CpuInstanceName(names.Freeze());
                 if (instance == "" || spelling == "") return invalid;
                 var items = values.Freeze();
-                foreach (var i in items.Count.Range)
-                    if (tag.Fields.At(i).CpuSubstitute(record.Parameters, args).CpuStoredKind != items.At(i).Kind)
-                        return invalid;
                 var inferred = new List<CpuRecord>();
                 if (scope.Methods.Receivers.CpuGroup(instance) < 0)
                     inferred = inferred.Add(record.CpuSpecialize(instance, args));

@@ -1,0 +1,20 @@
+library CpuBoxedFactoryLaws
+{
+    CpuCanInferBox(signature: String): Boolean
+    {
+        var source = ["primitive Boolean {} primitive Integer {} type Box<T> { Item:T; } ",
+            "type Other<T> { Item:T; } type Choice<T> = Empty | Accept(X:Box<T>, Y:T); ",
+            "library L { F(", signature, "):Integer { var x = Choice.Accept(p,n); ",
+            "return match(x) { Empty => 0; Accept(v,w) => v.Item; }; } }"].CoreCppJoin;
+        return source.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+
+    Law_CpuFactoryAppliedParameter(): Boolean
+        => "p:Box<Integer>, n:Integer".CpuCanInferBox;
+
+    Law_CpuFactoryRepeatedAppliedParameter(): Boolean
+        => !"p:Box<Integer>, n:Boolean".CpuCanInferBox;
+
+    Law_CpuFactoryNominalPayload(): Boolean
+        => !"p:Other<Integer>, n:Integer".CpuCanInferBox;
+}

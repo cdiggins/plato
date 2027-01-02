@@ -336,6 +336,7 @@ def check_writer(writer, build, cli, fixtures=()):
                          " && Nested(Width(Size{}, 2)) == 4 && Apply(Limits(Size{}, 3, 4)) == 8"
                          " && Convert(Width(Size{}, 2)) == Maybe<int32_t>::make_Some(3)"
                          " && Convert(Empty(Size{})) == Maybe<int32_t>::make_None()"),
+        "boxed-factories": ("Read(Box<int32_t>{4}) == 4 && Nested(Box<int32_t>{6}) == 6 && Deep(Pair<bool, Box<int32_t>>{false, Box<int32_t>{8}}) == 8"),
         "inferred-sums": ("Read(3) == 3 && Pick(4) && Last(8) == 7"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),

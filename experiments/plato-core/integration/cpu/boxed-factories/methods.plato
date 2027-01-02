@@ -1,0 +1,12 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item: T; }
+type Pair<A,B> { First:A; Second:B; }
+type Packet<T> = Absent | Stored(Payload: Box<T>);
+type Wrap<A,B> = Missing | Combine(Data: Pair<B,Box<A>>);
+library Measures
+{
+    Read(p: Box<Integer>): Integer { var x = Packet.Stored(p); return match (x) { Absent => 0; Stored(v) => v.Item; }; }
+    Deep(p: Pair<Boolean,Box<Integer>>): Integer { var x = Wrap.Combine(p); return match (x) { Missing => 0; Combine(v) => v.Second.Item; }; }
+    Nested(p: Box<Integer>): Integer { var x = Packet.Stored(p); var y = Packet.Stored(p); return match(x) { Absent => match(y) { Absent => 0; Stored(a) => a.Item; }; Stored(v) => match(y) { Absent => v.Item; Stored(w) => w.Item; }; }; }
+}

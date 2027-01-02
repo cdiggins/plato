@@ -1,0 +1,53 @@
+library CpuFieldBindings
+{
+    CpuBindAtom(bindings: CpuBindings, parameters: Array<String>, formal: String, actual: String): CpuBindings
+    {
+        if (parameters.CpuVariableIndex(formal) >= 0) return bindings.CpuBindVariable(formal, actual);
+        return formal == actual ? bindings : bindings.CpuFailedBinding;
+    }
+
+    // Traverse the field pattern backwards, matching each constructor
+    // against the indexed layout of the supplied argument. Push its
+    // arguments in declaration order so the rightmost term is next.
+    CpuBindField(receivers: CpuReceivers, parameters: Array<String>, field: CpuField, actual: String,
+        initial: CpuBindings): CpuBindings
+    {
+        var terms = field.Arguments;
+        if (terms.Count == 0) return initial.CpuBindAtom(parameters, field.TypeName, actual);
+        var pending = new Buffer<String>(terms.Count);
+        var depth = 0;
+        var bindings = initial;
+        var i = terms.Count;
+        while (i >= 0)
+        {
+            var term = i == terms.Count ? CpuTypeTerm(field.TypeName, -1) : terms.At(i);
+            var kind = actual;
+            if (i < terms.Count)
+            {
+                if (depth == 0) return initial.CpuFailedBinding;
+                depth = depth - 1;
+                kind = pending.At(depth);
+            }
+            if (term.Arity == 0)
+            {
+                bindings = bindings.CpuBindAtom(parameters, term.Name, kind);
+                if (!bindings.Valid) return bindings;
+            }
+            else
+            {
+                var slot = receivers.CpuGroup(kind);
+                if (slot < 0) return initial.CpuFailedBinding;
+                var record = receivers.Groups.At(slot);
+                if (record.Constructor != term.Name || depth + record.Arguments.Count > i
+                    || (term.Arity > 0 && record.Arguments.Count != term.Arity)) return initial.CpuFailedBinding;
+                foreach (var arg in record.Arguments)
+                {
+                    pending = pending.Set(depth, arg);
+                    depth = depth + 1;
+                }
+            }
+            i = i - 1;
+        }
+        return depth == 0 ? bindings : initial.CpuFailedBinding;
+    }
+}
