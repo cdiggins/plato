@@ -151,7 +151,7 @@ def time_writer(writer, folder, trials):
     return ratios
 
 
-def check_writer(writer, build, cli):
+def check_writer(writer, build, cli, fixtures=()):
     # Use the same modules as the native writer. Foundation already includes
     # the ASCII, UTF-8 and decimal helpers and the CLI reads whole folders.
     modules = build / "writer-sources"
@@ -363,7 +363,13 @@ def check_writer(writer, build, cli):
                    " && ReadLetter(Letter{u'A'}) == u'A' && ReadText(Label{}).size() == 0"),
         "shadow": 'Read(Data{String(u"hi", 2), String()}).size() == 2',
     }
+    selected = set(fixtures)
+    unknown = selected.difference(tests)
+    if unknown:
+        raise ValueError(f"Unknown CPU fixtures: {', '.join(sorted(unknown))}")
     for label, expression in tests.items():
+        if selected and label not in selected:
+            continue
         inputs = HERE / "integration/cpu" / label
         actual = build / label
         expected = build / (label + "-shipping")
@@ -545,9 +551,13 @@ if __name__ == "__main__":
     parser.add_argument("inputs", nargs="*", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--cli", type=Path, default=CLI)
+    parser.add_argument("--fixture", action="append", default=[],
+                        help="Select a native example by directory name. Repeat to select several.")
     parser.add_argument("--trials", type=int, help="Compare paired warm CPU workloads with shipping C#")
     parser.add_argument("--minimum-speedup", type=float, help="Require this speedup on each timed workload")
     args = parser.parse_args()
+    if args.fixture and (args.inputs or args.trials is not None):
+        parser.error("--fixture only selects comparison examples")
     if args.minimum_speedup is not None and (
             not args.trials or not math.isfinite(args.minimum_speedup) or args.minimum_speedup <= 0):
         parser.error("--minimum-speedup needs a positive finite value and --trials")
@@ -571,5 +581,5 @@ if __name__ == "__main__":
                 sys.stderr.buffer.write(errors)
                 raise SystemExit(1)
         else:
-            check_writer(writer, folder, args.cli)
+            check_writer(writer, folder, args.cli, args.fixture)
             check_diagnostics(bootstrap, writer, folder)

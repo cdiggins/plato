@@ -180,6 +180,11 @@ python experiments/plato-core/cpu.py .temp/parser
 python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integration/cpu/pair/pair.plato --out .temp/pair
 ```
 
+For a focused comparison, add `--fixture early-return --fixture modules`
+to the first command. Fixture names are directories under
+[integration/cpu](integration/cpu/). The differential laws, rejection
+checks and diagnostic comparisons still run.
+
 The CPU writer shares the bootstrap's closed-program name resolution,
 builder ownership checks and method value checks. It refuses to publish files when these checks
 fail or when it cannot lower a body. On rejection the command reruns
