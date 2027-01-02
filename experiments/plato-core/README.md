@@ -103,8 +103,9 @@ own source, the parser and a diagnostic in a second input file byte for
 byte. The checked compiler and the initial seed still require the CLI.
 
 Use `bootstrap.exe --closed file.plato [more.plato ...]` when the inputs
-include all callable declarations. This also checks direct calls and
-member reads in expression bodies for unknown targets. The native
+include all callable declarations. This also checks direct calls,
+member reads and nested names in expression bodies. Block returns
+respect local declarations and loop bindings. The native
 diagnostics omit build-specific CLR stack frames. Use `--structured` for
 fragments that depend on external functions.
 
@@ -146,7 +147,11 @@ Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
-and intrinsic calls. See [the executable examples](integration/cpu/) for
+and intrinsic calls. Calls to user methods support exact parameter
+types, named arguments and receiver syntax. Expansion follows the
+shipping inliner's pass limit and keeps recursive calls. The syntax
+size limit for callees approximates the shipping typed body limit.
+See [the executable examples](integration/cpu/) for
 the supported forms. The writer orders records by field dependencies,
 rejects circular layouts, groups methods by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).

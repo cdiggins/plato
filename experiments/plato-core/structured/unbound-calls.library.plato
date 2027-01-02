@@ -11,7 +11,7 @@ library BootCallResolution
     BootCallTarget(tree: SyntaxTree, body: NodeIndex): NodeIndex
         => body.NodeIn(tree).Kind == "Call" ? NodeIndex(tree.BootChildrenOf(body.Value).At(0)) : body;
 
-    BootUnboundProblems(tree: SyntaxTree, body: NodeIndex): Array<SyntaxProblem>
+    BootUnboundProblems(tree: SyntaxTree, body: NodeIndex, methodBody: NodeIndex): Array<SyntaxProblem>
     {
         var token = tree.BootCallToken(tree.BootCallTarget(body)).TokenIn(tree);
         var name = token.Text;
@@ -25,14 +25,16 @@ library BootCallResolution
             // Preserve the shipping diagnostic without inventing CLR stack frames.
             errors = errors.Add(span.ProblemAt(CoreCppJoin(["Exception occurred System.Exception: ", text]), name));
         }
-        return errors.Add(span.ProblemAt("Unexpected missing body", name)).Freeze();
+        if (tree.BootUngroup(methodBody).Value == body.Value)
+            errors = errors.Add(span.ProblemAt("Unexpected missing body", name));
+        return errors.Freeze();
     }
 
     BootUnboundCall(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>, calls: Array<Integer>,
         factories: Array<Integer>): Boolean
     {
         var kind = body.NodeIn(tree).Kind;
-        if ((kind != "Member" && kind != "Call")) return false;
+        if (kind != "Member" && kind != "Call") return false;
         var target = tree.BootCallTarget(body);
         var node = target.NodeIn(tree);
         if (node.Kind != "Member" && node.Kind != "Name") return false;
@@ -42,15 +44,6 @@ library BootCallResolution
         foreach (Integer root in roots)
             if (tree.BootSumName(root) == name) return false;
         // A function-valued parameter can also be applied in receiver form.
-        var i = node.First - 1;
-        while (i >= 0)
-        {
-            var prev = NodeIndex(i).NodeIn(tree);
-            if (prev.Kind != "Parameter" && prev.Kind != "TypeRef") return true;
-            if (prev.Kind == "Parameter" && tree.BootCaseName(i) == name) return false;
-            i = prev.First - 1;
-        }
-        return true;
+        return tree.BootValueBindingNamed(node.First, name) < 0;
     }
-
 }

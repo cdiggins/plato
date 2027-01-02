@@ -330,7 +330,7 @@ def check_closed_calls(cli, bootstrap):
     expected = [line for line in reference.stderr.splitlines()
                 if not line.startswith(b"   at Ara3D.Geometry.Compiler.Symbols.SymbolFactory.")]
     if (reference.returncode != 1 or native.returncode != 1 or native.stdout
-            or sum(b"Could not find symbol" in line for line in expected) != 3
+            or sum(b"Could not find symbol" in line for line in expected) != 7
             or native.stderr.splitlines() != expected):
         raise RuntimeError(f"Closed calls: expected {expected!r}, got {native.stderr!r}")
     print("Unknown call messages matched the shipping CLI excluding CLR stack frames")

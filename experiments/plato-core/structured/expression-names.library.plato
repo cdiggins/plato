@@ -1,0 +1,50 @@
+library BootNestedResolution
+{
+    // Parentheses around a single expression do not change which node
+    // the resolver treats as the method body. Tuple groups do.
+    BootUngroup(tree: SyntaxTree, body: NodeIndex): NodeIndex
+    {
+        var id = body;
+        while (id.NodeIn(tree).Kind == "Group" && id.NodeIn(tree).First < id.Value
+            && NodeIndex(id.Value - 1).NodeIn(tree).First == id.NodeIn(tree).First)
+            id = NodeIndex(id.Value - 1);
+        return id;
+    }
+
+    // Scan backwards so a nested binding scope can be skipped in one
+    // step. Restore postorder because arguments resolve before callees.
+    BootExpressionNames(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>,
+        calls: Array<Integer>, factories: Array<Integer>): Array<NodeIndex>
+    {
+        var pending = new List<NodeIndex>();
+        var node = body.NodeIn(tree);
+        if (node.Kind == "Block" || node.Kind == "Lambda" || node.Kind == "Match" || node.Kind == "TypeRef")
+            return pending.Freeze();
+        var i = body.Value - 1;
+        while (i >= node.First)
+        {
+            var id = NodeIndex(i);
+            var item = id.NodeIn(tree);
+            if (item.Kind == "Lambda" || item.Kind == "Match" || item.Kind == "TypeRef")
+                i = item.First;
+            else if (item.Kind == "Name")
+            {
+                // The enclosing Call resolves its own target after its arguments.
+                if (item.AnchorToken.FollowingToken.TokenIn(tree).Text != "("
+                    && !tree.BootBoundReturn(id, roots, calls, factories))
+                    pending = pending.Add(id);
+            }
+            else if (item.Kind == "Call" && tree.BootUnboundCall(id, roots, calls, factories))
+                pending = pending.Add(id);
+            i = i - 1;
+        }
+        var missing = new List<NodeIndex>();
+        i = pending.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            missing = missing.Add(pending.At(i));
+        }
+        return missing.Freeze();
+    }
+}

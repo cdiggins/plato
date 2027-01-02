@@ -106,11 +106,23 @@ library BootTypeResolution
                                 var end = fields.Count;
                                 if (tree.Nodes.At(id - 1).Kind != "TypeRef")
                                 {
-                                    issues = issues.AddRange(tree.BootBodyTypeProblems(roots, slots, id - 1));
-                                    if (next < missing.Count && missing.At(next).Value < id)
+                                    // Body type and return errors share a single source order.
+                                    var types = tree.BootBodyTypeProblems(roots, slots, id - 1);
+                                    var t = 0;
+                                    while (next < missing.Count && missing.At(next).Value < id)
                                     {
-                                        issues = issues.AddRange(tree.BootUnboundProblems(missing.At(next)));
+                                        while (t < types.Count && types.At(t).Start < missing.At(next).NodeIn(tree).Start)
+                                        {
+                                            issues = issues.Add(types.At(t));
+                                            t = t + 1;
+                                        }
+                                        issues = issues.AddRange(tree.BootUnboundProblems(missing.At(next), NodeIndex(id - 1)));
                                         next = next + 1;
+                                    }
+                                    while (t < types.Count)
+                                    {
+                                        issues = issues.Add(types.At(t));
+                                        t = t + 1;
                                     }
                                     end = end - 1;
                                 }

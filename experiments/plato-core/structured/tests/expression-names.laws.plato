@@ -1,0 +1,33 @@
+library BootNestedNameLaws
+{
+    BootNestedNames(source: String, closed: Boolean): String
+    {
+        var text = ["library N { Pair(a: Integer, b: Integer): Integer => a + b; F(x: Integer): Integer => ", source, "; }"].CoreCppJoin;
+        var tree = text.ToBytes.ParseSource;
+        if (tree.Problems.Count != 0) return "parse";
+        var issues = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), closed);
+        var result = new List<String>();
+        foreach (var issue in issues) result = result.Add(issue.Found).Add(" ");
+        return result.Freeze().CoreCppJoin;
+    }
+
+    Law_CoreBootUnboundNestedArithmetic(): Boolean
+        => "x + y + y * (-z)".BootNestedNames(true) == "y y z ";
+
+    Law_CoreBootUnboundNestedArguments(): Boolean
+        => "Pair(b: z, a: x + y)".BootNestedNames(true) == "z y "
+            && "y.Pair(z)".BootNestedNames(true) == "y z ";
+
+    Law_CoreBootUnboundNestedCallee(): Boolean
+        => "x + Mystery(y)".BootNestedNames(true) == "y Mystery Mystery Mystery "
+            && "Mystery(y)".BootNestedNames(true) == "y Mystery Mystery Mystery Mystery ";
+
+    Law_CoreBootUnboundNestedGroups(): Boolean
+        => "(((y)))".BootNestedNames(true) == "y y "
+            && "(x + ((y)))".BootNestedNames(true) == "y ";
+
+    Law_CoreBootUnboundNestedScope(): Boolean
+        => "Pair(x, n => n + x)".BootNestedNames(true) == ""
+            && "Pair(x, match (x) { Node(n) => n; })".BootNestedNames(true) == ""
+            && "x + external".BootNestedNames(false) == "";
+}

@@ -29,8 +29,68 @@ library BootReturnResolution
         return false;
     }
 
+    BootMissingReturn(tree: SyntaxTree, id: NodeIndex, roots: Array<Integer>, calls: Array<Integer>,
+        factories: Array<Integer>, closed: Boolean): Boolean
+        => (id.NodeIn(tree).Kind == "Name" && !tree.BootBoundReturn(id, roots, calls, factories))
+            || (closed && tree.BootUnboundCall(id, roots, calls, factories));
+
+    // A foreach binding lives on its enclosing loop, not on a preceding
+    // declaration. Only unresolved names need this extra scope check.
+    BootLoopBinding(tree: SyntaxTree, value: NodeIndex, body: NodeIndex): Boolean
+    {
+        var target = tree.BootCallTarget(value);
+        var name = tree.BootCallToken(target).TokenIn(tree).Text;
+        var i = value.Value + 1;
+        while (i < body.Value)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "ForEach" && node.First <= value.Value)
+            {
+                var elementType = NodeIndex(tree.BootChildrenOf(i).At(0)).NodeIn(tree);
+                var token = elementType.Anchor + 1;
+                while (tree.Tokens.At(token).Start < elementType.End) token = token + 1;
+                if (tree.Tokens.At(token).Text == name) return true;
+            }
+            i = i + 1;
+        }
+        return false;
+    }
+
+    // Walk backwards over statements, skipping whole expression subtrees.
+    // In particular a lambda's returns belong to its own parameter scope.
+    BootBlockReturns(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>, calls: Array<Integer>,
+        factories: Array<Integer>, closed: Boolean): Array<NodeIndex>
+    {
+        var missing = new List<NodeIndex>();
+        var i = body.Value - 1;
+        while (i >= body.NodeIn(tree).First)
+        {
+            var node = tree.Nodes.At(i);
+            var kind = node.Kind;
+            if (kind == "Return" && node.First < i)
+            {
+                var value = tree.BootUngroup(NodeIndex(i - 1));
+                if (tree.BootMissingReturn(value, roots, calls, factories, closed) && !tree.BootLoopBinding(value, body))
+                    missing = missing.Add(value);
+                if (closed && value.NodeIn(tree).First < value.Value)
+                {
+                    var names = tree.BootExpressionNames(value, roots, calls, factories);
+                    var n = names.Count;
+                    while (n > 0)
+                    {
+                        n = n - 1;
+                        if (!tree.BootLoopBinding(names.At(n), body)) missing = missing.Add(names.At(n));
+                    }
+                }
+            }
+            if (kind == "Block" || kind == "If" || kind == "While" || kind == "DoWhile"
+                || kind == "For" || kind == "ForEach") i = i - 1;
+            else i = node.First - 1;
+        }
+        return missing.Freeze();
+    }
+
     // Open fragments may call external functions. A closed program supplies all declarations.
-    // Block returns and nested expressions have different scopes and errors.
     BootUnboundReturns(tree: SyntaxTree, roots: Array<Integer>, calls: Array<Integer>, factories: Array<Integer>, closed: Boolean): Array<NodeIndex>
     {
         var missing = new List<NodeIndex>();
@@ -42,13 +102,23 @@ library BootReturnResolution
                 {
                     if (NodeIndex(method).NodeIn(tree).Kind == "Method")
                     {
-                        var id = NodeIndex(method - 1);
-                        while (id.NodeIn(tree).Kind == "Group" && id.NodeIn(tree).First < id.Value
-                            && NodeIndex(id.Value - 1).NodeIn(tree).First == id.NodeIn(tree).First)
-                            id = NodeIndex(id.Value - 1);
-                        if ((id.NodeIn(tree).Kind == "Name" && !tree.BootBoundReturn(id, roots, calls, factories))
-                            || (closed && tree.BootUnboundCall(id, roots, calls, factories)))
-                            missing = missing.Add(id);
+                        var id = tree.BootUngroup(NodeIndex(method - 1));
+                        if (id.NodeIn(tree).Kind == "Block")
+                        {
+                            var reverse = tree.BootBlockReturns(id, roots, calls, factories, closed);
+                            var n = reverse.Count;
+                            while (n > 0)
+                            {
+                                n = n - 1;
+                                missing = missing.Add(reverse.At(n));
+                            }
+                        }
+                        else
+                        {
+                            if (closed && id.NodeIn(tree).First < id.Value)
+                                missing = missing.AddRange(tree.BootExpressionNames(id, roots, calls, factories));
+                            if (tree.BootMissingReturn(id, roots, calls, factories, closed)) missing = missing.Add(id);
+                        }
                     }
                 }
             }

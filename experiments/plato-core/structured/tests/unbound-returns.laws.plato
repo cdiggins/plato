@@ -40,5 +40,52 @@ library BootReturnResolutionLaws
             "H(f: Function1<Integer, Integer>, x: Integer): Integer => f(x); } type Pair { X: Integer; }"]);
         return text.ToBytes.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "";
     }
-}
 
+    Law_CoreBootBlockScope(): Boolean
+        => CoreCppJoin(["library A { F(x: Integer): Integer { if (true) { var x = 1; return x; } return x; } ",
+            "G(): Integer { if (true) { Integer local = 2; return local; } return local; } ",
+            "H(): Integer { if (false) return later; var later = 1; return later; } }"]).BootMissingReturns == "local later ";
+
+    Law_CoreBootBlockLoops(): Boolean
+        => CoreCppJoin(["library A { F(xs: Array<Integer>): Integer { foreach (var item in xs) { return item; } return item; } ",
+            "G(): Integer { for (var i = 0; i < 1; i = i + 1) return i; return i; } ",
+            "H(xs: Array<Array<Integer>>): Array<Integer> { foreach (Array<Integer> row in xs) return row; return row; } }"])
+            .BootMissingReturns == "item i row ";
+
+    Law_CoreBootBlockCallbacks(): Boolean
+    {
+        var text = CoreCppJoin(["library A { F(x: Integer, f: Function1<Integer, Integer>): Integer { var z = x; return z.f; } ",
+            "G(x: Integer, f: Function1<Integer, Integer>): Integer { var g = f; return x.g; } }"]);
+        var tree = text.ToBytes.ParseSource;
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        return tree.Problems.Count == 0 && tree.BootUnboundReturns(roots, tree.BootCallIndex,
+            tree.BootCaseIndex(tree.BootSumIds), true).Count == 0;
+    }
+
+    Law_CoreBootBlockReplay(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var text = CoreCppJoin(["library A { F(): Integer {", nl, "if (true) return ((FirstLost));", nl,
+            "BadType x = 1; return SecondLost; }", nl, "G(): Integer => ThirdLost; }"]);
+        var source = text.ToBytes;
+        var issue = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return issue.Found == "FirstLost"
+            && source.BootFileDiagnostic("test.plato".ToBytes, 0, source.Count, issue).ToText == CoreCppJoin([
+                "Halted after 5 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+                "RESOLVE test.plato:2: Could not find symbol FirstLost", nl,
+                "RESOLVE test.plato:3: Could not find type BadType", nl,
+                "RESOLVE test.plato:3: Could not find symbol SecondLost", nl,
+                "RESOLVE test.plato:4: Could not find symbol ThirdLost", nl,
+                "RESOLVE test.plato:4: Unexpected missing body", nl,
+                "Compilation was not completed", nl]);
+    }
+
+    Law_CoreBootBlockNestedNames(): Boolean
+    {
+        var text = "library A { F(xs: Array<Integer>): Integer { foreach (var i in xs) return i + lost; return i; } }";
+        var tree = text.ToBytes.ParseSource;
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var issues = tree.BootResolutionProblems(roots, true);
+        return tree.Problems.Count == 0 && issues.Count == 2 && issues.At(0).Found == "lost" && issues.At(1).Found == "i";
+    }
+}

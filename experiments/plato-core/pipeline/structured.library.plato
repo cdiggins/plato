@@ -107,7 +107,7 @@ library BootProgram
         var factories = BootCaseIndex(tree, sums);
         var missing = tree.BootUnboundReturns(roots, calls, factories, closed);
         if (missing.Count > 0)
-            {
+        {
             var body = missing.At(0);
             var token = tree.BootCallToken(tree.BootCallTarget(body)).TokenIn(tree);
             return Result.Err(token.ByteSpan.ProblemAt(closed ? "declared symbol" : "declared value", token.Text));
