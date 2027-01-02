@@ -146,6 +146,9 @@ library BootValueChecks
             {
                 var cases = tree.BootCaseValues(NodeIndex(method), NodeIndex(a), NodeIndex(b), NodeIndex(origin), convert, calls);
                 if (cases.Count > 0) return cases;
+                var site = BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert);
+                var refined = tree.BootRefinedIssues(site, NodeIndex(a), NodeIndex(b), calls);
+                if (refined.Count > 0) return refined;
             }
             // Concrete tuple equalities report every failed component.
             if (!convert && a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"

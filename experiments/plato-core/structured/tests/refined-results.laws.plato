@@ -1,0 +1,39 @@
+library BootRefinedResultLaws
+{
+    BootRefinedExample(body: String): String
+    {
+        var source = ["interface Blendable {} type Number implements Blendable {} type Text {} ",
+            "type Label implements Blendable {} type Row<T> { Item: T; } library L { ",
+            "Ends(a: Blendable, b: Blendable): Row<Blendable> => new Row<Blendable>(a); ",
+            "Twice(a: Blendable, b: Blendable): Row<Row<Blendable>> => new Row<Row<Blendable>>(Ends(a,b)); ",
+            body, " }"].CoreCppJoin.ToBytes;
+        var error = source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return error.Expected == "" ? "" : source.BootFileDiagnostic("row.plato".ToBytes, 0, source.Count, error).ToText;
+    }
+
+    Law_CoreBootDeclaredNestedInterfaces(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["Good(n: Number): Row<Number> => Ends(n,n);", nl,
+            "Bad(n: Number): Row<Text> => Ends(n,n);", nl,
+            "Deep(n: Number): Row<Row<Text>> => Twice(n,n);", nl,
+            "Local(n: Number): Number { Row<Text> v = n.Ends(n); return n; }", nl,
+            "Field(n: Number): Text => Ends(b: n, a: n).Item;"].CoreCppJoin;
+        return methods.BootRefinedExample == ["row.plato:2: CHK101 in L.Bad: Cannot unify 'Number' with 'Text'", nl,
+            "row.plato:3: CHK101 in L.Deep: Cannot unify 'Number' with 'Text'", nl,
+            "row.plato:4: CHK101 in L.Local: Cannot unify 'Text' with 'Number'", nl,
+            "row.plato:5: CHK101 in L.Field: Cannot unify 'Number' with 'Text'", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootDeclaredInterfaceArguments(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var methods = ["Two(a: Text): Row<Number> => Ends(a,a);", nl,
+            "One(a: Number, b: Text): Row<Number> => Ends(a,b);", nl,
+            "Last(a: Number, b: Label): Row<Label> => Ends(a,b);", nl,
+            "First(a: Number, b: Label): Row<Number> => Ends(a,b);"].CoreCppJoin;
+        return methods.BootRefinedExample == ["row.plato:1: CHK201 in L.Two: No overload of 'Ends' matches argument types (Text, Text)", nl,
+            "row.plato:2: CHK201 in L.One: No overload of 'Ends' matches argument types (Number, Text)", nl,
+            "row.plato:4: CHK101 in L.First: Cannot unify 'Label' with 'Number'", nl].CoreCppJoin;
+    }
+}

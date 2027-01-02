@@ -150,7 +150,8 @@ library BootCallChecks
                     if (candidate.Count > 0)
                     {
                         shape = true;
-                        if (BootArgumentsFit(tree, fields, candidate, named ? -1 : receiver, slots, names))
+                        if (BootArgumentsFit(tree, fields, candidate, named ? -1 : receiver, slots, names)
+                            && (concepts.Count == 0 || tree.BootInterfaceArgumentsFit(fields, candidate, named ? -1 : receiver, slots, concepts)))
                         {
                             if (matches == 0)
                             {

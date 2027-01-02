@@ -1,0 +1,121 @@
+// A bare interface parameter binds every occurrence of that interface
+// in the result, even as an argument of a nested product.
+library BootRefinedResults
+{
+    // Direct membership needs only the type header. Consult the concept
+    // closure for inherited interfaces when the header names another type.
+    BootInterfaceArgumentsFit(tree: SyntaxTree, fields: Array<Integer>, ids: Array<Integer>, receiver: Integer,
+        calls: Array<Integer>, concepts: Array<Integer>): Boolean
+    {
+        foreach (var i in tree.BootResultIndex(fields).Range)
+        {
+            var formal = tree.BootDeclaredSimpleType(fields.At(i) - 1);
+            if (formal != "" && !formal.BootOwnerScalar && tree.BootInterfaceResult(formal, calls))
+            {
+                var value = tree.BootValueType(ids.BootArgumentAt(receiver, i), calls);
+                var owner = tree.BootProductDeclaration(value, calls);
+                if (owner >= 0 && tree.BootTypeArity(tree.Nodes.At(owner).Anchor + 2) == 0)
+                {
+                    var header = tree.BootChildrenOf(owner);
+                    var count = tree.BootHeaderCount(header);
+                    if (count == 0) return false;
+                    var direct = false;
+                    foreach (var j in count.Range)
+                        if (tree.BootCaseName(header.At(j)) == formal) direct = true;
+                    if (!direct)
+                    {
+                        var index = concepts.Count == 0 ? tree.BootConcepts : concepts;
+                        if (tree.BootBoundInstance(index, owner, new List<String>().Freeze(), formal, 0) == "") return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    // Do not select between competing overloads or a shadowing local.
+    BootRefinedMethod(tree: SyntaxTree, ids: Array<Integer>, calls: Array<Integer>): Integer
+    {
+        var target = NodeIndex(ids.At(0));
+        var kind = target.NodeIn(tree).Kind;
+        if (kind != "Name" && kind != "Member") return -1;
+        if (kind == "Name" && tree.BootValueBinding(target.Value) >= 0) return -1;
+        var arity = kind == "Member" ? ids.Count : ids.Count - 1;
+        var name = tree.BootCallName(target);
+        var pos = name.BootNameHash(calls.Count);
+        var found = -1;
+        while (calls.At(pos) != 0)
+        {
+            var fn = calls.At(pos) - 1;
+            var node = tree.Nodes.At(fn);
+            if (node.Kind == "Type" && tree.BootSumName(fn) == name) return -1;
+            if (node.Kind == "Method" && tree.BootCaseName(fn) == name
+                && tree.BootResultIndex(tree.BootChildrenOf(fn)) == arity)
+            {
+                if (found >= 0) return -1;
+                found = fn;
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return found;
+    }
+
+    BootRefinedLeaf(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, leaf: NodeIndex, calls: Array<Integer>): String
+    {
+        var name = tree.BootDeclaredSimpleType(leaf.Value);
+        if (name == "" || !tree.BootInterfaceResult(name, calls)) return "";
+        var receiver = tree.Nodes.At(ids.At(0)).Kind == "Member" ? ids.At(0) - 1 : -1;
+        var result = tree.BootSpecializeResult(name, method, tree.BootChildrenOf(method.Value), ids, receiver, calls);
+        return tree.BootConcreteValue(result, calls) ? result : "";
+    }
+
+    BootRefinedField(tree: SyntaxTree, call: NodeIndex, name: String, calls: Array<Integer>): String
+    {
+        var ids = tree.BootChildrenOf(call.Value);
+        var fn = tree.BootRefinedMethod(ids, calls);
+        if (fn < 0) return "";
+        var fields = tree.BootChildrenOf(fn);
+        var result = NodeIndex(fields.At(tree.BootResultIndex(fields)));
+        var field = tree.BootProductFieldReference(result, name, calls);
+        return field < 0 ? "" : tree.BootRefinedLeaf(NodeIndex(fn), ids, NodeIndex(field), calls);
+    }
+
+    // Equal postorder spans and matching constructors align the leaves
+    // without materializing a new type tree. Defer any other shape.
+    BootRefinedIssues(tree: SyntaxTree, site: BootConstraintSite, call: NodeIndex, target: NodeIndex,
+        calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var empty = new List<BootValueIssue>().Freeze();
+        var ids = tree.BootChildrenOf(call.Value);
+        var fn = tree.BootRefinedMethod(ids, calls);
+        if (fn < 0) return empty;
+        var fields = tree.BootChildrenOf(fn);
+        var result = NodeIndex(fields.At(tree.BootResultIndex(fields)));
+        var count = result.Value - result.NodeIn(tree).First;
+        if (count != target.Value - target.NodeIn(tree).First) return empty;
+        var issues = new List<BootValueIssue>();
+        foreach (var i in (count + 1).Range)
+        {
+            var a = NodeIndex(result.Value - i);
+            var b = NodeIndex(target.Value - i);
+            if (a.Value - a.NodeIn(tree).First != b.Value - b.NodeIn(tree).First) return empty;
+            if (a.NodeIn(tree).First != a.Value)
+            {
+                if (tree.BootCaseName(a.Value) != tree.BootCaseName(b.Value)) return empty;
+            }
+            else
+            {
+                var actual = tree.BootRefinedLeaf(NodeIndex(fn), ids, a, calls);
+                var required = tree.BootDeclaredSimpleType(b.Value);
+                if (actual != "" && required != "" && actual != required)
+                {
+                    var x = site.AfterCalls ? actual : required;
+                    var y = site.AfterCalls ? required : actual;
+                    var error = tree.BootUnification(site.Method.Value, site.Origin.Value, x, y, false);
+                    issues = issues.Add(BootValueIssue(error, site.AfterCalls));
+                }
+            }
+        }
+        return issues.Freeze();
+    }
+}
