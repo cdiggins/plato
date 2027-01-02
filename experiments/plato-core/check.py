@@ -345,6 +345,37 @@ def compare_resolution(cli, bootstrap, folders, missing):
     print(f"{folders[-1].name} resolution messages matched the shipping CLI excluding CLR stack frames")
 
 
+def check_sum_programs(cli, bootstrap, folder):
+    """Run each original sum fixture alone. Several reuse the same type names."""
+    source = ROOT / "tests/plato-test-sum"
+    positives = negatives = 0
+    for fixture in sorted(source.rglob("*.plato")):
+        path = folder / "sum-programs" / fixture.relative_to(source).with_suffix("") / fixture.name
+        path.parent.mkdir(parents=True)
+        shutil.copyfile(fixture, path)
+        managed = subprocess.run(["dotnet", cli, "run", path.parent, "--laws", "--profile=cpu64i32"],
+                                 capture_output=True, timeout=120)
+        native = subprocess.run([bootstrap, "--closed", path], capture_output=True, timeout=60)
+        negative = "negatives" in fixture.relative_to(source).parts
+        if managed.returncode != int(negative) or native.returncode != managed.returncode:
+            raise RuntimeError(f"{fixture}: shipping {managed.returncode} {managed.stderr!r}, "
+                               f"native {native.returncode} {native.stderr!r}")
+        if negative:
+            # Resolution failures include their summary. Only the type-check
+            # timing line is specific to the managed CLI.
+            expected = [line for line in managed.stderr.splitlines() if not line.startswith(b"Type check:")]
+            if not expected or native.stdout or native.stderr.splitlines() != expected:
+                raise RuntimeError(f"{fixture}: expected {expected!r}, got {native.stderr!r}")
+            negatives += 1
+        else:
+            if not native.stdout or native.stderr:
+                raise RuntimeError(f"{fixture}: missing output or unexpected errors {native.stderr!r}")
+            positives += 1
+    if not positives or not negatives:
+        raise RuntimeError(f"Missing positive or negative sum fixtures under {source}")
+    print(f"Native acceptance and diagnostics matched {positives} valid and {negatives} invalid sum programs")
+
+
 def check_match_diagnostics(cli, bootstrap, folder):
     """Compare all diagnostics for each file, excluding the CLI timing summary."""
     root = folder / "match-errors"
@@ -626,6 +657,7 @@ def check_native(source, host_cli, save, bundle):
             bootstrap = check_bootstrap(rebuilt, folder)
             check_parse_diagnostics(host_cli, bootstrap, folder)
             check_match_diagnostics(host_cli, bootstrap, folder)
+            check_sum_programs(host_cli, bootstrap, folder)
             check_call_diagnostics(host_cli, bootstrap, folder)
             check_program_diagnostics(host_cli, bootstrap)
             check_parser_laws(bootstrap, folder)

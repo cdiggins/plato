@@ -164,6 +164,18 @@ library BootDeclaredResults
         var member = callee.Kind == "Member";
         if (!member && callee.Kind != "Name") return "";
         var name = tree.Tokens.At(callee.Anchor + (member ? 1 : 0)).Text;
+        // A qualified case belongs to the sum even when a library
+        // function has the same name and receiver-first arity.
+        if (member && tree.Nodes.At(target - 1).Kind == "Name")
+        {
+            var owner = tree.BootCaseName(target - 1);
+            var sum = tree.BootProductDeclaration(owner, calls);
+            if (sum > 0 && tree.Nodes.At(sum - 1).Kind == "Case" && tree.BootValueBinding(target - 1) < 0)
+            {
+                var cases = tree.BootMembers(tree.BootChildrenOf(sum));
+                if (tree.BootFindCase(cases, 0, cases.Count, name) >= 0) return element ? "" : owner;
+            }
+        }
         var arity = member ? ids.Count : ids.Count - 1;
         var pos = BootNameHash(name, calls.Count);
         var result = "";
