@@ -104,8 +104,9 @@ byte. The checked compiler and the initial seed still require the CLI.
 
 Use `bootstrap.exe --closed file.plato [more.plato ...]` when the inputs
 include all callable declarations. This also checks direct calls,
-member reads and nested names in expression bodies. Block returns
-respect local declarations and loop bindings. The native
+member reads and nested names in expression bodies, initializers,
+conditions and returns. Name lookup respects the scope of locals,
+loop variables, lambda parameters and match bindings. The native
 diagnostics omit build-specific CLR stack frames. Use `--structured` for
 fragments that depend on external functions.
 
@@ -147,7 +148,13 @@ Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
-and intrinsic calls. Calls to user methods support exact parameter
+and intrinsic calls, including conversions between numeric and character
+values. Straight-line blocks accept immutable locals with inferred or
+explicit types and a final return. Block formatting targets Windows.
+The [string pool](cpu/string-pool.library.plato) assigns constants in order
+of first use after expansion. It preserves the spelling of backslash
+escapes and emits UTF-16 units for Unicode text. Quoted character
+literals remain unsupported. Calls to user methods support exact parameter
 types, named arguments and receiver syntax. Expansion follows the
 shipping inliner's pass limit and keeps recursive calls. The syntax
 size limit for callees approximates the shipping typed body limit.

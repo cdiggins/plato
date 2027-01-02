@@ -22,7 +22,7 @@ library CpuMethods
     CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope): CpuProjection
     {
         var receivers = program.Receivers;
-        var invalid = CpuProjection("", CpuGetter("", ""));
+        var invalid = CpuProjection("", CpuGetter("", "", false));
         if (method.NodeIn(tree).Kind != "Method") return invalid;
         var ids = tree.BootChildrenOf(method.Value);
         var n = ids.Count - 2;
@@ -44,6 +44,7 @@ library CpuMethods
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
         var body = tree.CpuMethodBody(method, ids, program);
         if (body.Kind != result) return invalid;
-        return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text));
+        var block = NodeIndex(method.Value - 1).NodeIn(tree).Kind == "Block";
+        return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text, block));
     }
 }

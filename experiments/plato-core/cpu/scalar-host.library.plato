@@ -1,4 +1,4 @@
-// Only operators supported without entries in plato_skipped.txt are eligible.
+// Only runtime functions supported without entries in plato_skipped.txt are eligible.
 library CpuScalarHosts
 {
     // Read only an unparameterized type in the supported CPU vocabulary.
@@ -28,6 +28,14 @@ library CpuScalarHosts
         return "";
     }
 
+    // These conversions are ordinary C++ prelude calls, not casts.
+    CpuConversionHost(name: String, source: String, result: String): Boolean
+    {
+        if (name == "ToInteger") return result == "Integer" && (source == "Character" || source == "Number");
+        if (name == "ToCharacter") return result == "Character" && source == "Integer";
+        return name == "ToNumber" && result == "Number" && source == "Integer";
+    }
+
     // An intrinsic declaration is supplied by the CPU runtime. Require
     // its exact primitive signature before omitting the body from output.
     CpuHostMethod(tree: SyntaxTree, method: NodeIndex): Boolean
@@ -39,8 +47,8 @@ library CpuScalarHosts
         if (result == "") return false;
         var name = tree.CpuWord(method);
         var op = name.CpuSymbol;
-        if (op == "") return false;
         var first = tree.CpuSimpleScalar(NodeIndex(ids.At(0) - 1));
+        if (op == "") return ids.Count == 2 && name.CpuConversionHost(first, result);
         var numeric = first == "Integer" || first == "Number";
         if (ids.Count == 2)
             return first == result && ((name == "Negative" && numeric) || (name == "Not" && first == "Boolean"));

@@ -1,0 +1,19 @@
+primitive Integer { }
+primitive Number { }
+primitive Character { }
+library Intrinsics {
+    ToCharacter(self: Integer): Character;
+    ToInteger(self: Character): Integer;
+    ToInteger(self: Number): Integer;
+    ToNumber(self: Integer): Number;
+}
+library Tests {
+    WholePart(n: Number): Integer => n.ToInteger;
+    Whole(): Integer => 1.5.ToInteger;
+    Real(n: Integer): Number => n.ToNumber;
+    Convert(c: Character): Number => c.ToInteger.ToNumber;
+    Code(n: Number): Character => n.ToInteger.ToCharacter;
+    Label(): Character => ToCharacter(self: 32);
+    More(n: Number): Integer => ToInteger(self: n);
+    Plus(): Number => 1.ToNumber;
+}

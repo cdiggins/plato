@@ -30,6 +30,9 @@ library CpuScalarLiterals
 
     CpuLiteral(source: Bytes, token: SyntaxToken): CpuOperand
     {
+        // Preserve the spelling until the ordered methods are pooled.
+        if (token.Kind == "quoted" && source.At(token.Start) == 34)
+            return CpuLeaf("String", token.End == token.Start + 2 ? "String()" : source.Slice(token.Start, token.End).ToText);
         if (token.Text == "true" || token.Text == "false") return CpuLeaf("Boolean", token.Text);
         if (token.Kind == "number")
         {

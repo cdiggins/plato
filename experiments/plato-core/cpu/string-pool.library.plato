@@ -1,0 +1,89 @@
+type CpuStringPool { Texts: Array<String>; Methods: Array<CpuGetter>; }
+
+library CpuStringConstants
+{
+    // TypeName uses the record positions. Other constants follow the first
+    // surviving use after method ordering, substitution and constant folding.
+    CpuPool(tree: SyntaxTree, records: Array<CpuRecord>, methods: Array<CpuGetter>): CpuStringPool
+    {
+        var texts = new List<String>();
+        foreach (var record in records) texts = texts.Add(record.Name);
+        var count = 0;
+        foreach (var token in tree.Tokens)
+            if (token.Kind == "quoted") count = count + 1;
+        if (count == 0) return CpuStringPool(texts.Freeze(), methods);
+
+        var slots = new Buffer<Integer>(2 * (count + records.Count) + 1);
+        foreach (var i in records.Count.Range)
+        {
+            var pos = records.At(i).Name.BootNameHash(slots.Count);
+            while (slots.At(pos) != 0) pos = (pos + 1) % slots.Count;
+            slots = slots.Set(pos, i + 1);
+        }
+        var result = new List<CpuGetter>();
+        foreach (var method in methods)
+        {
+            // Only string literals introduce double quotes into expression
+            // fragments. They still carry their original UTF-8 source bytes.
+            var source = method.Body.ToBytes;
+            var pieces = new List<String>();
+            var start = 0;
+            var i = 0;
+            while (i < source.Count)
+            {
+                if (source.At(i) != 34) i = i + 1;
+                else
+                {
+                    var literal = source.ReadSyntaxToken(i);
+                    var units = source.CoreLiteralUnits(literal, false).ValueOr(new List<Integer>().Freeze());
+                    var text = FromCharacters(units.Count.MapRange(j => units.At(j).ToCharacter));
+                    var pos = text.BootNameHash(slots.Count);
+                    while (slots.At(pos) != 0 && texts.At(slots.At(pos) - 1) != text)
+                        pos = (pos + 1) % slots.Count;
+                    if (slots.At(pos) == 0)
+                    {
+                        texts = texts.Add(text);
+                        slots = slots.Set(pos, texts.Count);
+                    }
+                    pieces = pieces.Add(source.Slice(start, i).ToText).Add("PLATO_SP(")
+                        .Add((slots.At(pos) - 1).DecimalText).Add(")");
+                    i = literal.End;
+                    start = i;
+                }
+            }
+            if (start == 0) result = result.Add(method);
+            else result = result.Add(CpuGetter(method.Signature,
+                pieces.Add(source.Slice(start, i).ToText).Freeze().CoreCppJoin, method.IsBlock));
+        }
+        return CpuStringPool(texts.Freeze(), result.Freeze());
+    }
+
+    // C++ hex escapes consume every following hex digit. End the literal
+    // first when the next printable character could extend an escape.
+    CpuEscapeText(text: String): String
+    {
+        var digits = "0123456789ABCDEF";
+        var parts = new List<Character>();
+        var hex = false;
+        foreach (var i in text.Count.Range)
+        {
+            var ch = text.At(i);
+            var c = ch.ToInteger;
+            if (hex && c.IsAsciiHexDigit)
+                parts = parts.Add(34.ToCharacter).Add(32.ToCharacter).Add(117.ToCharacter).Add(34.ToCharacter);
+            hex = false;
+            if (c == 34 || c == 92 || c == 63) parts = parts.Add(92.ToCharacter).Add(ch);
+            else if (c == 10 || c == 13 || c == 9)
+                parts = parts.Add(92.ToCharacter).Add((c == 10 ? 110 : (c == 13 ? 114 : 116)).ToCharacter);
+            else if (c >= 32 && c < 127) parts = parts.Add(ch);
+            else
+            {
+                parts = parts.Add(92.ToCharacter).Add(120.ToCharacter)
+                    .Add(digits.At(c / 4096)).Add(digits.At((c / 256) % 16))
+                    .Add(digits.At((c / 16) % 16)).Add(digits.At(c % 16));
+                hex = true;
+            }
+        }
+        return FromCharacters(parts.Freeze());
+    }
+}

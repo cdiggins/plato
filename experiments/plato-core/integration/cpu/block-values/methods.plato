@@ -1,0 +1,16 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+primitive String { }
+type Point { X: Integer; Y: Integer; }
+library Intrinsics { Add(a: Integer, b: Integer): Integer; }
+library Locals {
+    PlusOne(x: Integer): Integer => x + 1;
+    Build(x: Integer): Point { var p = Point(x, x); return p; }
+    Value(x: Integer): Integer { var p = Build(x); return p.Y; }
+    Combine(p: Point): Integer { var a = PlusOne(p.X); var b = PlusOne(a); return PlusOne(b); }
+    Copy(s: String): String { var name = s; return name; }
+    Flag(): Boolean { var ok = true; return ok; }
+    NumberValue(): Number { var n = 1.25; return n; }
+    Keyword(x: Integer): Integer { var class = x; return class; }
+}

@@ -1,0 +1,19 @@
+primitive Character { }
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    ToCharacter(n: Integer): Character;
+    ToInteger(c: Character): Integer;
+    Equals(x: Character, y: Character): Boolean;
+}
+library Typed {
+    Letter(): Character => 65.ToCharacter;
+    Newline(): Character => 10.ToCharacter;
+    FromCode(k: Integer): Character => k.ToCharacter;
+    Code(c: Character): Integer => c.ToInteger;
+    Wrapped(k: Integer): Character => ToCharacter(k);
+    ToCode(c: Character): Integer => c.ToInteger();
+    Mixed(x: Integer): Integer => x.ToCharacter.ToInteger;
+    IsSpace(c: Character): Boolean => c == 32.ToCharacter;
+    Pick(b: Boolean, c: Character): Character => b ? c : 46.ToCharacter;
+}

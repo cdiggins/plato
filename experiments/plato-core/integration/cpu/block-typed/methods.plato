@@ -1,0 +1,7 @@
+primitive Integer { }
+type Point { X: Integer; Y: Integer; }
+library Typed {
+    Build(x: Integer): Point { Integer n = x; Point p = Point(n, x); return p; }
+    Alias(p: Point): Integer { var q = p; var r = q; return r.X; }
+    Typed(p: Point): Integer { Integer x = p.X; return x; }
+}

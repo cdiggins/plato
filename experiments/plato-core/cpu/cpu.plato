@@ -1,7 +1,7 @@
 // Field types retain their source spelling until C++ rendering.
 type CpuField { Name: String; TypeName: String; }
 type CpuRecord { Name: String; Fields: Array<CpuField>; }
-type CpuGetter { Signature: String; Expression: String; }
+type CpuGetter { Signature: String; Body: String; IsBlock: Boolean; }
 type CpuProjection { Receiver: String; Getter: CpuGetter; }
 type CpuArtifact { Name: Bytes; Content: Bytes; }
 type CpuReceivers { Groups: Array<CpuRecord>; Slots: Array<Integer>; }

@@ -80,12 +80,13 @@ library CpuProducts
         var methods = projections.Freeze();
         var getters = receivers.CpuOrderedFunctions(methods);
         if (getters.Count != methods.Count) return empty;
+        var pool = tree.CpuPool(records, getters);
         return [CpuArtifact("plato_config.hpp".ToBytes, defaults.ToText.CpuConfig.ToBytes),
             CpuArtifact("plato_types.hpp".ToBytes, records.CpuTypes.ToBytes),
-            CpuArtifact("plato_strings.cpp".ToBytes, records.CpuStrings.ToBytes),
+            CpuArtifact("plato_strings.cpp".ToBytes, pool.Texts.CpuStrings.ToBytes),
             CpuArtifact("plato_json.cpp".ToBytes, records.CpuJson.ToBytes),
             CpuArtifact("plato_functions.hpp".ToBytes, records.CpuPrototypes(getters).ToBytes),
-            CpuArtifact("plato_functions_0.cpp".ToBytes, records.CpuDefinitions(getters).ToBytes),
+            CpuArtifact("plato_functions_0.cpp".ToBytes, records.CpuDefinitions(pool.Methods).ToBytes),
             CpuArtifact("plato_skipped.txt".ToBytes, "".ToBytes)];
     }
 }

@@ -1,0 +1,13 @@
+primitive String { }
+primitive Boolean { }
+type Label { Name: String; }
+library TextOps {
+    NameFor(): String => "Hello";
+    Repeated(): String => "Hello";
+    EmptyName(): String => "";
+    Known(): String => "Label";
+    Greeting(b: Boolean): String => b ? "Welcome" : "Hello";
+    Escapes(): String => "a?b\t\n\r\\";
+    Unicode(): String => "caféFA";
+    MakeLabel(): Label => Label("Hello");
+}

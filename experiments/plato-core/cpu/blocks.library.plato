@@ -1,0 +1,62 @@
+// A straight-line block binds immutable locals in order and ends in one
+// return. Unsupported statements and unbound names reject the whole body.
+library CpuBlocks
+{
+    // The Windows shipping writer uses host newlines inside statement
+    // bodies. File separators still use LF.
+    CpuBlockNewline(): String => FromCharacters([13.ToCharacter, 10.ToCharacter]);
+
+    // String and product names are stable lvalues in this subset.
+    // Constructors, calls and field reads are emitted by value.
+    CpuLocalType(value: CpuOperand): String
+    {
+        var typeName = value.Kind.CpuStorageType;
+        if (value.Cost == 0 && typeName == value.Kind)
+            return ["const ", typeName, "&"].CoreCppJoin;
+        return typeName;
+    }
+
+    CpuBind(scope: CpuScope, name: String, kind: String): CpuScope
+    {
+        var locals = new List<CpuLocal>().AddRange(scope.Locals).Add(CpuLocal(name, kind));
+        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals.Freeze());
+    }
+
+    CpuBlock(tree: SyntaxTree, block: NodeIndex, initial: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var statements = tree.BootChildrenOf(block.Value);
+        var nl = CpuBlockNewline();
+        var parts = new List<String>().Add(nl).Add("{").Add(nl);
+        var marks = new List<NodeIndex>();
+        var scope = initial;
+        foreach (var index in statements)
+        {
+            var statement = NodeIndex(index);
+            var node = statement.NodeIn(tree);
+            var last = index == block.Value - 1;
+            if (node.First == index) return invalid;
+            if (last && node.Kind != "Return") return invalid;
+            if (!last && node.Kind != "Local" && node.Kind != "TypedLocal") return invalid;
+            var value = tree.CpuExpression(NodeIndex(index - 1), scope);
+            if (value.Kind == "") return invalid;
+            marks = marks.AddRange(value.Expanded);
+            if (last)
+            {
+                parts = parts.Add("    return ").Add(value.Text).Add(";").Add(nl).Add("}");
+                return CpuOperand(value.Kind, parts.Freeze().CoreCppJoin, 0, marks.Freeze());
+            }
+            if (node.Kind == "TypedLocal")
+            {
+                var declared = NodeIndex(NodeIndex(index - 1).NodeIn(tree).First - 1);
+                if (tree.CpuValueType(declared, initial.Methods.Receivers) != value.Kind) return invalid;
+            }
+            var name = tree.CpuLabel(statement);
+            if (tree.CpuParameter(scope, name).Kind != "") return invalid;
+            parts = parts.Add("    ").Add(value.CpuLocalType).Add(" ").Add(name.CpuIdentifier);
+            parts = parts.Add(" = ").Add(value.Text).Add(";").Add(nl);
+            scope = scope.CpuBind(name, value.Kind);
+        }
+        return invalid;
+    }
+}

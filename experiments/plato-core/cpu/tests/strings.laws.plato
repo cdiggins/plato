@@ -1,0 +1,23 @@
+library CpuStringLaws
+{
+    Law_CpuConstantOrder(): Boolean
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        var quoted = [q, "two", q].CoreCppJoin;
+        var tree = ["[", quoted, ", ", q, "One", q, "]"].CoreCppJoin.ToBytes.ParseFormula;
+        var record = CpuRecord("One", new List<CpuField>().Freeze());
+        var pool = tree.CpuPool([record], [CpuGetter("A", quoted, false),
+            CpuGetter("B", [q, "One", q].CoreCppJoin, false), CpuGetter("C", quoted, false)]);
+        return tree.Problems.Count == 0 && pool.Texts.Count == 2 && pool.Texts.At(0) == "One" && pool.Texts.At(1) == "two"
+            && pool.Methods.At(0).Body == "PLATO_SP(1)" && pool.Methods.At(1).Body == "PLATO_SP(0)"
+            && pool.Methods.At(2).Body == "PLATO_SP(1)";
+    }
+
+    Law_CpuHexBoundary(): Boolean
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        var slash = FromCharacters([92.ToCharacter]);
+        var value = FromCharacters([233.ToCharacter, 65.ToCharacter, 63.ToCharacter]);
+        return value.CpuEscapeText == [slash, "x00E9", q, " u", q, "A", slash, "?"].CoreCppJoin;
+    }
+}

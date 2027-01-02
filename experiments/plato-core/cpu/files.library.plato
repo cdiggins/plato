@@ -45,18 +45,17 @@ library CpuFiles
         return CpuFile("// Each object writes every field, including inactive closed-sum fields.", CoreCppJoin(parts.Freeze()));
     }
 
-    // The only pooled strings in this subset are ASCII record names.
-    CpuStrings(records: Array<CpuRecord>): String
+    CpuStrings(texts: Array<String>): String
     {
         var nl = FromCharacters([10.ToCharacter]);
         var q = FromCharacters([34.ToCharacter]);
-        var count = records.Count.DecimalText;
+        var count = texts.Count.DecimalText;
         var parts = new List<String>().Add("const String string_pool[").Add(count).Add("] = {").Add(nl);
         var i = 0;
-        while (i < records.Count)
+        while (i < texts.Count)
         {
-            var name = records.At(i).Name;
-            parts = parts.Add("    String(u").Add(q).Add(name).Add(q).Add(", ").Add(name.Count.DecimalText);
+            var name = texts.At(i);
+            parts = parts.Add("    String(u").Add(q).Add(name.CpuEscapeText).Add(q).Add(", ").Add(name.Count.DecimalText);
             parts = parts.Add("), // ").Add(i.DecimalText).Add(nl);
             i = i + 1;
         }

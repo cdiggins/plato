@@ -12,13 +12,17 @@ PRELUDE = ROOT / "writers/Plato.CppWriter/prelude"
 CONFIG = PRELUDE / "plato_config.hpp"
 
 
+def writer_sources():
+    return [*parser_sources(), ROOT / "stdlib/foundation/decimal-text.library.plato",
+            HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
+            HERE / "structured/syntax-references.library.plato",
+            HERE / "structured/name-hash.library.plato",
+            HERE / "structured/argument-order.library.plato",
+            HERE / "structured/children.library.plato", *sorted((HERE / "cpu").glob("*.plato"))]
+
+
 def build_writer(bootstrap, build):
-    sources = [*parser_sources(), ROOT / "stdlib/foundation/decimal-text.library.plato",
-               HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
-               HERE / "structured/syntax-references.library.plato",
-               HERE / "structured/name-hash.library.plato",
-               HERE / "structured/argument-order.library.plato",
-               HERE / "structured/children.library.plato", *sorted((HERE / "cpu").glob("*.plato"))]
+    sources = writer_sources()
     result = subprocess.check_output([bootstrap, "--structured", *sources], timeout=90)
     (build / "cpu.cpp").write_bytes(result)
     (build / "boot.hpp").write_bytes(runtime_header())
@@ -108,7 +112,33 @@ def time_writer(writer, folder, trials):
 
 
 def check_writer(writer, build, cli):
+    # Use the same modules as the native writer. Foundation already includes
+    # the ASCII, UTF-8 and decimal helpers and the CLI reads whole folders.
+    modules = build / "modules"
+    modules.mkdir()
+    foundation = ROOT / "stdlib/foundation"
+    for path in writer_sources():
+        if path.parent != foundation:
+            (modules / path.name).write_bytes(path.read_bytes())
+    laws = subprocess.check_output(["dotnet", cli, "run", foundation, modules, HERE / "cpu/tests",
+                                    "--profile=cpu64i32", "--laws", "--filter=Law_Cpu", "--differential",
+                                    "--budget=60"], timeout=600, text=True)
+    if "0 mismatch(es)" not in laws or "pass " not in laws:
+        raise RuntimeError(f"Missing CPU writer differential results: {laws}")
+    print(laws, flush=True)
     tests = {
+        "blocks": ("Empty(9) == 9 && Twice(6) == 12 && Shift(5) == 6 && More(2) == 9 && Unused(8) == 8"
+                   " && Call(3) == 7 && Using(3) == 12 && Record(Pair{2, 3}) == 5 && Chain(Pair{2, 3}) == 10"),
+        "block-values": ('Build(4).X == 4 && Value(5) == 5 && Combine(Point{3, 5}) == 6 && Flag()'
+                         ' && NumberValue() == 1.25 && Keyword(4) == 4 && Copy(String(u"ok", 2)).size() == 2'),
+        "block-typed": "Build(3).Y == 3 && Alias(Point{4, 5}) == 4 && Typed(Point{8, 9}) == 8",
+        "strings": ('NameFor().size() == 5 && Repeated() == NameFor() && EmptyName().empty()'
+                    ' && Known().size() == 5 && Escapes().size() == 11 && Unicode().size() == 6'
+                    ' && Greeting(false) == NameFor() && MakeLabel().Name == NameFor()'),
+        "characters": ("Letter() == 65 && Newline() == 10 && Wrapped(97) == 97 && FromCode(64) == 64"
+                       " && Code(87) == 87 && ToCode(88) == 88 && Mixed(57) == 57 && IsSpace(32) && Pick(false, 2) == 46"),
+        "conversions": ("WholePart(2.0) == 2 && Real(4) == 4.0 && Convert(65) == 65.0"
+                        " && Code(65.0) == 65 && Label() == 32 && More(3.0) == 3 && Plus() == 1.0"),
         "user-scalar": ("Call(3) == 6 && Using(3) == 10 && Basic(4) == 8 && Member(5) == 10"
                         " && Mix(3) == 5 && Compose(2) == 10 && Three(2) == 6"),
         "user-record": ("Single(3) == 3 && After(4) == 1 && Sum(Pair{3, 4}) == 7"
@@ -186,6 +216,11 @@ def check_rejections(writer, build):
                                    "G(x: Integer): Integer => F(y: x);", "G(x: Boolean): Integer => F(x);",
                                    "G(x: Integer): Boolean => F(x);",
                                    "F(y: Integer): Integer => y; G(x: Integer): Integer => F(x);"))
+    examples.extend("library Test { Run(x: Integer): Integer { " + body + " } }"
+                    for body in ("var a = x; a = 3; return a;", "var a = x;", "return x; return x;",
+                                 "return;", "return absent;", "var a = b; var b = x; return a;",
+                                 "var a = x; var a = 1; return a;", "Boolean a = x; return x;",
+                                 "var b = true; return b;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

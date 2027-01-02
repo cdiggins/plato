@@ -37,7 +37,7 @@ library CpuInlining
         var result = tree.CpuValueType(NodeIndex(fields.At(args.Count)), scope.Methods.Receivers);
         var body = NodeIndex(method.Value - 1);
         var pass = scope.Inlining;
-        if (pass.Depth > pass.Round) return tree.CpuKeepCall(method, args, result);
+        if (body.NodeIn(tree).Kind == "Block" || pass.Depth > pass.Round) return tree.CpuKeepCall(method, args, result);
         foreach (var item in pass.Earlier)
             if (item.Method.Value == method.Value && item.Round < pass.Depth)
                 return tree.CpuKeepCall(method, args, result);
@@ -50,7 +50,7 @@ library CpuInlining
         // Decline cases that need an exact typed-IR node count.
         if (body.Value - body.NodeIn(tree).First >= 120) return CpuLeaf("", "");
         var next = CpuPass(pass.Earlier, pass.Round, pass.Depth + 1);
-        var value = tree.CpuExpression(body, CpuScope(fields, scope.Methods, args, next));
+        var value = tree.CpuExpression(body, CpuScope(fields, scope.Methods, args, next, new List<CpuLocal>().Freeze()));
         if (value.Kind != result) return CpuLeaf("", "");
         var marks = new List<NodeIndex>().AddRange(args.CpuExpansions).AddRange(value.Expanded);
         if (pass.Depth == pass.Round) marks = marks.Add(method);

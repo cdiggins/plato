@@ -9,7 +9,8 @@ library CpuUserCalls
             if (tree.Nodes.At(root).Kind == "Library")
             {
                 foreach (Integer child in tree.BootChildrenOf(root))
-                    if (tree.Nodes.At(child).Kind == "Method" && tree.Nodes.At(child - 1).Kind != "TypeRef")
+                    if (tree.Nodes.At(child).Kind == "Method" && (tree.Nodes.At(child - 1).Kind != "TypeRef"
+                        || tree.CpuWord(NodeIndex(child)).CpuSymbol == ""))
                         methods = methods.Add(NodeIndex(child));
             }
         }
@@ -22,6 +23,11 @@ library CpuUserCalls
         }
         return slots.Freeze();
     }
+
+    // A prelude signature ends in its result type. A defined method
+    // has one additional child for the body.
+    CpuMethodArity(tree: SyntaxTree, fields: Array<Integer>): Integer
+        => fields.Count - (tree.Nodes.At(fields.At(fields.Count - 1)).Kind == "TypeRef" ? 1 : 2);
 
     // Require named arguments to have a unique order before evaluating
     // them. The subsequent type check still has to select one overload.
@@ -36,7 +42,7 @@ library CpuUserCalls
             {
                 var fields = tree.BootChildrenOf(method.Value);
                 var names = new List<String>();
-                foreach (Integer i in (fields.Count - 2).Range)
+                foreach (Integer i in tree.CpuMethodArity(fields).Range)
                     names = names.Add(tree.CpuWord(NodeIndex(fields.At(i))));
                 var candidate = tree.BootNamedOrder(ids, receiver, names.Freeze());
                 if (candidate.Count > 0)
@@ -73,7 +79,7 @@ library CpuUserCalls
 
     CpuMatches(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>): Boolean
     {
-        if (fields.Count != args.Count + 2) return false;
+        if (tree.CpuMethodArity(fields) != args.Count) return false;
         foreach (Integer i in args.Count.Range)
             if (args.At(i).Kind != tree.CpuWord(NodeIndex(fields.At(i) - 1))) return false;
         return true;
@@ -98,6 +104,10 @@ library CpuUserCalls
             pos = (pos + 1) % slots.Count;
         }
         if (found == 0) return invalid;
-        return tree.CpuExpand(NodeIndex(found - 1), args, scope);
+        var selected = NodeIndex(found - 1);
+        var last = NodeIndex(selected.Value - 1);
+        if (last.NodeIn(tree).Kind == "TypeRef")
+            return tree.CpuKeepCall(selected, args, tree.CpuWord(last));
+        return tree.CpuExpand(selected, args, scope);
     }
 }

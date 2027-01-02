@@ -10,7 +10,10 @@ type CpuScope {
     Methods: CpuMethodsInScope;
     Values: Array<CpuOperand>;
     Inlining: CpuPass;
+    Locals: Array<CpuLocal>;
 }
 
 type CpuExpansion { Method: NodeIndex; Round: Integer; }
 type CpuPass { Earlier: Array<CpuExpansion>; Round: Integer; Depth: Integer; }
+
+type CpuLocal { Name: String; Kind: String; }
