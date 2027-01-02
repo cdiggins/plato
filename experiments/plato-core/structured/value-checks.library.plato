@@ -237,7 +237,13 @@ library BootValueChecks
         {
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
-            if (kind == "Lambda" || kind == "Arm") i = node.First;
+            if (kind == "Lambda")
+            {
+                var issue = tree.BootLambdaFieldIssue(NodeIndex(body), NodeIndex(target), NodeIndex(i), calls);
+                if (issue.Expected != "") issues = issues.Add(BootValueIssue(issue, false));
+                i = node.First;
+            }
+            else if (kind == "Arm") i = node.First;
             else if (tree.BootIndexSyntax(node))
             {
                 var index = tree.BootIndexIssue(NodeIndex(method), NodeIndex(i), calls);

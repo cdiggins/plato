@@ -1,0 +1,95 @@
+// A stored projection supplies an argument type to a bounded call. A
+// signature variable on a returned callback stays rigid during lookup.
+library BootLambdaFields
+{
+    // A unary method can compete with a getter. Let overload resolution
+    // decide whenever the field alone cannot settle the result.
+    BootFieldCandidate(tree: SyntaxTree, name: String, calls: Array<Integer>, unique: Boolean): Integer
+    {
+        var slot = name.BootNameHash(calls.Count);
+        var found = -1;
+        while (calls.At(slot) != 0)
+        {
+            var id = calls.At(slot) - 1;
+            if (tree.BootCaseName(id) == name)
+            {
+                var kind = tree.Nodes.At(id).Kind;
+                if (kind == "Method" && tree.BootResultIndex(tree.BootChildrenOf(id)) == 1) return -1;
+                if (kind == "Parameter")
+                {
+                    if (unique && found >= 0) return -1;
+                    found = id - 1;
+                }
+            }
+            slot = (slot + 1) % calls.Count;
+        }
+        return found;
+    }
+
+    // A lambda binder hides a parameter of the same name. Infer a field
+    // from its spelling alone only for a callback in an inferred local.
+    BootBoundField(tree: SyntaxTree, member: NodeIndex, calls: Array<Integer>): Integer
+    {
+        var receiver = NodeIndex(member.Value - 1);
+        if (receiver.NodeIn(tree).Kind != "Name") return -1;
+        var name = tree.BootSumName(member.Value);
+        var i = member.Value + 1;
+        while (i < tree.Nodes.Count && tree.Nodes.At(i).Kind != "Method")
+        {
+            var node = tree.Nodes.At(i);
+            if (node.First <= receiver.Value && tree.BootScopeBinds(NodeIndex(i), receiver))
+            {
+                if (node.Kind != "Lambda" || i + 2 >= tree.Nodes.Count || tree.Nodes.At(i + 1).Kind != "Call"
+                    || tree.Nodes.At(i + 2).Kind != "Local") return -1;
+                var args = tree.BootChildrenOf(i + 1);
+                if (args.Count != 2 || tree.Nodes.At(args.At(0)).Kind != "Name"
+                    || tree.BootProductDeclaration(tree.BootCaseName(args.At(0)), calls) < 0) return -1;
+                var field = tree.BootFieldCandidate(name, calls, true);
+                if (field < 0 || tree.BootDeclaredSimpleType(field) == "") return -1;
+                var owner = NodeIndex(tree.BootObligationOwner(field));
+                return tree.BootParameterOrdinal(owner, tree.BootCaseName(field)) < 0 ? field : -1;
+            }
+            i = i + 1;
+        }
+        var binding = tree.BootValueReference(receiver.Value);
+        if (binding < 0 || tree.Nodes.At(binding).Kind != "TypeRef") return -1;
+        return tree.BootProductFieldReference(NodeIndex(binding), name, calls);
+    }
+
+    // A single-field product can contextualize its stored callback from
+    // the method's result. Substitute the actual type argument by ordinal.
+    BootReturnedInput(tree: SyntaxTree, body: NodeIndex, target: NodeIndex, calls: Array<Integer>): Integer
+    {
+        var name = tree.BootCaseName(target.Value);
+        if (body.NodeIn(tree).Kind == "Lambda")
+        {
+            var types = tree.BootChildrenOf(target.Value);
+            return name == "Function1" && types.Count == 2 ? types.At(0) : -1;
+        }
+        var args = tree.BootChildrenOf(body.Value);
+        if (args.Count != 2 || tree.Nodes.At(args.At(0)).Kind != "Name" || tree.BootCaseName(args.At(0)) != name) return -1;
+        var owner = tree.BootProductDeclaration(name, calls);
+        if (owner < 0) return -1;
+        var fields = tree.BootMembers(tree.BootChildrenOf(owner));
+        if (fields.Count != 1 || tree.Nodes.At(fields.At(0)).Kind != "Parameter") return -1;
+        var field = fields.At(0) - 1;
+        if (tree.BootCaseName(field) != "Function1") return -1;
+        var types = tree.BootChildrenOf(field);
+        return types.Count == 2 ? tree.BootFieldArgument(NodeIndex(owner), target, NodeIndex(types.At(0))) : -1;
+    }
+
+    BootLambdaFieldIssue(tree: SyntaxTree, body: NodeIndex, target: NodeIndex, lambda: NodeIndex, calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        if (lambda.Value != body.Value && (lambda.Value + 1 != body.Value || body.NodeIn(tree).Kind != "Call")) return none;
+        var member = NodeIndex(lambda.Value - 1);
+        if (member.NodeIn(tree).Kind != "Member") return none;
+        var receiver = NodeIndex(member.Value - 1);
+        if (receiver.NodeIn(tree).Kind != "Name" || !tree.BootLambdaBinds(lambda, tree.BootCaseName(receiver.Value))) return none;
+        var input = tree.BootReturnedInput(body, target, calls);
+        if (input < 0 || tree.BootCaseName(input) != "$") return none;
+        var name = tree.BootSumName(member.Value);
+        if (tree.BootFieldCandidate(name, calls, false) < 0) return none;
+        return tree.BootCallProblem(member.Value, name.BootOverloadMismatch(tree.BootResultParameter(NodeIndex(input))));
+    }
+}

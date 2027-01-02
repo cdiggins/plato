@@ -1,0 +1,31 @@
+library BootLambdaFieldLaws
+{
+    BootCallbackCheck(method: String): String
+    {
+        var source = ["type Boolean {} type Integer {} type Function1<S,A> {} type Getter<S,A> { Get: Function1<S,A>; } ",
+            "type Named<T> { Value: T; Order: Integer; } type Label { Count: Integer; Enabled: Boolean; } ",
+            "type Settings { Focus: Integer; Enabled: Boolean; } interface Blend {} ",
+            "library L { Keep(n: Integer,x: $T): $T where $T: Blend => x; ", method, " }"].CoreCppJoin;
+        return source.ToBytes.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    Law_CoreLambdaFieldBound(): Boolean
+    {
+        var expected = "CHK206: Call to 'Keep' with argument types (Integer, Integer) does not satisfy the bound declared on it: 'Integer' does not implement 'Blend'";
+        return BootCallbackCheck("One(label: Label): Integer { var g = Getter(x => Keep(1,x.Focus)); return 1; }") == expected
+            && BootCallbackCheck("One(label: Label): Named<Integer> => Named(Keep(1,label.Count),1);") == expected;
+    }
+
+    Law_CoreLambdaFieldContext(): Boolean
+    {
+        var expected = "CHK201: No overload of 'Enabled' matches argument types ($T)";
+        return BootCallbackCheck("One(g: Getter<$T,Integer>): Getter<$T,Boolean> => Getter(x => x.Enabled);") == expected
+            && BootCallbackCheck("One(g: Getter<$T,Integer>): Function1<$T,Boolean> => x => x.Enabled;") == expected
+            && BootCallbackCheck("One(label: Label): Getter<Label,Boolean> => Getter(x => x.Enabled);") == "";
+    }
+
+    Law_CoreLambdaFieldShadow(): Boolean
+        => BootCallbackCheck("One(x: Label): Integer { var g = Getter(x => Keep(1,x.Focus)); return 1; }")
+            == BootCallbackCheck("One(label: Label): Named<Integer> => Named(Keep(1,label.Count),1);")
+            && BootCallbackCheck("One(label: Label): Getter<$T,Boolean> => Getter(x => label.Enabled);") == "";
+}

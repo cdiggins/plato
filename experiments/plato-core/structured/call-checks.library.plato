@@ -90,6 +90,8 @@ library BootCallChecks
         {
             var value = i == 0 ? receiver : args.At(i);
             var arg = BootOwnerArgumentType(tree, value);
+            if (arg < 0 && tree.Nodes.At(value).Kind == "Member")
+                arg = tree.BootBoundField(NodeIndex(value), slots);
             // The name of a simple, unshadowed record constructor is
             // itself a ground type. A competing function leaves it open.
             if (arg < 0 && tree.Nodes.At(value).Kind == "Call")
