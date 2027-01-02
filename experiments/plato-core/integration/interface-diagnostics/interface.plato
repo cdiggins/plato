@@ -35,3 +35,26 @@ library OwnerTests
     Accepted(a: BooleanReader, b: BooleanItem, c: Boolean): BooleanItem => FromParameter(a, b, c);
     BoundOnly(a: BooleanReader, b: BooleanItem, c: Boolean): BooleanItem => FromBound(a, b, c);
 }
+
+interface BoundReadable { Size(x: Self): Integer; }
+type NoRead { Width: Integer; }
+type CanRead implements BoundReadable { Size: Integer; }
+type BoundContainer<T> { Value: T; }
+library BoundExamples
+{
+    RequireRead(n: Integer, x: $T): Integer where $T: BoundReadable => 1;
+    RequireBox(c: BoundContainer<$T>): Integer where $T: BoundReadable => 1;
+    Known(x: NoRead): NoRead => x;
+    IdentityRead(n: Integer, x: $T): $T => x;
+    IdentityBox(c: BoundContainer<$T>): BoundContainer<$T> => c;
+
+    Called(x: NoRead): Integer => RequireRead(1, Known(x));
+    Alias(x: NoRead): Integer { var y = Known(x); return RequireRead(1, y); }
+    Generic(x: NoRead): Integer => RequireRead(1, IdentityRead(1, x));
+    Getter(c: BoundContainer<NoRead>): Integer => RequireRead(1, IdentityBox(c).Value);
+    GenericBox(c: BoundContainer<NoRead>): Integer => RequireBox(IdentityBox(c));
+    IndexedBox(xs: Array<BoundContainer<NoRead>>): Integer => RequireBox(xs[0]);
+    ArrayField(xs: Array<BoundContainer<NoRead>>): Integer => RequireRead(1, xs[0].Value);
+    ValidBox(c: BoundContainer<CanRead>): Integer => RequireBox(IdentityBox(c));
+    ValidField(xs: Array<BoundContainer<CanRead>>): Integer => RequireRead(1, xs[0].Value);
+}

@@ -1,0 +1,42 @@
+type ProbeChoice = ProbeFirst(X: Integer) | ProbeSecond(Y: Integer);
+library ProbeLocations
+{
+    RequireProbe(value: Boolean): Boolean => value;
+
+    MethodReturn(p: ProbeChoice): Boolean
+        => match (p) {
+            ProbeFirst(x) => RequireProbe(x);
+            ProbeSecond(y) => RequireProbe(y);
+        };
+
+    InferredLocal(p: ProbeChoice): Boolean
+    {
+        var ok = match (p) {
+            ProbeFirst(x) => RequireProbe(x);
+            ProbeSecond(y) => RequireProbe(y);
+        };
+        return ok;
+    }
+
+    TypedLocal(p: ProbeChoice): Boolean
+    {
+        Boolean ok = match (p) {
+            ProbeFirst(x) => RequireProbe(x);
+            ProbeSecond(y) => RequireProbe(y);
+        };
+        return ok;
+    }
+
+    RepeatedCalls(): Boolean
+    {
+        var first = RequireProbe(1);
+        var second = RequireProbe(2);
+        return RequireProbe(3);
+    }
+
+    SimpleReturn(): Boolean
+        => RequireProbe(1);
+
+    NamedReturn(): Boolean
+        => RequireProbe(unavailable: true);
+}

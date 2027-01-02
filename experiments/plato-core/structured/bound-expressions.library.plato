@@ -1,0 +1,46 @@
+// Method bounds need the complete argument type. Reuse existing syntax
+// only when a unique producer or a concrete projection fixes that type.
+library BootBoundExpressions
+{
+    BootBoundExpression(tree: SyntaxTree, expression: NodeIndex, calls: Array<Integer>): Integer
+    {
+        if (calls.Count == 0 || tree.BootNestedArrayScope(expression.Value)) return -1;
+        var value = tree.BootLiteralArgument(expression.Value);
+        var id = tree.BootIndexedReference(value.Value, calls);
+        if (id < 0) return -1;
+        var node = tree.Nodes.At(id);
+        if (node.Kind == "TypeRef" || node.Kind == "Literal") return id;
+        if (tree.BootIndexSyntax(node))
+        {
+            var access = NodeIndex(id);
+            var item = tree.BootIndexShape(access, tree.BootIndexReceiver(access), calls);
+            if (item.Depth != 0 || item.Scalar == "" || tree.BootIndexOverload(calls, "Array", "Integer", true)) return -1;
+            return item.Leaf.Value;
+        }
+        if (node.Kind == "Member")
+        {
+            var parent = NodeIndex(tree.BootBoundExpression(NodeIndex(id - 1), calls));
+            if (parent.Value < 0 || parent.NodeIn(tree).Kind != "TypeRef") return -1;
+            var name = tree.BootSumName(id);
+            if (tree.BootGetterConflict(parent, name, calls) != "") return -1;
+            return tree.BootProductFieldReference(parent, name, calls);
+        }
+        if (node.Kind != "Call") return -1;
+        var result = tree.BootIndexedPayload(NodeIndex(id), calls);
+        if (result < 0 || tree.BootShapeTypeName(result) != "") return result;
+        // An open result such as Box<$T> may repeat the entire formal.
+        // A unique unary signature lets us reuse the argument subtree.
+        var ids = tree.BootChildrenOf(id);
+        var receiver = tree.Nodes.At(ids.At(0)).Kind == "Member" ? ids.At(0) - 1 : -1;
+        if (ids.Count != (receiver < 0 ? 2 : 1)) return -1;
+        var method = tree.BootRefinedMethod(ids, calls);
+        if (method < 0) return -1;
+        var fields = tree.BootChildrenOf(method);
+        if (result != fields.At(1)) return -1;
+        var empty = new List<BootTypeBinding>().Freeze();
+        var signature = tree.BootDiagnosticTerm(NodeIndex(result), empty);
+        if (signature == "" || tree.BootDiagnosticTerm(NodeIndex(fields.At(0) - 1), empty) != signature) return -1;
+        var actual = tree.BootBoundExpression(NodeIndex(ids.BootArgumentAt(receiver, 0)), calls);
+        return actual >= 0 && tree.BootCaseName(actual) == tree.BootCaseName(result) ? actual : -1;
+    }
+}

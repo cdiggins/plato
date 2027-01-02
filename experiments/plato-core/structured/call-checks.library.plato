@@ -114,6 +114,7 @@ library BootCallChecks
                     if (entry > 0 && tree.BootTypeArity(tree.Nodes.At(entry - 1).Anchor + 2) == 0) arg = fn;
                 }
             }
+            if (arg < 0) arg = tree.BootBoundExpression(NodeIndex(value), slots);
             if (arg < 0 || (tree.Nodes.At(arg).Kind != "TypeRef" && tree.Nodes.At(arg).Kind != "Name" && tree.Nodes.At(arg).Kind != "Literal"))
                 return SyntaxProblem("", "", 0, 0);
             actual = actual.Add(arg);
@@ -239,13 +240,7 @@ library BootCallChecks
         if (matches == 0)
         {
             var message = shape ? BootCallMismatch(tree, name, ids, receiver, slots) : closest;
-            if (message != "")
-            {
-                foreach (var id in ids)
-                    if (tree.BootLiteralArgument(id).NodeIn(tree).Kind == "Lambda")
-                        return Result.Err(tree.BootConstraintProblem(call, message));
-                return Result.Err(BootCallProblem(tree, call, message));
-            }
+            if (message != "") return Result.Err(tree.BootConstraintProblem(call, message));
             if (named) return Result.Ok(empty);
         }
         if (!named && matches > 1)
