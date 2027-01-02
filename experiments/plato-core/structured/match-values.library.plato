@@ -10,7 +10,7 @@ library BootMatchConstraints
         var ids = tree.BootChildrenOf(expression.Value);
         var arms = new List<BootArmValue>();
         var problems = new List<SyntaxProblem>();
-        var subject = NodeIndex(tree.BootValueReference(ids.At(0)));
+        var subject = NodeIndex(tree.BootPayloadSource(NodeIndex(ids.At(0))));
         var direct = "";
         var pending = "";
         var i = 1;

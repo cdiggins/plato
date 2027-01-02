@@ -27,7 +27,12 @@ library BootArmValues
             var guard = NodeIndex(tree.BootChildrenOf(body.Value).At(0));
             var actual = tree.BootArmOperand(subject, arm, guard, calls);
             if (actual.BootOwnerScalar && actual != "Boolean")
-                return Result.Err(tree.BootConstraintProblem(body.Value, ["CHK101: Cannot unify '", actual, "' with 'Boolean'"].CoreCppJoin));
+            {
+                var deferred = tree.BootValueDeferred(guard.Value, guard.Value) >= 0;
+                var left = deferred ? "Boolean" : actual;
+                var right = deferred ? actual : "Boolean";
+                return Result.Err(tree.BootConstraintProblem(body.Value, ["CHK101: Cannot unify '", left, "' with '", right, "'"].CoreCppJoin));
+            }
             var yes = tree.BootArmOperand(subject, arm, NodeIndex(tree.Nodes.At(body.Value - 1).First - 1), calls);
             var no = tree.BootArmOperand(subject, arm, NodeIndex(body.Value - 1), calls);
             return Result.Ok(yes == no ? yes : "");

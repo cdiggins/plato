@@ -105,6 +105,11 @@ library BootSubjects
         if (node.Kind == "Name") return BootSubjectLocal(tree, sums, first, links, id);
         if (node.Kind == "Group" && tree.Nodes.At(id - 1).First == node.First)
             return BootSubjectType(tree, sums, first, links, id - 1);
+        if (node.Kind == "Member")
+        {
+            var field = tree.BootPayloadSource(NodeIndex(id));
+            if (field >= 0 && tree.Nodes.At(field).Kind == "TypeRef") return tree.BootCaseName(field);
+        }
         if (node.Kind != "Member" && node.Kind != "Call") return "";
         var args = BootChildrenOf(tree, id);
         var target = node.Kind == "Call" ? args.At(0) : id;

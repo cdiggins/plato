@@ -84,6 +84,11 @@ library BootDeclaredResults
     {
         var id = tree.BootProductDeclaration(tree.BootCaseName(reference.Value), calls);
         if (id < 0) return -1;
+        return tree.BootFieldReference(id, reference, name);
+    }
+
+    BootFieldReference(tree: SyntaxTree, id: Integer, reference: NodeIndex, name: String): Integer
+    {
         var field = id - 1;
         while (field >= tree.Nodes.At(id).First)
         {

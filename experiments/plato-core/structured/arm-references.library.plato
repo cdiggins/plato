@@ -21,6 +21,28 @@ library BootArmReferences
         return -1;
     }
 
+    BootSubjectStart(tree: SyntaxTree, node: SyntaxNode): Boolean
+    {
+        var anchor = node.Kind == "Member" ? tree.Nodes.At(node.First).Anchor : node.Anchor;
+        return anchor >= 2 && tree.Tokens.At(anchor - 2).Text == "match";
+    }
+
+    // A projected field can supply a complete generic sum reference.
+    // Resolve projections only when a payload name actually needs its type.
+    BootPayloadSource(tree: SyntaxTree, expression: NodeIndex): Integer
+    {
+        var id = tree.BootValueReference(expression.Value);
+        if (id < 0 || tree.Nodes.At(id).Kind != "Member") return id;
+        var receiver = tree.BootPayloadSource(NodeIndex(id - 1));
+        if (receiver < 0 || tree.Nodes.At(receiver).Kind != "TypeRef") return -1;
+        var owner = tree.BootCaseName(receiver);
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        foreach (var root in roots)
+            if (tree.Nodes.At(root).Kind == "Type" && tree.BootSumName(root) == owner)
+                return tree.BootFieldReference(root, NodeIndex(receiver), tree.BootSumName(id));
+        return -1;
+    }
+
     // The first arm follows the subject. Later arms follow another arm.
     // Scan forward only at that boundary. An absent binding continues the
     // outward lookup, while an unresolved payload hides outer declarations.
@@ -37,9 +59,16 @@ library BootArmReferences
                 if (!tree.BootArmBinds(NodeIndex(i), name)) return BootArmBinding.OutsideArm;
                 var subject = previous.Value;
                 while (tree.Nodes.At(subject).Kind == "Arm") subject = tree.Nodes.At(subject).First - 1;
-                var source = tree.BootValueReference(subject);
+                var source = tree.BootPayloadSource(NodeIndex(subject));
                 if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return BootArmBinding.HiddenByArm;
-                var owner = tree.BootSumId(tree.BootSumIds, tree.BootCaseName(source));
+                var sums = tree.BootSumIds;
+                var declared = tree.BootCaseName(source);
+                // A nested generic payload still has its declared parameter
+                // name during the sum check. CHK304 owns that diagnostic.
+                if (tree.Nodes.At(subject).Kind == "Name" && tree.Nodes.At(source + 1).Kind == "TypeRef"
+                    && tree.BootSubject(sums, subject, subject) != declared)
+                    return BootArmBinding.HiddenByArm;
+                var owner = tree.BootSumId(sums, declared);
                 if (owner < 0) return BootArmBinding.HiddenByArm;
                 var field = tree.BootPayloadField(NodeIndex(owner), NodeIndex(source), NodeIndex(i), name);
                 return field < 0 ? BootArmBinding.HiddenByArm : BootArmBinding.BoundInArm(NodeIndex(field));

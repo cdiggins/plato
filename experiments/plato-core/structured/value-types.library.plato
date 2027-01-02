@@ -13,7 +13,8 @@ library BootValueFacts
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             if (kind == "Method" || kind == "Library" || kind == "Type") return -1;
-            if (kind == "Arm" || (kind == "Name" && node.Anchor >= 2 && tree.Tokens.At(node.Anchor - 2).Text == "match"))
+            if (kind == "Arm" || ((kind == "Name" || kind == "Group" || kind == "Member")
+                && tree.BootSubjectStart(node)))
             {
                 var bound = tree.BootPayloadBinding(NodeIndex(i), NodeIndex(use), name);
                 var shadows = match (bound) { OutsideArm => false; HiddenByArm => true; BoundInArm(index) => true; };

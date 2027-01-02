@@ -1,0 +1,51 @@
+library BootNestedArmTypeLaws
+{
+    BootNestedArmReport(body: String): String
+    {
+        var source = ["type Box<T> = Full(V:T) | Empty; type Cell<T> { Item:T; } ",
+            "library Checks { Take(n:Integer):Integer => n; ", body, " }"].CoreCppJoin.ToBytes;
+        var issue = source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (issue.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue).ToText;
+    }
+
+    Law_CoreBootArmProjected(): Boolean
+    {
+        var body = "F(x:Cell<Cell<Box<Boolean>>>):Integer => match (x.Item.Item) { Full(a) => Take(a); Empty => 0; };";
+        return body.BootNestedArmReport == [
+            "case.plato:1: CHK201 in Checks.F: No overload of 'Take' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmGrouped(): Boolean
+    {
+        var body = "F(x:Box<Boolean>):Integer => match ((x)) { Full(a) => Take(a); Empty => 0; };";
+        return body.BootNestedArmReport == [
+            "case.plato:1: CHK201 in Checks.F: No overload of 'Take' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmNestedGeneric(): Boolean
+    {
+        var body = ["F(x:Box<Box<Boolean>>):Integer => match (x) { Full(a) => ",
+            "match (a) { Full(b) => Take(b); Empty => 0; }; Empty => 0; };"].CoreCppJoin;
+        return body.BootNestedArmReport == [
+            "case.plato:1: CHK304 in Checks.F: cannot match on value of type 'T': match requires a sum type",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmDeferredGuard(): Boolean
+    {
+        var body = "F(x:Box<Cell<Integer>>):Integer => match (x) { Full(a) => a.Item ? 1 : 2; Empty => 0; };";
+        return body.BootNestedArmReport == [
+            "case.plato:1: CHK101 in Checks.F: Cannot unify 'Boolean' with 'Integer'",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootArmNestedField(): Boolean
+    {
+        var body = ["F(x:Box<Cell<Box<Integer>>>):Integer => match (x) { Full(a) => ",
+            "match (a.Item) { Full(b) => Take(b); Empty => 0; }; Empty => 0; };"].CoreCppJoin;
+        return body.BootNestedArmReport == "";
+    }
+}
