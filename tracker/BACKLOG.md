@@ -36,6 +36,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-636](issues/plato-636.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
+| [compiler-728](issues/compiler-728.md) | Preserve every for step and handle omitted clauses in shipping lowering | bug | p1 | M | ? | compiler | ready |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
 | [plato-369](issues/plato-369.md) | Burn down stdlib type-checker diagnostics to zero | debt | p1 | M | med | plato | ready |  |
