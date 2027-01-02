@@ -25,6 +25,8 @@ library BootCallShapes
     {
         var id = BootOwnerArgumentType(tree, arg);
         var name = id < 0 ? BootValueType(tree, arg, calls) : BootShapeTypeName(tree, id);
+        if (name == "" && (tree.Nodes.At(arg).Kind == "Name" || tree.Nodes.At(arg).Kind == "Index"))
+            name = tree.BootPayloadName(NodeIndex(arg), calls);
         return name == "" ? tree.BootRigidPayload(NodeIndex(arg)) : name;
     }
 

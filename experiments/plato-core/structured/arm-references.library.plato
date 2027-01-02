@@ -5,12 +5,18 @@ library BootArmReferences
     // Use the sum's parameter order rather than the pattern's binder order.
     BootPayloadField(tree: SyntaxTree, owner: NodeIndex, subject: NodeIndex, arm: NodeIndex, name: String): Integer
     {
+        var field = tree.BootPayloadType(owner, arm, name);
+        return field < 0 ? -1 : tree.BootFieldArgument(owner, subject, NodeIndex(field));
+    }
+
+    BootPayloadType(tree: SyntaxTree, owner: NodeIndex, arm: NodeIndex, name: String): Integer
+    {
         var cases = tree.BootMembers(tree.BootChildrenOf(owner.Value));
         var tag = tree.BootFindCase(cases, 0, cases.Count, tree.BootCaseName(arm.Value));
         if (tag < 0) return -1;
         var fields = tree.BootChildrenOf(tag);
         var index = tree.BootBinderIndex(arm, name, fields.Count);
-        return index < 0 ? -1 : tree.BootFieldArgument(owner, subject, NodeIndex(fields.At(index) - 1));
+        return index < 0 ? -1 : fields.At(index) - 1;
     }
 
     BootBinderIndex(tree: SyntaxTree, arm: NodeIndex, name: String, count: Integer): Integer

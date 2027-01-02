@@ -1,0 +1,84 @@
+// Match binders can contain a sum parameter below a field or an array.
+// Follow just the selected path and substitute once the parameter is
+// exposed. No specialized syntax nodes need to be added to the tree.
+type BootPayloadSelection { Term: NodeIndex; Argument: NodeIndex; }
+
+library BootPayloadProjections
+{
+    BootPayloadProjection(tree: SyntaxTree, expression: NodeIndex, calls: Array<Integer>): String
+    {
+        var term = tree.BootSelectPayload(expression, calls).Term;
+        var name = term.Value < 0 ? "" : tree.BootDeclaredSimpleType(term.Value);
+        return name.BootOwnerScalar ? name : "";
+    }
+
+    // Keep a single type argument as syntax for the ordinary unifier.
+    BootOnlyArgument(tree: SyntaxTree, term: NodeIndex): NodeIndex
+    {
+        if (term.Value < 1 || term.NodeIn(tree).First == term.Value
+            || tree.Nodes.At(term.Value - 1).First != term.NodeIn(tree).First) return NodeIndex(-1);
+        return NodeIndex(term.Value - 1);
+    }
+
+    BootSelectPayload(tree: SyntaxTree, expression: NodeIndex, calls: Array<Integer>): BootPayloadSelection
+    {
+        var none = BootPayloadSelection(NodeIndex(-1), NodeIndex(-1));
+        var root = NodeIndex(expression.NodeIn(tree).First);
+        if (calls.Count == 0 || root.NodeIn(tree).Kind != "Name") return none;
+        var i = expression.Value + 1;
+        while (i < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Method") return none;
+            if (node.First <= root.Value && tree.BootScopeBinds(NodeIndex(i), root))
+            {
+                if (node.Kind != "Arm") return none;
+                var subject = node.First - 1;
+                while (tree.Nodes.At(subject).Kind == "Arm") subject = tree.Nodes.At(subject).First - 1;
+                var source = tree.BootIndexedPayload(NodeIndex(subject), calls);
+                if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return none;
+                var owner = NodeIndex(tree.BootProductDeclaration(tree.BootCaseName(source), calls));
+                if (owner.Value < 0) return none;
+                var field = tree.BootPayloadType(owner, NodeIndex(i), tree.BootCaseName(root.Value));
+                if (field < 0) return none;
+                var term = tree.BootProjectedTerm(expression, owner, NodeIndex(source), NodeIndex(field), calls);
+                var arg = tree.BootOnlyArgument(term);
+                if (arg.Value >= tree.Nodes.At(field).First && arg.Value < field)
+                    arg = NodeIndex(tree.BootFieldArgument(owner, NodeIndex(source), arg));
+                return BootPayloadSelection(term, arg);
+            }
+            i = i + 1;
+        }
+        return none;
+    }
+
+    BootProjectedTerm(tree: SyntaxTree, expression: NodeIndex, owner: NodeIndex, source: NodeIndex,
+        field: NodeIndex, calls: Array<Integer>): NodeIndex
+    {
+        var node = expression.NodeIn(tree);
+        var value = field;
+        if (node.Kind != "Name")
+        {
+            if (node.Kind != "Member" && node.Kind != "Index") return NodeIndex(-1);
+            var receiver = node.Kind == "Member" ? expression.Value - 1 : tree.BootIndexReceiver(expression);
+            var parent = tree.BootProjectedTerm(NodeIndex(receiver), owner, source, field, calls);
+            if (parent.Value < 0) return parent;
+            if (node.Kind == "Index")
+            {
+                if (tree.BootCaseName(parent.Value) != "Array" || parent.NodeIn(tree).First == parent.Value
+                    || tree.BootValueType(expression.Value - 1, calls) != "Integer"
+                    || tree.BootIndexOverload(calls, "Array", "Integer", true)) return NodeIndex(-1);
+                value = NodeIndex(parent.Value - 1);
+            }
+            else
+            {
+                var name = tree.BootSumName(expression.Value);
+                if (tree.BootGetterConflict(parent, name, calls) != "") return NodeIndex(-1);
+                value = NodeIndex(tree.BootProductFieldReference(parent, name, calls));
+            }
+        }
+        if (value.Value < field.NodeIn(tree).First || value.Value > field.Value || value.NodeIn(tree).First < value.Value)
+            return value;
+        return NodeIndex(tree.BootFieldArgument(owner, source, value));
+    }
+}

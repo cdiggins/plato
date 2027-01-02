@@ -133,6 +133,13 @@ library BootValueChecks
         if (target != "")
         {
             var a = tree.BootIndexedReference(expr, calls);
+            if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Match" && tree.Nodes.At(b).Kind == "TypeRef"
+                && tree.Nodes.At(b).First < b && convert)
+            {
+                var site = BootConstraintSite(NodeIndex(method), NodeIndex(origin), true);
+                var arms = tree.BootAppliedMatch(site, NodeIndex(a), NodeIndex(b), calls);
+                if (arms.Count > 0) return arms;
+            }
             if (a >= 0 && b >= 0 && (tree.BootIndexSyntax(tree.Nodes.At(a))
                 || (!convert && tree.BootIndexSyntax(tree.Nodes.At(b)))))
             {

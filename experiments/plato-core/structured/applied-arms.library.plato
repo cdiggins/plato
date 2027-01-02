@@ -1,0 +1,71 @@
+library BootAppliedArms
+{
+    BootPayloadName(tree: SyntaxTree, value: NodeIndex, calls: Array<Integer>): String
+    {
+        var item = tree.BootSelectPayload(value, calls);
+        if (item.Argument.Value < 0) return "";
+        var argument = tree.BootGroundName(item.Argument.Value);
+        return argument == "" ? "" : [tree.BootCaseName(item.Term.Value), "<", argument, ">"].CoreCppJoin;
+    }
+
+    BootPayloadConflict(tree: SyntaxTree, parameter: NodeIndex, value: NodeIndex, calls: Array<Integer>): Boolean
+    {
+        var required = tree.BootOnlyArgument(parameter);
+        if (required.Value < 0) return false;
+        var item = tree.BootSelectPayload(value, calls);
+        if (item.Argument.Value < 0 || tree.BootCaseName(parameter.Value) != tree.BootCaseName(item.Term.Value)) return false;
+        var a = tree.BootGroundName(required.Value);
+        var b = tree.BootGroundName(item.Argument.Value);
+        return a != "" && b != "" && a != b;
+    }
+
+    BootAppliedArm(tree: SyntaxTree, body: NodeIndex, constructor: String, calls: Array<Integer>): NodeIndex
+    {
+        var value = tree.BootIndexedReference(body.Value, calls);
+        if (value >= 0 && tree.Nodes.At(value).Kind == "TypeRef" && tree.BootCaseName(value) == constructor)
+            return tree.BootOnlyArgument(NodeIndex(value));
+        var item = tree.BootSelectPayload(body, calls);
+        if (item.Argument.Value < 0 || tree.BootCaseName(item.Term.Value) != constructor) return NodeIndex(-1);
+        return item.Argument;
+    }
+
+    // Arm types constrain one result before the enclosing return is
+    // checked. A subscript constrains that result only at call resolution.
+    BootAppliedMatch(tree: SyntaxTree, site: BootConstraintSite, expression: NodeIndex, target: NodeIndex,
+        calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var required = tree.BootOnlyArgument(target);
+        var issues = new List<BootValueIssue>();
+        if (required.Value < 0 || tree.BootGroundName(required.Value) == "") return issues.Freeze();
+        var ids = tree.BootChildrenOf(expression.Value);
+        var args = new List<NodeIndex>();
+        var direct = NodeIndex(-1);
+        var i = 1;
+        while (i < ids.Count)
+        {
+            var body = NodeIndex(tree.BootValueOrigin(ids.At(i) - 1));
+            var arg = tree.BootAppliedArm(body, tree.BootCaseName(target.Value), calls);
+            if (arg.Value < 0 || tree.BootGroundName(arg.Value) == "") return issues.Freeze();
+            if (direct.Value < 0 && !tree.BootArmDeferred(NodeIndex(ids.At(0)), NodeIndex(ids.At(i)), body, calls))
+                direct = arg;
+            args = args.Add(arg);
+            i = i + 1;
+        }
+        if (direct.Value < 0) return issues.Freeze();
+        issues = issues.AddRange(tree.BootUnifyTypes(site.Method, site.Origin, direct, required, true));
+        while (i > 1)
+        {
+            i = i - 1;
+            var arg = args.At(i - 1);
+            if (arg.Value != direct.Value)
+            {
+                var body = NodeIndex(tree.BootValueOrigin(ids.At(i) - 1));
+                var later = tree.BootArmDeferred(NodeIndex(ids.At(0)), NodeIndex(ids.At(i)), body, calls);
+                var a = later ? direct : arg;
+                var b = later ? arg : direct;
+                issues = issues.AddRange(tree.BootUnifyTypes(site.Method, body, a, b, false));
+            }
+        }
+        return issues.Freeze();
+    }
+}

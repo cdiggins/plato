@@ -36,3 +36,43 @@ library RecordIndexExamples
         return item;
     }
 }
+
+type PacketCell<T> { Item: T; }
+type Packet<T> = SingleCell(Cell: PacketCell<T>) | Batch(Items: Array<T>) | Cells(Items: Array<PacketCell<T>>);
+library PacketExamples
+{
+    RequireFlag(b: Boolean): Boolean => b;
+
+    Read(p: Packet<Integer>): Boolean => match (p) {
+        SingleCell(x) => x.Item;
+        Batch(xs) => xs[0];
+        Cells(xs) => xs[0].Item;
+    };
+
+    ReadCell(p: Packet<Integer>): Boolean => match (p) { SingleCell(x) => RequireFlag(x.Item); Batch(xs) => false; Cells(xs) => false; };
+
+    ReadBatch(p: Packet<Integer>): Boolean => match (p) { SingleCell(x) => false; Batch(xs) => RequireFlag(xs[0]); Cells(xs) => false; };
+
+    ReadItems(p: Packet<Integer>): Boolean => match (p) { SingleCell(x) => false; Batch(xs) => false; Cells(xs) => RequireFlag(xs[0].Item); };
+
+    Valid(p: Packet<Boolean>, xs: Array<Integer>): Boolean => match (p) {
+        SingleCell(x) => x.Item;
+        Batch(xs) => xs[0];
+        Cells(xs) => xs[0].Item;
+    };
+}
+
+library WholePacketExamples
+{
+    RequireCell(x: PacketCell<Boolean>): Boolean => true;
+    RequireBatch(xs: Array<Boolean>): Boolean => true;
+
+    WrongCell(p: Packet<Integer>): Boolean => match (p) { SingleCell(x) => RequireCell(x); Batch(xs) => false; Cells(xs) => false; };
+    WrongBatch(p: Packet<Integer>): Boolean => match (p) { SingleCell(x) => false; Batch(xs) => RequireBatch(xs); Cells(xs) => false; };
+    WrongItem(p: Packet<Integer>): Boolean => match (p) { SingleCell(x) => false; Batch(xs) => false; Cells(xs) => RequireCell(xs[0]); };
+
+    WholeCell(p: Packet<Integer>, alt: PacketCell<Boolean>): PacketCell<Boolean> => match (p) { SingleCell(x) => x; Batch(xs) => alt; Cells(xs) => alt; };
+    WholeBatch(p: Packet<Integer>, alt: Array<Boolean>): Array<Boolean> => match (p) { SingleCell(x) => alt; Batch(xs) => xs; Cells(xs) => alt; };
+    WholeItem(p: Packet<Integer>, alt: PacketCell<Boolean>): PacketCell<Boolean> => match (p) { SingleCell(x) => alt; Batch(xs) => alt; Cells(xs) => xs[0]; };
+    ValidCell(p: Packet<Boolean>, alt: PacketCell<Boolean>): PacketCell<Boolean> => match (p) { SingleCell(x) => x; Batch(xs) => alt; Cells(xs) => xs[0]; };
+}
