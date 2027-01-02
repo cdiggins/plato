@@ -1,0 +1,39 @@
+library BootIndexResolutionLaws
+{
+    Law_CoreBootClosedIndex(): Boolean
+    {
+        var source = "primitive Integer {} primitive Array<T> {} library L { A(xs: Array<Integer>): Integer => xs[0]; }".ToBytes;
+        var issue = source.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return issue.Expected == "declared symbol" && issue.Found == "At"
+            && source.Slice(issue.Start, issue.End).ToText == "["
+            && source.BootCompile.ValueOr("").Count > 0;
+    }
+
+    Law_CoreBootIndexOrder(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var tree = ["library L { A(xs: Array<Integer>): Integer => (xs", nl, "[missing]", nl, "[0]); }"].CoreCppJoin.ToBytes.ParseSource;
+        var errors = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true);
+        return errors.Count == 8 && errors.At(0).Found == "missing"
+            && errors.At(1).Expected == "Could not find symbol At"
+            && errors.At(2).Expected == "Could not find function (AstIdentifier=At)"
+            && tree.Source.BootLineBreaks(0, errors.At(3).Start) == 1
+            && tree.Source.BootLineBreaks(0, errors.At(4).Start) == 2
+            && tree.Source.BootLineBreaks(0, errors.At(7).Start) == 0;
+    }
+
+    Law_CoreBootIndexCallable(): Boolean
+    {
+        var tree = "library L { A(xs: Array<Integer>): Integer => xs[0](missing); }".ToBytes.ParseSource;
+        var errors = tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true);
+        return errors.Count == 7 && errors.At(0).Found == "missing"
+            && errors.At(4).Expected == "Could not find function (AstIdentifier=At)((AstIdentifier=xs),(AstConstant:Integer 0))"
+            && errors.At(6).Expected == "Unexpected missing body";
+    }
+
+    Law_CoreBootIndexBinding(): Boolean
+    {
+        var tree = "library L { A(xs: Array<Integer>, At: Function2<Array<Integer>, Integer, Integer>): Integer => xs[0]; }".ToBytes.ParseSource;
+        return tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), true).Count == 0;
+    }
+}

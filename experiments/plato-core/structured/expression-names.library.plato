@@ -30,7 +30,7 @@ library BootNestedResolution
     BootScopeBinds(tree: SyntaxTree, scope: NodeIndex, value: NodeIndex): Boolean
     {
         var kind = scope.NodeIn(tree).Kind;
-        if (kind != "Lambda" && kind != "Arm") return false;
+        if ((kind != "Lambda" && kind != "Arm") || value.NodeIn(tree).Kind == "ForEach") return false;
         var name = tree.BootCallName(tree.BootCallTarget(value));
         if (kind == "Arm") return tree.BootArmBinds(scope, name);
         if (tree.BootLambdaBinds(scope, name)) return true;
@@ -55,6 +55,8 @@ library BootNestedResolution
                     if (!tree.BootScopeBinds(body, use)) pending = pending.Add(use);
                 i = item.First;
             }
+            else if (item.Kind == "ForEach" && tree.BootLoopNamesFor(calls, factories).BootMissingLoop)
+                pending = pending.Add(id);
             else if (item.Kind == "TypeRef") i = item.First;
             else if (item.Kind == "Name")
             {
@@ -63,7 +65,7 @@ library BootNestedResolution
                     && !tree.BootScopeBinds(body, id) && !tree.BootBoundReturn(id, roots, calls, factories))
                     pending = pending.Add(id);
             }
-            else if ((item.Kind == "Call" || item.BootIsOperator || (item.Kind == "Member"
+            else if ((item.Kind == "Call" || item.BootImplicitCall || (item.Kind == "Member"
                 && tree.BootCallToken(id).FollowingToken.TokenIn(tree).Text != "("))
                 && tree.BootUnboundCall(id, roots, calls, factories) && !tree.BootScopeBinds(body, id))
                 pending = pending.Add(id);

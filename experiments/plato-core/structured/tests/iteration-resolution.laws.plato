@@ -1,0 +1,26 @@
+library BootLoopResolutionLaws
+{
+    Law_CoreBootLoopDependencies(): Boolean
+    {
+        var source = ["library L { F(xs: Array<Integer>, Count: Integer, At: Integer): Integer { ",
+            "foreach (var x in absent) { x = 1; } return 0; } }"].CoreCppJoin.ToBytes;
+        var tree = source.ParseSource;
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var errors = tree.BootResolutionProblems(roots, true);
+        return errors.Count == 6 && errors.At(0).Found == "absent"
+            && errors.At(1).Expected == "foreach needs a function Count"
+            && errors.At(2).Expected == "foreach needs a function At"
+            && errors.At(3).Expected == "The foreach variable x cannot be assigned"
+            && errors.At(4).Expected == "foreach needs a function Add"
+            && errors.At(5).Expected == "foreach needs a function LessThan";
+    }
+
+    Law_CoreBootLoopBindings(): Boolean
+    {
+        var source = "library L { F(xs: Array<Integer>): Integer { foreach (var x in xs) { } return 0; } }";
+        var cases = ["type Names = Count | At | Add | LessThan; ", source].CoreCppJoin.ToBytes.ParseSource;
+        var tree = source.ToBytes.ParseSource;
+        return cases.BootResolutionProblems(cases.BootChildrenOf(cases.Nodes.Count - 1), true).Count == 0
+            && tree.BootResolutionProblems(tree.BootChildrenOf(tree.Nodes.Count - 1), false).Count == 0;
+    }
+}

@@ -87,9 +87,10 @@ library BootReturnResolutionLaws
         var tree = text.ToBytes.ParseSource;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var issues = tree.BootResolutionProblems(roots, true);
-        return tree.Problems.Count == 0 && issues.Count == 4
+        return tree.Problems.Count == 0 && issues.Count == 7
             && issues.At(0).Found == "first" && issues.At(1).Found == "second"
-            && issues.At(2).Found == "flag" && issues.At(3).Found == "item";
+            && issues.At(2).Found == "flag" && issues.At(3).Found == "item"
+            && issues.At(4).Found == "Count" && issues.At(5).Found == "At" && issues.At(6).Found == "LessThan";
     }
 
     Law_CoreBootBlockNestedNames(): Boolean
@@ -98,6 +99,8 @@ library BootReturnResolutionLaws
         var tree = text.ToBytes.ParseSource;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var issues = tree.BootResolutionProblems(roots, true);
-        return tree.Problems.Count == 0 && issues.Count == 2 && issues.At(0).Found == "lost" && issues.At(1).Found == "i";
+        return tree.Problems.Count == 0 && issues.Count == 5
+            && issues.At(0).Found == "Count" && issues.At(1).Found == "At" && issues.At(2).Found == "lost"
+            && issues.At(3).Found == "LessThan" && issues.At(4).Found == "i";
     }
 }

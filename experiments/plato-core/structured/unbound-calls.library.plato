@@ -13,11 +13,15 @@ library BootCallResolution
 
     BootIsOperator(node: SyntaxNode): Boolean => node.Kind == "Binary" || node.Kind == "Prefix";
 
+    // Operators and indexers resolve to a function at the operator token.
+    BootImplicitCall(node: SyntaxNode): Boolean => node.Kind == "Index" || node.BootIsOperator;
+
     // Name resolution uses every AST operator, including the comparisons
     // that the scalar checker derives from other operations.
     BootCallName(tree: SyntaxTree, target: NodeIndex): String
     {
         var node = target.NodeIn(tree);
+        if (node.Kind == "Index") return "At";
         var text = tree.BootCallToken(target).TokenIn(tree).Text;
         if (!node.BootIsOperator) return text;
         if (text == "<") return "LessThan";
@@ -39,10 +43,10 @@ library BootCallResolution
             var text = ["The foreach variable ", element, " cannot be assigned"].CoreCppJoin;
             return [target.NodeIn(tree).ByteSpan.ProblemAt(text, element)];
         }
-        var indirect = kind == "Group" || kind == "Call";
+        var indirect = kind == "Group" || kind == "Call" || (kind == "Index" && body.Value != target.Value);
         var token = tree.BootCallToken(target).TokenIn(tree);
         var name = tree.BootCallName(target);
-        var span = target.NodeIn(tree).BootIsOperator ? token.ByteSpan : body.NodeIn(tree).ByteSpan;
+        var span = !indirect && target.NodeIn(tree).BootImplicitCall ? token.ByteSpan : body.NodeIn(tree).ByteSpan;
         var errors = new List<SyntaxProblem>();
         if (!indirect) errors = errors.Add(token.ByteSpan.ProblemAt(CoreCppJoin(["Could not find symbol ", name]), name));
         if (body.NodeIn(tree).Kind != "Name")
@@ -66,10 +70,10 @@ library BootCallResolution
         factories: Array<Integer>): Boolean
     {
         var kind = body.NodeIn(tree).Kind;
-        if (kind != "Member" && kind != "Call" && !body.NodeIn(tree).BootIsOperator) return false;
+        if (kind != "Member" && kind != "Call" && !body.NodeIn(tree).BootImplicitCall) return false;
         var target = tree.BootCallTarget(body);
         var node = target.NodeIn(tree);
-        if (node.Kind != "Member" && node.Kind != "Name" && !node.BootIsOperator) return false;
+        if (node.Kind != "Member" && node.Kind != "Name" && !node.BootIsOperator && kind != "Index") return false;
         var name = tree.BootCallName(target);
         if (node.Kind == "Name") return !tree.BootBoundReturn(target, roots, calls, factories);
         if (tree.BootBindsName(calls, name) || tree.BootBindsName(factories, name)) return false;

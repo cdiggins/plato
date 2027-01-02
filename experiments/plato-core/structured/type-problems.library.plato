@@ -66,7 +66,7 @@ library BootTypeResolution
     }
 
     BootTypeProblems(tree: SyntaxTree, roots: Array<Integer>, slots: Array<Integer>,
-        libraries: Boolean, signatures: Boolean, missing: Array<NodeIndex>): Array<SyntaxProblem>
+        libraries: Boolean, signatures: Boolean, missing: Array<NodeIndex>, loops: BootLoopNames): Array<SyntaxProblem>
     {
         var issues = new List<SyntaxProblem>();
         var next = 0;
@@ -110,12 +110,14 @@ library BootTypeResolution
                                     while (next < missing.Count && missing.At(next).Value < id) next = next + 1;
                                     foreach (var use in tree.BootFailedCalls(NodeIndex(id - 1), missing, first, next))
                                     {
-                                        while (t < types.Count && types.At(t).Start < use.NodeIn(tree).Start)
+                                        while (t < types.Count && types.At(t).Start < use.Site.NodeIn(tree).Start)
                                         {
                                             issues = issues.Add(types.At(t));
                                             t = t + 1;
                                         }
-                                        issues = issues.AddRange(tree.BootUnboundProblems(use, NodeIndex(id - 1)));
+                                        if (use.Site.NodeIn(tree).Kind == "ForEach")
+                                            issues = issues.AddRange(tree.BootLoopProblems(use, loops));
+                                        else issues = issues.AddRange(tree.BootUnboundProblems(use.Site, NodeIndex(id - 1)));
                                     }
                                     while (t < types.Count)
                                     {

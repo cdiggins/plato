@@ -52,7 +52,7 @@ library BootNestedNameLaws
     Law_CoreBootLambdaBlock(): Boolean
         => "Pair(x, n => { var b = other; return b + n; })".BootNestedNames(true) == "other "
             && "Pair(x, n => { var z = x; return Pair(x, m => z + m + n + lost); })".BootNestedNames(true) == "lost "
-            && "Pair(x, n => { foreach (var i in [x]) return n + i; return i; })".BootNestedNames(true) == "i ";
+            && "Pair(x, n => { foreach (var i in [x]) return n + i; return i; })".BootNestedNames(true) == "Count At LessThan i ";
 
     Law_CoreBootLambdaMessages(): Boolean
     {

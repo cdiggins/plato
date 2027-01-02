@@ -69,7 +69,11 @@ library BootReturnResolution
             var control = kind == "Block" || kind == "If" || kind == "While" || kind == "DoWhile"
                 || kind == "For" || kind == "ForEach";
             var binding = kind == "Local" || kind == "TypedLocal" || kind == "ForInit";
-            if (kind == "ForEach" && i < loopStart) loopStart = tree.Nodes.At(i - 1).First;
+            if (kind == "ForEach")
+            {
+                if (i < loopStart) loopStart = tree.Nodes.At(i - 1).First;
+                if (closed && tree.BootLoopNamesFor(calls, factories).BootMissingLoop) missing = missing.Add(NodeIndex(i));
+            }
             if (i >= loopStart && kind == "Statement" && tree.Nodes.At(i - 1).Kind == "Assign"
                 && tree.BootElementWrite(NodeIndex(i - 1), body)) missing = missing.Add(NodeIndex(i - 1));
             var result = kind == "Return" && node.First < i;
