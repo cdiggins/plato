@@ -59,3 +59,24 @@ frozen hull index buffer and a direct loop over weld representatives passed
 all five natively. Keep both remaining criteria open. See also the shipping
 edge cases [compiler-725](compiler-725.md), [compiler-726](compiler-726.md)
 and [compiler-727](compiler-727.md).
+
+## Strict ownership and CPU coverage through 60805b34d
+
+[stdlib-716](stdlib-716.md) removed the geometry captures in the source.
+The unchanged ownership checker now admits all twelve reference groups,
+including the five ray–triangle laws. The CPU writer handles scoped for
+loops, array and range iteration, scalar array reads and closed generic
+records with type-parameter fields. The shipping loop cases that would
+lose an update or emit invalid code are tracked in [compiler-728](compiler-728.md).
+
+The CPU comparison through c60caa12e checked all 1,104 files in 46 fixtures.
+The ten supported warm workloads produced identical files and native median
+speedups of 18.59x to 63.04x over 61 paired trials. The structured compiler
+also matched raw shipping diagnostics on 39 parser recovery examples.
+The index tests compare the same foundation overloads in both compilers.
+
+Keep both remaining criteria open. General constraint solving, arbitrary
+generic layouts and recovery from independent errors remain incomplete.
+Previously untested programs can still fail in native compilation or receive
+a generic rejection. Timings on the supported subset cannot certify the
+full-language speed target.

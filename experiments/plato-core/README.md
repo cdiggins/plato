@@ -181,6 +181,9 @@ optional assignment step. A `foreach` loop can iterate a scalar array
 parameter or an integer range. The writer checks that `Range` uses the
 identity mapping before replacing it with a counter. Field updates and
 returns inside loops remain unsupported. Block formatting targets Windows.
+Scalar array parameters support subscripts, `At` and `Count`. Local string
+bindings can borrow an element directly. A function returning that element
+produces a value, even when the writer later inlines the function.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
 of first use after expansion. It preserves the spelling of backslash
 escapes and emits UTF-16 units for Unicode text. Quoted character
@@ -192,7 +195,8 @@ See [the executable examples](integration/cpu/) for
 the supported forms. The writer orders records by field dependencies,
 rejects circular layouts, groups methods by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
-It does not yet implement general method bodies or generic layouts.
+General method bodies, nested generic fields and generic type inference
+remain incomplete.
 The single translation unit produced by `--structured` remains the
 self-hosting representation.
 
