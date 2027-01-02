@@ -123,6 +123,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-606](issues/compiler-606.md) | Sum constructor named Subtract hijacks integer arithmetic in interpreter | bug | p1 | ? | ? | compiler | idea |  |
+| [compiler-726](issues/compiler-726.md) | Do not silently drop source files containing character literals during CPU generation | bug | p1 | S | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |
 | [stdlib-528](issues/stdlib-528.md) | Point-cloud deformation leaves normals unchanged under rotation | bug | p1 | M | med | stdlib | idea |  |
 | [compiler-416](issues/compiler-416.md) | Library functions taking Buffer<T> as first parameter are silently dropped from emitted C# | problem | p2 | M | med | compiler | idea |  |
