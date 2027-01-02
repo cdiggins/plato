@@ -1,0 +1,24 @@
+type ColorChoice = Red | Blue | Green;
+type DataChoice = Age(N: Integer) | Alive(Flag: Boolean);
+library ArmProbe {
+    Mixed(c: ColorChoice): Integer => match (c) { Red => 1; Blue => true; Green => 3; };
+    Wrong(c: ColorChoice): Boolean => match (c) { Red => 1; Blue => 2; Green => 3; };
+    Three(c: ColorChoice): String => match (c) { Red => 1; Blue => true; Green => "x"; };
+    Variable(c: ColorChoice, x: Boolean): Integer => match (c) { Red => 1; Blue => x; Green => 3; };
+    Payload(d: DataChoice): Integer => match (d) { Age(n) => n; Alive(flag) => flag; };
+    Shadow(d: DataChoice, n: Boolean): Integer => match (d) { Age(n) => n; Alive(flag) => 1; };
+    Guard(c: ColorChoice): Integer { if (match (c) { Red => 1; Blue => 2; Green => 3; }) return 1; return 2; }
+}
+library ArmProbeCalls {
+    ArmNumber(): Integer => 1;
+    Later(c: ColorChoice): Boolean => match (c) { Red => ArmNumber(); Blue => true; Green => false; };
+    Early(c: ColorChoice): Boolean => match (c) { Red => true; Blue => ArmNumber(); Green => false; };
+    All(c: ColorChoice): Boolean => match (c) { Red => ArmNumber(); Blue => ArmNumber(); Green => ArmNumber(); };
+    Generic(c: ColorChoice, x: $T): $T => match (c) { Red => x; Blue => 2; Green => true; };
+    Many(c: ColorChoice): Boolean =>
+        match (c) {
+            Red => 1;
+            Blue => 2;
+            Green => 3;
+        };
+}

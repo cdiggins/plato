@@ -215,6 +215,18 @@ library BootValueChecks
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             if (kind == "Lambda" || kind == "Arm") i = node.First;
+            else if (kind == "Match")
+            {
+                var facts = tree.BootMatchFacts(NodeIndex(i), calls);
+                var j = facts.Arms.Count;
+                while (j > 0)
+                {
+                    j = j - 1;
+                    var arm = facts.Arms.At(j);
+                    if (arm.TypeName != facts.ResultType)
+                        issues = issues.Add(tree.BootArmIssue(NodeIndex(method), arm, facts.ResultType));
+                }
+            }
             else if (kind == "Return" && node.First < i)
             {
                 var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true, calls);

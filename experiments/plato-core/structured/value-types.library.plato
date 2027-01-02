@@ -43,6 +43,7 @@ library BootValueFacts
         var node = tree.Nodes.At(id);
         var kind = node.Kind;
         if (kind == "Literal") return BootOwnerTypeName(tree, id);
+        if (kind == "Match") return tree.BootMatchFacts(NodeIndex(id), calls).ResultType;
         if (kind == "Call" || kind == "Member") return BootDeclaredResult(tree, id, calls);
         if (kind == "Name") return BootValueType(tree, BootValueBinding(tree, id), calls);
         if (kind == "TypeRef")

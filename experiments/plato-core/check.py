@@ -465,6 +465,8 @@ library OverloadProbe {
         path = root / fixture.name
         path.write_bytes(fixture.read_bytes())
         files[path] = fixture.stem[:6].upper().encode()
+        if fixture.stem == "chk101-match-arms":
+            scopes[path] = b" in ArmProbe"
     compare_type_errors(cli, bootstrap, root, files, scopes=scopes)
     references = folder / "reference-errors"
     references.mkdir()
