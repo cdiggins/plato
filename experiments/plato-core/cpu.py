@@ -127,6 +127,10 @@ def check_writer(writer, build, cli):
         raise RuntimeError(f"Missing CPU writer differential results: {laws}")
     print(laws, flush=True)
     tests = {
+        "while": ("Sum(4) == 10 && Sum(0) == 0 && Next(3) == 4 && !Clear(true) && !Clear(false)"
+                  " && Skip(5) == 5 && Step(3) == 4"),
+        "while-nested": ("Through(4) == 5 && Area(3, 4) == 12 && Area(0, 2) == 0 && Branch(3) == 4"
+                         " && Stay(7, true) == 9 && Stay(7, false) == 1"),
         "assign": ("Advance(2) == 3 && Reuse(5) == 6 && Iterate(4) == 18 && Flip(false)"
                    " && Double(3.0) == 6.0 && Together(5) == 8 && Keyword(6) == 5"),
         "assign-alias": ('[] { String a(u"a", 1), b(u"bb", 2); return Replace(a, b).size() == 2'
@@ -244,6 +248,12 @@ def check_rejections(writer, build):
                                  "if (a) { var t = x; return t; } return t;",
                                  "if (a) { x = 1; return x; } else return 3;",
                                  "if (a) { var t = x; } else return 3;"))
+    examples.extend("library Test { Run(x: Integer, a: Boolean): Integer { " + body + " } }"
+                    for body in ("var i = x; while (i) i = 0; return i;",
+                                 "var i = x; while (a) i = true; return i;",
+                                 "while (a) x = 0; return x;",
+                                 "while (a) { var t = x; } return t;",
+                                 "var i = x; while (a) i = 1;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

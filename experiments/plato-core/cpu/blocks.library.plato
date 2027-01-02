@@ -24,12 +24,14 @@ library CpuBlocks
 
     CpuBlock(tree: SyntaxTree, block: NodeIndex, initial: CpuScope): CpuOperand
     {
-        var body = tree.CpuStatements(tree.BootChildrenOf(block.Value), initial, "    ");
+        var body = tree.CpuStatements(tree.BootChildrenOf(block.Value), initial, "    ", true);
         var nl = CpuBlockNewline();
         return CpuOperand(body.Kind, [nl, "{", nl, body.Text, "}"].CoreCppJoin, 0, body.Expanded);
     }
 
-    CpuStatements(tree: SyntaxTree, statements: Array<Integer>, initial: CpuScope, indent: String): CpuOperand
+    // A method or a returning branch must finish with a value. Loop
+    // bodies fall through to the next guard and never export their locals.
+    CpuStatements(tree: SyntaxTree, statements: Array<Integer>, initial: CpuScope, indent: String, returning: Boolean): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         if (statements.Count == 0) return invalid;
@@ -38,21 +40,23 @@ library CpuBlocks
         var parts = new List<String>();
         var marks = new List<NodeIndex>();
         var scope = initial;
-        // TirSinkBindings leaves a whole method alone if any path assigns.
-        var moves = initial.Writes.Count == 0 ? tree.CpuBranchMoves(statements) : new List<Integer>().Freeze();
+        var moves = tree.CpuBranchMoves(statements, initial);
+        var sequence = CpuSequence(statements, moves, returning);
         foreach (var i in statements.Count.Range)
         {
             var index = statements.At(i);
             var statement = NodeIndex(index);
             var node = statement.NodeIn(tree);
-            var last = i + 1 == statements.Count;
+            var last = returning && i + 1 == statements.Count;
             if (node.First == index) return invalid;
-            if (node.Kind == "If")
+            if (node.Kind == "If" || node.Kind == "While")
             {
-                var branch = tree.CpuBranch(statement, scope, indent, last, statements, moves);
-                if (branch.Kind != result) return invalid;
-                parts = parts.Add(branch.Text);
-                marks = marks.AddRange(branch.Expanded);
+                var control = node.Kind == "If"
+                    ? tree.CpuBranch(statement, scope, indent, last, sequence)
+                    : tree.CpuWhile(statement, scope, indent, last);
+                if (control.Kind != result) return invalid;
+                parts = parts.Add(control.Text);
+                marks = marks.AddRange(control.Expanded);
             }
             else if (node.Kind == "Statement" && !last)
             {

@@ -26,12 +26,22 @@ library CpuBranchBindings
 
     // An arm root always follows its guard, so zero denotes no move.
     // Visiting readers first lets a moved initializer carry its inputs.
-    CpuBranchMoves(tree: SyntaxTree, statements: Array<Integer>): Array<Integer>
+    CpuBranchMoves(tree: SyntaxTree, statements: Array<Integer>, scope: CpuScope): Array<Integer>
     {
+        if (scope.Writes.Count > 0) return new List<Integer>().Freeze();
         var hasBranch = false;
         foreach (var id in statements)
             if (NodeIndex(id).NodeIn(tree).Kind == "If") hasBranch = true;
         if (!hasBranch) return new List<Integer>().Freeze();
+        // TirSinkBindings leaves the entire method alone when it contains
+        // a loop, even if no scalar is reassigned.
+        var body = NodeIndex(scope.Children.At(scope.Children.Count - 1));
+        var cursor = body.NodeIn(tree).First;
+        while (cursor < body.Value)
+        {
+            if (NodeIndex(cursor).NodeIn(tree).Kind == "While") return new List<Integer>().Freeze();
+            cursor = cursor + 1;
+        }
         var moves = new Buffer<Integer>(statements.Count);
         var i = statements.Count;
         while (i > 0)

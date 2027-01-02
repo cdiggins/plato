@@ -18,3 +18,7 @@ type CpuExpansion { Method: NodeIndex; Round: Integer; }
 type CpuPass { Earlier: Array<CpuExpansion>; Round: Integer; Depth: Integer; }
 
 type CpuLocal { Name: String; Kind: String; }
+
+// A move target is an arm node, or zero for a declaration that stays put.
+// Loop bodies never require a final return.
+type CpuSequence { Statements: Array<Integer>; Moves: Array<Integer>; Returning: Boolean; }

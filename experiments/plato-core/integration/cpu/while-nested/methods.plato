@@ -1,0 +1,36 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+}
+library Iteration {
+    Bump(x: Integer): Integer => x + 1;
+    Check(x: Integer, n: Integer): Boolean => x <= n;
+    Through(n: Integer): Integer { var i = 1; while (Check(i, n)) i = Bump(i); return i; }
+    Stay(x: Integer, test: Boolean): Integer {
+        var saved = x + 2;
+        while (false) { var unused = x; }
+        if (test) return saved;
+        return 1;
+    }
+    Area(rows: Integer, columns: Integer): Integer {
+        var i = 1;
+        var count = 0;
+        while (i <= rows) {
+            var j = 1;
+            while (j <= columns) { count = count + 1; j = j + 1; }
+            i = i + 1;
+        }
+        return count;
+    }
+    Branch(n: Integer): Integer {
+        var i = 1;
+        var sum = 0;
+        while (i <= n) {
+            if (i <= 1) sum = sum + 2; else sum = sum + 1;
+            i = i + 1;
+        }
+        return sum;
+    }
+}

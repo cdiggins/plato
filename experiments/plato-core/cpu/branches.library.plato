@@ -3,49 +3,47 @@
 library CpuBranches
 {
     CpuArm(tree: SyntaxTree, arm: Integer, scope: CpuScope, indent: String, dynamic: Boolean,
-        statements: Array<Integer>, moves: Array<Integer>): CpuOperand
+        sequence: CpuSequence): CpuOperand
     {
         var children = new List<Integer>();
-        foreach (var i in moves.Count.Range)
-            if (moves.At(i) == arm) children = children.Add(statements.At(i));
+        foreach (var i in sequence.Moves.Count.Range)
+            if (sequence.Moves.At(i) == arm) children = children.Add(sequence.Statements.At(i));
         var block = NodeIndex(arm).NodeIn(tree).Kind == "Block";
         var braces = dynamic || block || children.Count > 0;
         if (block) children = children.AddRange(tree.BootChildrenOf(arm));
         else children = children.Add(arm);
-        var inner = braces ? [indent, "    "].CoreCppJoin : indent;
-        var body = tree.CpuStatements(children.Freeze(), scope, inner);
-        if (!braces) return body;
-        var nl = CpuBlockNewline();
-        var text = [indent, "{", nl, body.Text, indent, "}", nl].CoreCppJoin;
-        return CpuOperand(body.Kind, text, 0, body.Expanded);
+        var ids = children.Freeze();
+        if (braces) return tree.CpuBraced(ids, scope, indent, sequence.Returning);
+        return tree.CpuStatements(ids, scope, indent, sequence.Returning);
     }
 
     CpuBranch(tree: SyntaxTree, statement: NodeIndex, scope: CpuScope, indent: String, last: Boolean,
-        statements: Array<Integer>, moves: Array<Integer>): CpuOperand
+        sequence: CpuSequence): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var ids = tree.BootChildrenOf(statement.Value);
-        if (ids.Count != (last ? 3 : 2)) return invalid;
+        var hasElse = ids.Count == 3;
+        if (sequence.Returning && hasElse != last) return invalid;
         var test = tree.CpuExpression(NodeIndex(ids.At(0)), scope);
         if (test.Kind != "Boolean") return invalid;
         var dynamic = test.Text != "true" && test.Text != "false";
-        var yes = tree.CpuArm(ids.At(1), scope, indent, dynamic, statements, moves);
+        var yes = tree.CpuArm(ids.At(1), scope, indent, dynamic, sequence);
         if (yes.Kind == "") return invalid;
         var nl = CpuBlockNewline();
         var no = CpuLeaf(yes.Kind, "");
-        if (last)
+        if (hasElse)
         {
-            no = tree.CpuArm(ids.At(2), scope, indent, dynamic, statements, moves);
+            no = tree.CpuArm(ids.At(2), scope, indent, dynamic, sequence);
             if (no.Kind != yes.Kind) return invalid;
         }
         var text = yes.Text;
         if (dynamic)
         {
-            var tail = last ? [indent, "else", nl, no.Text].CoreCppJoin : "";
+            var tail = hasElse ? [indent, "else", nl, no.Text].CoreCppJoin : "";
             text = [indent, "if (", test.Text, ")", nl, yes.Text, tail].CoreCppJoin;
         }
         else if (test.Text == "false")
-            text = last ? no.Text : [indent, "{", nl, indent, "}", nl].CoreCppJoin;
+            text = hasElse ? no.Text : [indent, "{", nl, indent, "}", nl].CoreCppJoin;
         return CpuOperand(yes.Kind, text, 0, [test, yes, no].CpuExpansions);
     }
 }

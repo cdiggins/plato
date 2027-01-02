@@ -155,9 +155,10 @@ writer can move a computed local into the only branch that reads it.
 This analysis uses syntax, so optimization can differ after inlining.
 Assignments to scalar locals preserve the original type. A method with
 assignments keeps the original binding order, and copying a mutable string
-preserves its value across later writes. Field updates, loops and branches
-that fall through to a shared computation
-remain unsupported. Block formatting targets Windows.
+preserves its value across later writes. Nested `while` loops support
+scalar updates and branch-local declarations. Return after the loop.
+Field updates, returns inside loops and other loop forms remain
+unsupported. Block formatting targets Windows.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
 of first use after expansion. It preserves the spelling of backslash
 escapes and emits UTF-16 units for Unicode text. Quoted character

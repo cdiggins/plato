@@ -1,0 +1,13 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(x: Integer, y: Integer): Integer;
+    LessThanOrEquals(x: Integer, y: Integer): Boolean;
+}
+library Loops {
+    Sum(n: Integer): Integer { var i = 1; var s = 0; while (i <= n) { s = s + i; i = i + 1; } return s; }
+    Next(n: Integer): Integer { var i = 0; while (i <= n) i = i + 1; return i; }
+    Clear(flag: Boolean): Boolean { var active = flag; while (active) { active = false; } return active; }
+    Skip(n: Integer): Integer { var i = n; while (false) { i = i + 1; } return i; }
+    Step(n: Integer): Integer { var i = 0; while (i <= n) { var t = i + 1; i = t; } return i; }
+}
