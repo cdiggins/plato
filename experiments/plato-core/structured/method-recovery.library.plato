@@ -1,0 +1,266 @@
+type BootExpressionState { Boundary: TokenIndex; Pending: Integer; }
+type BootRecoveryReport { Message: String; Furthest: ByteOffset; }
+
+// Method recovery replays the enclosing grammar only on a syntax failure.
+// Parameter-list failure rejects the whole member. Once ')' has matched,
+// the return annotation and body have independent recovery points.
+library BootMethodRecovery
+{
+    BootMethodClose(tree: SyntaxTree, member: Integer, pos: Integer): Integer
+    {
+        var i = member + 1;
+        var depth = 0;
+        while (i < pos)
+        {
+            var x = tree.Tokens.At(i).Text;
+            if (x == "(") depth = depth + 1;
+            if (x == ")")
+            {
+                depth = depth - 1;
+                if (depth == 0) return i;
+            }
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    // A failed file consumes through the next ';' or '}'. The token
+    // after that boundary determines the stopped-file preview.
+    BootStoppedRecovery(tree: SyntaxTree, first: Integer, nextLine: String): String
+    {
+        var stop = tree.BootRecoveryToken(first);
+        if (tree.Tokens.At(stop).Kind == "end") return "";
+        var message = tree.Source.BootFileRecovery(tree.Tokens.At(first).Start);
+        var next = tree.Tokens.At(stop + 1);
+        if (next.Kind == "end") return message;
+        var end = tree.Tokens.At(stop).Text == "}" ? tree.Tokens.At(stop).End : next.Start;
+        return CoreCppJoin([tree.Source.BootStoppedNode(next.Start, end), nextLine, message]);
+    }
+
+    BootClosedAngles(tree: SyntaxTree, start: Integer, pos: Integer): Boolean
+    {
+        var i = start + 1;
+        while (i < pos && tree.Tokens.At(i).Text != ">") i = i + 1;
+        return i < pos;
+    }
+
+    // A malformed parameter list or field rolls back to the containing
+    // declaration. Its recovery consumes one delimiter. The enclosing
+    // file can then recover once more, stopping at the following token.
+    BootMemberBoundary(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): BootRecoveryReport
+    {
+        var eof = ByteOffset(tree.Source.Count);
+        var none = BootRecoveryReport("", eof);
+        var decl = tree.Tokens.At(start);
+        var token = tree.Tokens.At(pos);
+        var detail = "";
+        var stop = tree.BootRecoveryToken(pos);
+        if (token.Kind == "end" || tree.Tokens.At(stop).Kind == "end") return none;
+        var keyword = decl.Text == "unique" ? start + 1 : start;
+        var parameter = keyword + 2;
+        // An incomplete optional parameter list rolls back to '<'. The
+        // declaration then fails at the missing body, before its fields.
+        if (tree.Problems.At(0).Expected == ">" && parameter < pos
+            && tree.Tokens.At(parameter).Text == "<" && tree.BootProductOpening(keyword, pos) == pos
+            && tree.Tokens.At(parameter + 1).Kind == "name" && !tree.BootClosedAngles(parameter, pos))
+        {
+            var angle = tree.Tokens.At(parameter).Start;
+            if (decl.Text == "concept" || decl.Text == "interface")
+                detail = tree.Source.BootParseRule(decl.Start, angle, "Concept", "__ ::= '{'");
+            else if (tree.Tokens.At(keyword).Text == "type" || tree.Tokens.At(keyword).Text == "primitive")
+                detail = tree.Source.BootMissingBody(decl.Start, angle);
+        }
+        else if (decl.Text == "type" || decl.Text == "unique" || decl.Text == "primitive")
+        {
+            var open = tree.BootProductOpening(keyword, pos);
+            if (open >= pos || tree.Tokens.At(open).Text != "{") return none;
+            detail = tree.BootFieldFailure(open, pos);
+            if (tree.Tokens.At(stop).Text == "}") return BootRecoveryReport(detail, eof);
+        }
+        else if ((decl.Text == "library" || decl.Text == "interface" || decl.Text == "concept")
+            && member > start && tree.Tokens.At(member).Kind == "name" && tree.Tokens.At(member + 1).Text == "(")
+        {
+            var close = tree.BootMethodClose(member, pos);
+            if (close >= 0 && !(close + 2 == pos && token.Text == "}")) return none;
+            var kind = decl.Text == "library" ? "Library" : "Concept";
+            detail = tree.Source.BootParseRule(decl.Start, tree.Tokens.At(member).Start, kind, "__ ::= '}'");
+            stop = tree.BootRecoveryToken(member);
+        }
+        if (detail == "") return none;
+        return tree.BootRecoverAfter(stop, detail, nextLine);
+    }
+
+    BootRecoverAfter(tree: SyntaxTree, stop: Integer, detail: String, nextLine: String): BootRecoveryReport
+    {
+        var eof = ByteOffset(tree.Source.Count);
+        var first = tree.Tokens.At(stop + 1);
+        if (first.Kind == "end" || first.Text.IsDeclarationStart) return BootRecoveryReport(detail, eof);
+        var end = tree.BootRecoveryToken(stop + 1);
+        if (tree.Tokens.At(end).Kind == "end") return BootRecoveryReport("", eof);
+        var recovery = CoreCppJoin([detail, nextLine, tree.Source.BootFileRecovery(first.Start)]);
+        var next = tree.Tokens.At(end + 1);
+        if (next.Kind == "end") return BootRecoveryReport(recovery, eof);
+        var tail = tree.Tokens.At(end);
+        var limit = tail.Text == "}" ? tail.End : next.Start;
+        var text = CoreCppJoin([tree.Source.BootStoppedNode(next.Start, limit), nextLine, recovery]);
+        return BootRecoveryReport(text, ByteOffset(next.Start));
+    }
+
+    // A failed nested list rolls back to its opening delimiter. In a
+    // postfix it leaves the receiver intact. A failed leading list leaves
+    // no expression for the body, even when it contains a complete item.
+    BootExpressionBoundary(tree: SyntaxTree, first: Integer, pos: Integer): BootExpressionState
+    {
+        var i = first;
+        var pending = 0;
+        var open = pos;
+        var depth = 0;
+        while (i < pos)
+        {
+            var x = tree.Tokens.At(i).Text;
+            // A colon inside a named argument cannot end an outer conditional.
+            if (depth == 0 && x == "?") pending = pending + 1;
+            if (depth == 0 && x == ":" && pending > 0) pending = pending - 1;
+            if (x == "(" || x == "[")
+            {
+                if (depth == 0) open = i;
+                depth = depth + 1;
+            }
+            if (x == ")" || x == "]") depth = depth - 1;
+            i = i + 1;
+        }
+        return BootExpressionState(TokenIndex(depth > 0 ? open : pos), pending);
+    }
+
+    BootMissingMethodBody(tree: SyntaxTree, member: Integer, at: Integer): String
+        => tree.Source.BootParseRule(tree.Tokens.At(member).Start, tree.Tokens.At(at).Start, "MethodDeclaration",
+            "FunctionBody ::= ((ExpressionBody+WS)|(CompoundStatement+WS)|EOS)");
+
+    // A binary operation with no right operand consumes the first
+    // semicolon. Its expression body then recovers at the next boundary.
+    BootMissingOperand(tree: SyntaxTree, arrow: Integer, stop: Integer, owner: String, nextLine: String): String
+    {
+        var op = tree.Tokens.At(arrow);
+        var token = tree.Tokens.At(stop);
+        var previous = tree.Tokens.At(stop - 1);
+        var next = tree.Tokens.At(stop + 1);
+        var binary = tree.Source.BootParseRule(previous.Start, token.Start, "BinaryOperation",
+            "Expression ::= (InnerExpression+WS)");
+        var eos = tree.Source.BootParseRule(op.Start, next.Start, owner, "EOS ::= (';'+WS)");
+        return CoreCppJoin([binary, nextLine, eos]);
+    }
+
+    BootBinaryFailure(tree: SyntaxTree, start: Integer, arrow: Integer, stop: Integer, nextLine: String): String
+    {
+        var next = tree.Tokens.At(stop + 1);
+        var detail = tree.BootMissingOperand(arrow, stop, "ExpressionBody", nextLine);
+        var end = tree.BootRecoveryToken(stop + 1);
+        if (next.Text == "}" && tree.Tokens.At(end + 1).Text.IsDeclarationStart)
+            return CoreCppJoin([detail, nextLine, tree.Source.BootParseRule(tree.Tokens.At(start).Start,
+                tree.Tokens.At(end + 1).Start, "Library", "__ ::= '}'")]);
+        if (next.Kind == "name" && tree.Tokens.At(end).Text == ";")
+        {
+            if (tree.Tokens.At(end + 1).Text == "}" && tree.Tokens.At(end + 2).Text == "}")
+                return CoreCppJoin([detail, nextLine, tree.Source.BootFileRecovery(tree.Tokens.At(end + 2).Start)]);
+            return detail;
+        }
+        return "";
+    }
+
+    BootExpressionFailure(tree: SyntaxTree, start: Integer, member: Integer, arrow: Integer, pos: Integer, nextLine: String): String
+    {
+        var first = arrow + 1;
+        var state = tree.BootExpressionBoundary(first, pos);
+        var at = state.Boundary.Value;
+        var stop = tree.BootRecoveryToken(pos);
+        if (tree.Tokens.At(stop).Text != ";") return "";
+        var op = tree.Tokens.At(arrow);
+        var expected = tree.Problems.At(0).Expected;
+        var previous = tree.Tokens.At(at - 1);
+        var token = tree.Tokens.At(at);
+        var prefix = first;
+        while (prefix < at && (tree.Tokens.At(prefix).Text == "-" || tree.Tokens.At(prefix).Text == "!"
+            || tree.Tokens.At(prefix).Text == "~")) prefix = prefix + 1;
+        if (prefix == at)
+            return tree.Source.BootParseRule(op.Start, tree.Tokens.At(first).Start, "ExpressionBody",
+                "Expression ::= (InnerExpression+WS)");
+        // A missing middle branch consumes its semicolon before the
+        // conditional can recover. An unfinished operator there leaves
+        // the method without a function body.
+        if (state.Pending > 0)
+        {
+            if (state.Pending > 1 || previous.Text.BindingPower.Between(3, 11))
+                return tree.BootMissingMethodBody(member, arrow);
+            return tree.BootStoppedRecovery(start, nextLine);
+        }
+        if (previous.Text == ".")
+            return tree.Source.BootParseRule(op.Start, previous.Start, "ExpressionBody", "EOS ::= (';'+WS)");
+        if ((at < pos && (previous.Kind == "name" || previous.Kind == "number" || previous.Text == ")" || previous.Text == "]"))
+            || (at == pos && expected == ";"))
+            return tree.Source.BootParseRule(op.Start, token.Start, "ExpressionBody", "EOS ::= (';'+WS)");
+        if (previous.Text.BindingPower.Between(3, 11) && pos == stop && stop + 3 < tree.Tokens.Count)
+            return tree.BootBinaryFailure(start, arrow, stop, nextLine);
+        if (stop + 3 == tree.Tokens.Count && tree.Tokens.At(stop + 1).Text == "}"
+            && (previous.Text.BindingPower.Between(2, 11) || previous.Text == ":" || previous.Text == "=>" || expected == ":"))
+            return tree.BootStoppedRecovery(start, nextLine);
+        return "";
+    }
+
+    BootMethodFailure(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): String
+    {
+        var method = tree.Tokens.At(member);
+        if (method.Kind != "name" || tree.Tokens.At(member + 1).Text != "(") return "";
+        var close = tree.BootMethodClose(member, pos);
+        if (close < 0) return "";
+        var token = tree.Tokens.At(pos);
+        var stop = tree.BootRecoveryToken(pos);
+        if (close + 1 == pos && tree.Problems.At(0).Expected == ":")
+        {
+            var detail = tree.Source.BootParseRule(method.Start, token.Start, "MethodDeclaration",
+                "TypeAnnotation ::= (Symbol(':')+_RECOVER_+TypeExpr+WS)");
+            if (token.Text == "{" && tree.Tokens.At(stop).Text == ";" && tree.Tokens.At(stop + 1).Text == "}" && tree.Tokens.At(stop + 2).Text == "}")
+                return CoreCppJoin([detail, nextLine, tree.Source.BootFileRecovery(tree.Tokens.At(stop + 2).Start)]);
+            return detail;
+        }
+        if (tree.Tokens.At(stop).Text != ";") return "";
+        if (close + 2 == pos)
+        {
+            var next = tree.Tokens.At(stop + 1);
+            if (next.Kind != "name") return tree.BootStoppedRecovery(start, nextLine);
+            var detail = tree.Source.BootParseRule(tree.Tokens.At(close + 1).Start, token.Start,
+                "TypeAnnotation", "TypeExpr ::= (InnerTypeExpr+WS)");
+            return CoreCppJoin([detail, nextLine, tree.BootMissingMethodBody(member, stop + 1)]);
+        }
+        var body = close + 2;
+        while (body < pos && tree.Tokens.At(body).Text != "=>" && tree.Tokens.At(body).Text != "{")
+            body = body + 1;
+        if (body < pos && tree.Tokens.At(body).Text == "=>")
+            return tree.BootExpressionFailure(start, member, body, pos, nextLine);
+        if (body < pos)
+        {
+            var initial = body + 1;
+            if (tree.Tokens.At(initial).Text == "return")
+            {
+                var at = tree.BootExpressionBoundary(initial + 1, pos).Boundary.Value;
+                if (at > initial + 2 && tree.Tokens.At(at - 1).Text.BindingPower.Between(2, 11))
+                    return tree.BootStoppedRecovery(start, nextLine);
+                if (at <= initial + 2 && tree.Tokens.At(initial + 1).Kind == "mark") at = initial + 1;
+                return tree.Source.BootParseRule(tree.Tokens.At(initial).Start, tree.Tokens.At(at).Start,
+                    "ReturnStatement", "EOS ::= (';'+WS)");
+            }
+            if (initial + 3 <= pos && tree.Tokens.At(initial).Kind == "name" && tree.Tokens.At(initial + 1).Kind == "name"
+                && tree.Tokens.At(initial + 2).Text == "=" && token.Text == ";")
+                return tree.Source.BootParseRule(tree.Tokens.At(initial).Start, tree.Tokens.At(initial + 1).Start,
+                    "ExpressionStatement", "EOS ::= (';'+WS)");
+            return "";
+        }
+        if (tree.Problems.At(0).Expected == "{" || tree.Problems.At(0).Expected == ">"
+            || (close + 4 == pos && tree.Tokens.At(pos - 1).Text == "<"))
+        {
+            var boundary = pos;
+            if (close + 3 < pos && tree.Tokens.At(close + 3).Text == "<") boundary = close + 3;
+            return tree.BootMissingMethodBody(member, boundary);
+        }
+        return "";
+    }
+}

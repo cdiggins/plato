@@ -1,0 +1,55 @@
+library BootMethodRecoveryLaws
+{
+    Law_CoreBootParseParameterList(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("library L { F(x Integer): Integer => x; }".ToBytes,
+            CoreCppJoin(["Error at (0,0,0,12) while parsing Library, expected Rule failed __ ::= '}'",
+                nl, "bad.plato: Error at (0,0,0,40) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+            "1, column 42")
+            && BootParseExample("interface I<T> { F(x: ): T; }".ToBytes,
+                CoreCppJoin(["Error at (0,0,0,17) while parsing Concept, expected Rule failed __ ::= '}'",
+                    nl, "bad.plato: Error at (0,0,0,28) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+                "1, column 30");
+    }
+
+    Law_CoreBootParseResultAnnotation(): Boolean
+        => BootParseExample("library L { F(x: Integer) Integer => x; }".ToBytes,
+            "Error at (0,12,0,26) while parsing MethodDeclaration, expected Rule failed TypeAnnotation ::= (Symbol(':')+_RECOVER_+TypeExpr+WS)",
+            "1, column 42")
+            && BootParseExample("library L { F(): Array<Integer => 1; }".ToBytes,
+                "Error at (0,12,0,22) while parsing MethodDeclaration, expected Rule failed FunctionBody ::= ((ExpressionBody+WS)|(CompoundStatement+WS)|EOS)",
+                "1, column 39");
+
+    Law_CoreBootParseDelimiters(): Boolean
+    {
+        var postfix = "Error at (0,35,0,39) while parsing ExpressionBody, expected Rule failed EOS ::= (';'+WS)";
+        return BootParseExample("library L { F(x: Integer): Integer => f(x,; }".ToBytes, postfix, "1, column 46")
+            && BootParseExample("library L { F(x: Integer): Integer => a[0; }".ToBytes, postfix, "1, column 45")
+            && BootParseExample("library L { F(x: Integer): Integer => [1,; }".ToBytes,
+                "Error at (0,35,0,38) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)",
+                "1, column 45");
+    }
+
+    Law_CoreBootParseUnclosedBlock(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("library L { F(): Integer { return 1 } }".ToBytes,
+            CoreCppJoin(["Parsing failed to reach end of input, stopped at: Ln:0 Ch:38 Pos:38/39 Node:(File:0-37:library L { F(): In... end:True)",
+                nl, "bad.plato: Error at (0,0,0,0) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+            "1, column 40");
+    }
+
+    Law_CoreBootParseNextMember(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("library L { F(): Integer => x + ; G(): Integer => 1; }".ToBytes,
+            CoreCppJoin(["Error at (0,30,0,32) while parsing BinaryOperation, expected Rule failed Expression ::= (InnerExpression+WS)",
+                nl, "bad.plato: Error at (0,25,0,34) while parsing ExpressionBody, expected Rule failed EOS ::= (';'+WS)"]),
+            "1, column 55");
+    }
+
+    Law_CoreBootParseReturnOperand(): Boolean
+        => BootParseExample("library L { F(x: Integer): Integer { return -; } }".ToBytes,
+            "Error at (0,37,0,44) while parsing ReturnStatement, expected Rule failed EOS ::= (';'+WS)", "1, column 51");
+}

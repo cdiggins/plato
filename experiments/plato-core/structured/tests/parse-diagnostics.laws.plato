@@ -113,10 +113,21 @@ library BootParseErrorLaws
                 replacement, "... end:True)"].CoreCppJoin;
     }
 
+    Law_CoreBootParseOpenAngles(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("type Box<T { Value: ; }".ToBytes, CoreCppJoin([
+            "Error at (0,0,0,8) while parsing Type, expected Rule failed __ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))",
+            nl, "bad.plato: Error at (0,0,0,22) while parsing File, expected Rule failed EndOfInput ::= _END_"]), "1, column 24")
+            && BootParseExample("interface I<T { F(x: T): T; }".ToBytes, CoreCppJoin([
+                "Error at (0,0,0,11) while parsing Concept, expected Rule failed __ ::= '{'",
+                nl, "bad.plato: Error at (0,0,0,28) while parsing File, expected Rule failed EndOfInput ::= _END_"]), "1, column 30");
+    }
+
     Law_CoreBootParseFallback(): Boolean
         => BootParseDiagnostics("type Good { }".ToBytes.ParseSource, "f") == ""
-            && BootParseDiagnostics("library L { F(): Integer => ; G(): Integer => ; }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics("library L { F(): Integer => ; G(): Integer => 1 + ; }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics("library L { F(): Integer => 1e-; }".ToBytes.ParseSource, "f") == ""
-            && BootParseDiagnostics("type Box<T { Value: ; }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics("type Box<,> { Value: ; }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics(FromIntegers([255]).ParseSource, "f") == "";
 }

@@ -1,0 +1,107 @@
+// A second parser error can describe the same failed declaration. Only
+// report separate failures when every expression body is accounted for.
+library BootCombinedRecovery
+{
+    // The scanner omits an invalid mark. Its original byte offset is
+    // still the grammar's failure point in an expression body.
+    BootLexicalBody(tree: SyntaxTree, pos: Integer, nextLine: String): String
+    {
+        if (tree.Problems.Count != 1 || tree.Problems.At(0).Expected != "token" || pos < 2) return "";
+        var arrow = tree.Tokens.At(pos - 1);
+        var token = tree.Tokens.At(pos);
+        if (arrow.Text.BindingPower.Between(3, 11) && token.Text == ";" && tree.Tokens.At(0).Text == "library"
+            && pos + 3 == tree.Tokens.Count && tree.Tokens.At(pos + 1).Text == "}")
+            return tree.BootStoppedRecovery(0, nextLine);
+        if (arrow.Text != "=>") return "";
+        if (token.Text != ";" && !((token.Kind == "name" || token.Kind == "number")
+            && tree.Tokens.At(pos + 1).Text == ";")) return "";
+        return tree.Source.BootParseRule(arrow.Start, tree.Problems.At(0).Start,
+            "ExpressionBody", "Expression ::= (InnerExpression+WS)");
+    }
+
+    // The statement synchronizer stops at the closing match brace. A
+    // second error on its terminator belongs to the same expression.
+    BootArmFailures(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): String
+    {
+        var open = member;
+        while (open < pos && tree.Tokens.At(open).Text != "{") open = open + 1;
+        var keyword = member;
+        while (keyword < open && tree.Tokens.At(keyword).Text != "=>") keyword = keyword + 1;
+        if (keyword + 1 >= open || tree.Tokens.At(keyword + 1).Text != "match") return "";
+        var issues = new List<String>();
+        var first = open + 1;
+        while (tree.Tokens.At(first).Kind == "name")
+        {
+            var end = tree.BootRecoveryToken(first);
+            if (tree.Tokens.At(end).Text != ";") return "";
+            var previous = tree.Tokens.At(end - 1);
+            if (previous.Text == "=>")
+            {
+                if (issues.Count > 0) issues = issues.Add(nextLine);
+                issues = issues.Add(tree.Source.BootParseRule(tree.Tokens.At(first).Start,
+                    tree.Tokens.At(end).Start, "MatchArm", "Expression ::= (InnerExpression+WS)"));
+            }
+            else if (previous.Text.BindingPower.Between(3, 11))
+            {
+                if (tree.Tokens.At(end + 1).Text == "}") return tree.BootStoppedRecovery(start, nextLine);
+                if (tree.Tokens.At(end + 1).Kind != "name") return "";
+                if (issues.Count > 0) issues = issues.Add(nextLine);
+                issues = issues.Add(tree.BootMissingOperand(first, end, "MatchArm", nextLine));
+                end = tree.BootRecoveryToken(end + 1);
+                if (tree.Tokens.At(end).Text != ";") return "";
+            }
+            else if (end == pos && previous.Text == "(")
+                issues = issues.Add(tree.Source.BootParseRule(tree.Tokens.At(first).Start, previous.Start,
+                    "MatchArm", "EOS ::= (';'+WS)"));
+            first = end + 1;
+        }
+        if (tree.Tokens.At(first).Text != "}" || tree.Tokens.At(first + 1).Start != tree.Problems.At(1).Start) return "";
+        return issues.Freeze().CoreCppJoin;
+    }
+
+    BootEmptyExpressions(tree: SyntaxTree, nextLine: String): String
+    {
+        var lines = new List<String>();
+        var i = 0;
+        var pos = 0;
+        foreach (var error in tree.Problems)
+        {
+            if (error.Expected != "#name" || error.Found != ";") return "";
+            while (i < tree.Nodes.Count && tree.Nodes.At(i).Kind != "Error") i = i + 1;
+            while (tree.Tokens.At(pos).Start < error.Start) pos = pos + 1;
+            if (i == tree.Nodes.Count || pos < 2 || tree.Tokens.At(pos - 1).Text != "=>") return "";
+            var member = tree.Nodes.At(i).Anchor;
+            var close = tree.BootMethodClose(member, pos);
+            if (close < 0 || close + 2 >= pos || tree.Tokens.TypeEnd(close + 2) != pos - 1) return "";
+            if (lines.Count > 0) lines = lines.Add(nextLine);
+            lines = lines.Add(tree.Source.BootParseRule(tree.Tokens.At(pos - 1).Start,
+                error.Start, "ExpressionBody", "Expression ::= (InnerExpression+WS)"));
+            i = i + 1;
+        }
+        return lines.Freeze().CoreCppJoin;
+    }
+
+    BootCombinedFailure(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): BootRecoveryReport
+    {
+        var eof = ByteOffset(tree.Source.Count);
+        var none = BootRecoveryReport("", eof);
+        if (member <= start) return none;
+        var second = tree.Problems.At(1);
+        if (second.Expected == "#unexpected" && second.Found == "}")
+        {
+            if (tree.Tokens.At(pos).Text == "}" && tree.Problems.At(0).Expected == ":")
+                return BootRecoveryReport(tree.BootMethodFailure(start, member, pos, nextLine), eof);
+            return tree.BootMemberBoundary(start, member, pos, nextLine);
+        }
+        if (tree.Tokens.At(pos).Text != ";" || second.Found != ";") return none;
+        if (tree.Tokens.At(pos + 1).Start == second.Start && tree.Tokens.At(pos - 1).Text == "=>")
+        {
+            var body = tree.BootMethodFailure(start, member, pos, nextLine);
+            if (body == "" || tree.Tokens.At(start).Text != "library") return none;
+            var close = tree.Source.BootParseRule(tree.Tokens.At(start).Start,
+                second.Start, "Library", "__ ::= '}'");
+            return tree.BootRecoverAfter(pos + 1, CoreCppJoin([body, nextLine, close]), nextLine);
+        }
+        return BootRecoveryReport(tree.BootArmFailures(start, member, pos, nextLine), eof);
+    }
+}

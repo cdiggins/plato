@@ -138,6 +138,14 @@ in order except the CLI summary and CLR symbol resolution stack frames,
 and saves the source and both output streams per case. This checks acceptance
 and diagnostics only. It does not compare the typed IR or emitted code.
 
+Run `python experiments/plato-core/malformed-matrix.py .temp/parser/bootstrap.exe`
+to compare parser recovery on incomplete declarations, expressions and blocks.
+The [parser comparison](malformed-matrix.py) runs the shipping CLI on the
+whole folder, then checks native batches in the same file order. Both
+processes must exit with status 1. The comparison includes the entire
+diagnostic stream, including secondary errors, source previews and line
+endings. Use `--out` to choose where to keep the inputs and both reports.
+
 The [integration check](check.py) compares diagnostics from the rebuilt
 compiler with the shipping CLI on [invalid programs](integration/diagnostics).
 Each fixture starts with the expected diagnostic code in its filename.

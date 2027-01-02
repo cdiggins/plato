@@ -1,0 +1,25 @@
+library BootCombinedRecoveryLaws
+{
+    Law_CoreBootParseMatchArm(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("library L { F(x: Integer): Integer => match (x) { One => ; Two => ; }; }".ToBytes,
+            CoreCppJoin(["Error at (0,50,0,57) while parsing MatchArm, expected Rule failed Expression ::= (InnerExpression+WS)",
+                nl, "bad.plato: Error at (0,59,0,66) while parsing MatchArm, expected Rule failed Expression ::= (InnerExpression+WS)"]),
+            "1, column 73");
+    }
+
+    Law_CoreBootParseEmptyBodies(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("library L { F(): Integer => ; G(): Integer => ; }".ToBytes, CoreCppJoin([
+            "Error at (0,25,0,28) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)",
+            nl, "bad.plato: Error at (0,43,0,46) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)"]),
+            "1, column 50");
+    }
+
+    Law_CoreBootParseInvalidMark(): Boolean
+        => BootParseExample("library L { F(x: Integer): Integer => @; }".ToBytes,
+            "Error at (0,35,0,38) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)",
+            "1, column 43");
+}
